@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facebook + Instagram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/social.css">
+  <script>window.PAGE = { key: 'fb-ig-manager', title: 'Facebook + Instagram' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page">
+    <div class="row between wrap"><div class="k-chips" id="ch" role="group" aria-label="Channel"><button type="button" data-c="BOTH" aria-pressed="true">Both</button><button type="button" data-c="FACEBOOK" aria-pressed="false">Facebook</button><button type="button" data-c="INSTAGRAM" aria-pressed="false">Instagram</button></div><button class="btn primary" id="np">New post</button></div>
+    <div class="mgr">
+      <aside class="card" aria-label="Accounts"><h2 class="card-title" style="margin-bottom:10px">Accounts</h2><div id="accs"></div></aside>
+      <div class="stackv"><section id="ins" class="ins" aria-label="Insights"></section><section class="card"><div class="row between" style="margin-bottom:8px"><h2 class="card-title" id="ft">Posts</h2><button class="btn ghost sm hidden" id="clr">Clear day filter</button></div><div id="feed" aria-live="polite"></div></section></div>
+      <aside class="card cal-col" aria-label="Calendar"><div class="row between" style="margin-bottom:10px"><b id="mt"></b><span class="row" style="gap:4px"><button class="btn sm" id="pm" aria-label="Previous month">${'&lsaquo;'}</button><button class="btn sm" id="nm" aria-label="Next month">${'&rsaquo;'}</button></span></div><div class="mini-cal" id="mc"></div></aside>
+    </div>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/fb-ig-manager.js"></script>
+</body>
+</html>

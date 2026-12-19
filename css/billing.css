@@ -1,0 +1,16 @@
+/* ===== css/billing.css ===== */
+.plan-hero{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.plan-hero .price{font-size:30px;font-weight:700}
+.plan-hero .meta{display:flex;gap:28px;flex-wrap:wrap}.plan-hero .meta div small{display:block;color:var(--ink-400)}
+.usage-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.usage-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.usage-card b{font-size:13px}.usage-card small{color:var(--ink-600)}
+.cost{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.plans-scroll{overflow:auto}
+.plans{display:grid;grid-template-columns:150px repeat(4,minmax(150px,1fr));min-width:780px;gap:0}
+.plans>div{padding:12px 14px;border-bottom:1px solid var(--line)}
+.plans .h{font-weight:700;text-align:center;border-bottom:0}.plans .c{text-align:center}.plans .l{color:var(--ink-600);font-weight:600}
+.plans .cur{background:var(--brand-50)}.plans .h.cur{border-radius:16px 16px 0 0;border-top:2px solid var(--brand-500)}
+.plans .btnrow{border-bottom:0;text-align:center}
+.blocked{font-size:11px;color:var(--fail-fg);margin-top:6px;display:block}
+@media(max-width:1100px){.usage-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.usage-grid{grid-template-columns:repeat(2,1fr)}}

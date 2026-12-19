@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+  <script>window.PAGE = { key: 'clients', title: 'Client' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page">
+    <section class="card" id="head"></section>
+    <div class="split">
+      <div class="stackv"><div class="tabs-lite" role="tablist" id="tabs" aria-label="Client sections"></div><section class="card" id="panel" role="tabpanel" aria-live="polite"></section></div>
+      <aside class="stackv" id="side" aria-label="Client status"></aside>
+    </div>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/client-form.js"></script><script src="js/client-detail.js"></script>
+</body>
+</html>

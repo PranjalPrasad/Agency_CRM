@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Table demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+<script>window.PAGE={key:'clients',title:'Table demo'};</script></head>
+<body><div id="sidebar-root"></div><div id="topbar-root"></div>
+<main id="page"><section class="card"><h2 class="card-title" style="margin-bottom:14px">Clients (fake fetch)</h2><div id="t1"></div></section>
+<section class="card"><h2 class="card-title" style="margin-bottom:14px">Invoices (fake fetch, error on page 3)</h2><div id="t2"></div></section></main><div id="modal-root"></div>
+<script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+<script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/chatbot.js"></script>
+<script>
+/* FAKE DATA lives ONLY in this demo file. Real pages call: KunashApi.getPage('/api/clients', params) */
+const fake=(n,mk)=>async({page,size,q,sort})=>{await new Promise(r=>setTimeout(r,500));
+  let all=Array.from({length:n},(_,i)=>mk(i+1)); if(q)all=all.filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));
+  if(sort){const[k,d]=sort.split(',');all.sort((a,b)=>(a[k]>b[k]?1:-1)*(d==='desc'?-1:1));}
+  return{content:all.slice((page-1)*size,page*size),number:page-1,size,totalElements:all.length,totalPages:Math.ceil(all.length/size)};};
+const kinds=['approved','scheduled','in_approval','failed'];
+KTable.create({el:'#t1',urlKey:'t1',searchPlaceholder:'Search clients...',addLabel:'Add client',onAdd:()=>KModal.toast({type:'info',message:'Open the Add Client drawer here'}),onExport:()=>KModal.toast({type:'info',message:'Export'}),
+ emptyState:{title:'No clients yet',message:'Add your first client to start planning content.',actionLabel:'Add client',onAction:()=>{}},
+ columns:[{key:'name',label:'Client',sortable:true,render:r=>`<div class="cell2">${KUI.avatar(r.name)}<div><b>${KUI.esc(r.name)}</b><small>${r.industry}</small></div></div>`},
+  {key:'status',label:'Status',render:r=>KUI.chip(r.status.replace('_',' '),r.status)},{key:'country',label:'Country',sortable:true},{key:'accounts',label:'Accounts',align:'right'}],
+ filters:{title:'Filter clients',icon:'filter',fields:[{name:'status',label:'Status',type:'select',options:kinds},{name:'country',label:'Country',type:'text'}]},
+ rowActions:[{label:'View',icon:'eye',onClick:r=>KModal.toast({type:'info',message:'View '+r.name})},{label:'Archive',icon:'archive',danger:true,onClick:async r=>{if(await KModal.confirm({title:'Archive '+r.name+'?',message:'You can restore it later.',tone:'danger',confirmLabel:'Archive'}))KModal.toast({type:'success',message:'Archived'});}}],
+ bulkActions:[{label:'Send reminders',onClick:rows=>KModal.toast({type:'success',message:rows.length+' reminders sent'})}],onRowClick:r=>KModal.toast({type:'info',message:'Row: '+r.name}),
+ fetch:fake(312,i=>({name:'Client '+i,industry:'Retail',status:kinds[i%4],country:['India','UAE','UK'][i%3],accounts:i%5}))});
+let hit=0;
+KTable.create({el:'#t2',urlKey:'t2',searchPlaceholder:'Search invoices...',columns:[{key:'no',label:'Invoice',sortable:true},{key:'amount',label:'Amount',align:'right',render:r=>KUI.money(r.amount,'INR')}],
+ fetch:async p=>{if(p.page===3&&!hit++)throw new Error('Server did not respond');return fake(55,i=>({no:'INV-'+String(i).padStart(4,'0'),amount:i*1250}))(p);}});
+</script></body></html>

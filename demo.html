@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Overlay demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+<script>window.PAGE={key:'dashboard',title:'Overlay demo'};</script></head>
+<body><div id="sidebar-root"></div><div id="topbar-root"></div>
+<main id="page"><div class="card"><h2 class="card-title" style="margin-bottom:14px">Open every overlay type</h2>
+<div class="row wrap" id="btns"></div></div></main><div id="modal-root"></div>
+<script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+<script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/chatbot.js"></script>
+<script>
+const demos={
+ 'Modal':()=>KModal.open({title:'Plan a post',subtitle:'Pick a date and channel',icon:'calendar',body:'<p class="muted">A small centered modal (520px).</p>',footer:[{label:'Cancel'},{label:'Continue',kind:'primary'}]}),
+ 'Drawer':()=>KModal.open({variant:'drawer',title:'Post details',subtitle:'Right side drawer (560px)',icon:'megaphone',body:'<p class="muted">Long forms and details live here.</p>'}),
+ 'Form (modal)':()=>KModal.form({title:'Add a lead',subtitle:'Capture a new enquiry',icon:'target',submitLabel:'Add lead',successMessage:'Lead added',
+   fields:[{name:'name',label:'Name',required:true},{name:'email',label:'Email',type:'email',required:true},{name:'phone',label:'Phone',type:'phone'},{name:'stage',label:'Stage',type:'select',options:['New','Contacted','Won']},{name:'notes',label:'Notes',type:'textarea'}],
+   onSubmit:async(v)=>{await new Promise(r=>setTimeout(r,600));}}),
+ 'Form (drawer, all fields)':()=>KModal.form({variant:'drawer',title:'Add client',subtitle:'Every field type',icon:'users',submitLabel:'Save client',
+   fields:[{section:'Basic'},{name:'logo',label:'Logo',type:'image'},{name:'name',label:'Name',required:true},{name:'budget',label:'Budget',type:'money',currency:'INR'},{name:'when',label:'Start',type:'datetime',timeZone:'Asia/Kolkata'},{name:'d',label:'Date',type:'date'},{name:'n',label:'Number',type:'number'},
+   {section:'More'},{name:'ch',label:'Channels',type:'chips',multiple:true,options:['Facebook','Instagram','LinkedIn']},{name:'tags',label:'Tags',type:'tags'},{name:'t',label:'Active',type:'toggle',value:true,help:'Show in lists'},{name:'f',label:'Files',type:'file',multiple:true}],
+   onSubmit:async()=>{await new Promise(r=>setTimeout(r,600));}}),
+ 'Confirm (danger)':async()=>{const ok=await KModal.confirm({title:'Archive client?',message:'This hides the client from lists. You can restore it later.',tone:'danger',confirmLabel:'Archive'});KModal.toast({type:ok?'success':'info',message:ok?'Archived':'Cancelled'});},
+ 'Stepper':()=>KModal.stepper({title:'New campaign',subtitle:'3 quick steps',icon:'rocket',finishLabel:'Create campaign',successMessage:'Campaign created',
+   steps:[{title:'Basics',render:(el,s)=>{el.innerHTML='<div class="field"><label>Name</label><input class="input" value="'+(s.name||'')+'"></div>';el.querySelector('input').oninput=e=>s.name=e.target.value;},validate:(s)=>{if(!s.name){KModal.toast({type:'error',message:'Add a name first.'});return false;}}},
+   {title:'Budget',body:'<p class="muted">Budget fields go here.</p>'},{title:'Review',render:(el,s)=>el.innerHTML='<p>Name: <b>'+KUI.esc(s.name)+'</b></p>'}],onFinish:async()=>{}}),
+ 'Toasts':()=>{['success','error','info'].forEach((t,i)=>setTimeout(()=>KModal.toast({type:t,message:'This is a '+t+' toast'}),i*250));},
+ 'Confetti':()=>KModal.confetti(),
+ 'Upgrade popup':()=>KModal.upgrade({message:'Your plan includes 6 staff users. Upgrade to invite more.'})
+};
+Object.entries(demos).forEach(([k,f])=>{const b=document.createElement('button');b.className='btn';b.textContent=k;b.onclick=f;document.getElementById('btns').appendChild(b);});
+</script></body></html>

@@ -1,0 +1,14 @@
+/* ===== css/social.css ===== */
+.plat-card{display:grid;gap:12px}.plat-card .top{display:flex;gap:14px;align-items:center}.plat-card .big{width:48px;height:48px;border-radius:16px;font-size:16px}
+.perm li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.perm{list-style:none;margin:0;padding:0}
+.stepsheet{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:14px}.stepsheet li{counter-increment:s;display:flex;gap:12px}
+.stepsheet li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand-100);color:var(--brand-600);display:grid;place-items:center;font-weight:700}
+.mgr{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.acc{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:14px;border:1px solid transparent;background:none;text-align:left}.acc:hover{background:var(--brand-50)}.acc[aria-pressed="true"]{background:var(--brand-100);border-color:var(--brand-500)}
+.post{display:flex;gap:14px}.post .th{width:84px;height:84px;border-radius:14px;background:var(--brand-50);flex:none;overflow:hidden;display:grid;place-items:center;color:var(--brand-500)}.post .th img{width:100%;height:100%;object-fit:cover}
+.post p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0}
+.mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.mini-cal .h{font-size:10px;color:var(--ink-400);font-weight:600}
+.mini-cal button{position:relative;border:0;background:none;height:34px;border-radius:10px;font-weight:600}.mini-cal button:hover{background:var(--brand-50)}.mini-cal button.on{background:var(--brand-500);color:#fff}.mini-cal button.out{color:var(--ink-400);opacity:.55}
+.mini-cal button i{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--brand-500)}.mini-cal button.on i{background:#fff}
+.ins{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.ins .card{padding:16px}.ins b{font-size:22px}
+@media(max-width:1200px){.mgr{grid-template-columns:220px minmax(0,1fr)}.mgr aside.cal-col{grid-column:1/-1}}@media(max-width:800px){.mgr{grid-template-columns:1fr}.ins{grid-template-columns:1fr}}
