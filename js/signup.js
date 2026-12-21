@@ -39,7 +39,7 @@
         admin: { name: $('name').value.trim(), email: $('email').value.trim(), phone, password: $('pw').value }, acceptTerms: true });
       KModal.confetti();
       const b = document.createElement('div'); b.className = 'au-state'; b.innerHTML = `<span class="k-tile">✉️</span><h2>Check your email</h2><p class="muted">We sent a verification link to <b>${KUI.esc($('email').value)}</b>. Open it to activate your workspace.</p>`;
-      KModal.open({ title: 'Workspace created', subtitle: 'Almost there', icon: 'rocket', size: 'sm', body: b, footer: [{ label: 'Go to sign in', kind: 'primary', onClick: () => { location.href = 'login.html'; } }] });
+      KModal.open({ title: 'Workspace created', subtitle: 'Almost there', icon: 'rocket', size: 'sm', body: b, footer: [{ label: 'Go to sign in', kind: 'primary', onClick: () => { location.href = 'index.html'; } }] });
     } catch (err) { if (err.fields && err.fields.subdomain) { $('p2').classList.add('hidden'); $('p1').classList.remove('hidden'); KAuth.bad($('sub-d'), err.fields.subdomain); } else KAuth.banner(errBox, err.message); }
     KAuth.busy(go, false, 'Create workspace');
   };

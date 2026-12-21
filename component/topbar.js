@@ -50,7 +50,7 @@
   };
   document.addEventListener('click', () => pops.forEach((p) => p.classList.add('hidden')));
   const ex = $('k-exit'); if (ex) ex.onclick = () => { const adm = localStorage.getItem('kunash.session.admin'); if (adm) localStorage.setItem('kunash.session', adm); localStorage.removeItem('kunash.session.admin'); location.href = 'sa-agencies.html'; };
-  $('k-logout').onclick = () => { localStorage.removeItem('kunash.session'); location.href = 'login.html'; };
+  $('k-logout').onclick = () => { localStorage.removeItem('kunash.session'); location.href = 'index.html'; };
   KunashApi.get('/api/notifications').then((l) => $('k-bdot').classList.toggle('hidden', !(l || []).some((n) => !n.read))).catch(() => {});
 
   // command-style global search (uses the sidebar menu config)
