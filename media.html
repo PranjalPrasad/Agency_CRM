@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/composer.css?v=7">
+  <script>window.PAGE = { key: 'media', title: 'Media Library' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Media summary"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">All files</h2><div class="acts"><button class="btn" id="sel">Select</button><button class="btn danger hidden" id="bd">Delete selected</button><button class="btn primary" id="add">Upload files</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search media" aria-label="Search media"><select class="select" id="cl" aria-label="Client"><option value="">All clients</option></select><select class="select" id="ty" aria-label="Type"><option value="">All types</option><option value="IMAGE">Images</option><option value="VIDEO">Videos</option></select><select class="select" id="sz" aria-label="Size"><option value="">Any size</option><option value="small">Under 1 MB</option><option value="mid">1 to 5 MB</option><option value="large">Over 5 MB</option></select></div>
+      <div class="k-chips" id="tg" style="margin-bottom:12px"></div><div class="cards-grid" id="mg" aria-live="polite"></div><div id="pg"></div>
+    </section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js?v=11"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/media.js?v=2"></script>
+</body>
+</html>

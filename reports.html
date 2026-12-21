@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css">
+  <script>window.PAGE = { key: 'reports', title: 'Reports' };</script>
+<link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/reports.css?v=3">
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Report summary"></section>
+    <section class="rgraphs" aria-label="Charts"><div class="card"><div class="dh"><div><h2 class="card-title">Reports created</h2><small class="caption">Last 6 months</small></div></div><div id="gm"></div></div><div class="card"><div class="dh"><div><h2 class="card-title">Ad spend by client</h2><small class="caption">Totals to date</small></div></div><div id="gs"></div></div><div class="card"><div class="dh"><div><h2 class="card-title">Ad leads by client</h2><small class="caption">Totals to date</small></div></div><div id="gl"></div></div></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">All reports</h2><div class="acts"><button class="btn primary" id="add">Create report</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search reports" aria-label="Search reports"><select class="select" id="fc" aria-label="Client"><option value="">All clients</option></select><select class="select" id="ft" aria-label="Type"><option value="">All types</option><option value="one">One-off</option><option value="sch">Scheduled</option></select></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
+    </section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js"></script><script src="js/lead-store.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/reports.js?v=3"></script>
+</body>
+</html>

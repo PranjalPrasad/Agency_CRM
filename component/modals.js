@@ -6,7 +6,7 @@
   let uid = 0; const nid = () => 'kf' + (++uid);
 
   function open(o = {}) {
-    const ov = document.createElement('div'), id = nid(), drawer = o.variant === 'drawer';
+    const ov = document.createElement('div'), id = nid(), drawer = false; /* every form opens as a centred overlay */
     ov.className = 'k-ov' + (drawer ? ' drawer' : '');
     ov.innerHTML = `<div class="k-dlg ${o.size || 'md'}" role="dialog" aria-modal="true" aria-labelledby="${id}t">
       <div class="k-head"><span class="k-tile">${tile(o.icon)}</span><div class="grow"><h2 id="${id}t">${esc(o.title || '')}</h2>${o.subtitle ? `<p>${esc(o.subtitle)}</p>` : ''}</div>
@@ -23,6 +23,7 @@
         el.onclick = async () => { if (b.onClick) { el.disabled = true; try { await b.onClick(h, el); } finally { el.disabled = false; } } else h.close(true); }; b.el = el; foot.appendChild(el); });
     };
     h.setFooter(o.footer || (o.footer === undefined ? [{ label: 'Close', kind: 'secondary' }] : []));
+    h.progress = (p) => { let b = foot.querySelector('.k-prog'); if (!b) { foot.style.position = 'relative'; b = document.createElement('div'); b.className = 'k-prog'; b.style.cssText = 'position:absolute;left:0;right:0;top:-3px;margin:0;border-radius:0'; b.innerHTML = '<i></i>'; foot.prepend(b); } b.firstElementChild.style.width = Math.round(p * 100) + '%'; if (p >= 1) setTimeout(() => b.remove(), 600); };
     h.close = async (force) => {
       if (!force && dirtyFn() && !(await confirm({ title: 'Discard changes?', message: 'You have unsaved changes. Close anyway?', tone: 'info', confirmLabel: 'Discard' }))) return false;
       const i = stack.indexOf(h); if (i > -1) stack.splice(i, 1); ov.remove();
@@ -71,6 +72,8 @@
     const A = `id="${id}" name="${esc(f.name)}" ${f.required ? 'required' : ''} ${f.disabled ? 'disabled' : ''}`;
     if (t === 'textarea') ctl = `<textarea class="textarea" ${A} placeholder="${ph}">${esc(val)}</textarea>`;
     else if (t === 'select') ctl = `<select class="select" ${A}><option value="">${esc(f.placeholder || 'Select...')}</option>${(f.options || []).map((o) => { const v = o.value ?? o, l = o.label ?? o; return `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+    else if (t === 'search') { w.className = 'field full'; w.innerHTML = lbl.replace(/for="[^"]+"/, '') + '<div data-combo></div><div class="err"></div>'; let sel = val ? { value: val, label: f.valueLabel || String(val) } : null;
+      KLookup.combo(w.querySelector('[data-combo]'), { fetch: f.fetch, value: sel, placeholder: f.placeholder, onSelect: (i) => { sel = i; w.dispatchEvent(new Event('input', { bubbles: true })); } }); return { w, get: () => (sel ? sel.value : '') }; }
     else if (t === 'toggle') { w.className = 'field full'; ctl = `<div class="row between"><label for="${id}">${esc(f.label)}${f.help ? `<div class="help">${esc(f.help)}</div>` : ''}</label><span class="switch"><input type="checkbox" ${A} ${val ? 'checked' : ''}><i></i></span></div>`; w.innerHTML = ctl + '<div class="err"></div>'; return { w, get: () => w.querySelector('input').checked }; }
     else if (t === 'phone') { let cc = f.countryCode || '+91', nat = val || ''; if (/^\+/.test(nat)) { const m = ['+971', '+966', '+91', '+65', '+61', '+49', '+44', '+33', '+31', '+27', '+1'].find((c) => nat.startsWith(c)); if (m) { cc = m; nat = nat.slice(m.length); } }
       ctl = `<div class="row" style="gap:8px"><input class="input" style="width:92px" data-cc value="${esc(cc)}" aria-label="Country code" inputmode="tel"><input class="input" ${A} type="tel" inputmode="numeric" placeholder="${ph || 'Phone number'}" value="${esc(nat)}"></div>`; }
@@ -151,7 +154,7 @@
   }
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c = document.createElement('div'); c.className = 'k-confetti'; c.setAttribute('aria-hidden', 'true');
-    const cols = ['#F5A25D', '#FFD9B3', '#9ADBB3', '#9DB9F5', '#F5A0AD', '#FFE08A'];
+    const cols = ['#E8630A', '#FFD9B3', '#9ADBB3', '#9DB9F5', '#F5A0AD', '#FFE08A'];
     for (let n = 0; n < 46; n++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[n % cols.length]; p.style.animationDelay = Math.random() * .5 + 's'; p.style.animationDuration = 1.2 + Math.random() + 's'; c.appendChild(p); }
     document.body.appendChild(c); setTimeout(() => c.remove(), 2800);
   }

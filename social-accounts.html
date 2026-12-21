@@ -3,22 +3,58 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Social Accounts</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/social.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/social.css?v=3">
   <script>window.PAGE = { key: 'social-accounts', title: 'Social Accounts' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section class="card"><div class="field" style="max-width:420px"><label for="clientbox">Client</label><div id="clientbox"></div><div class="help">Choose a client to connect or review their accounts.</div></div></section>
-    <section class="grid g-2" id="plats"></section>
-    <section class="card"><h2 class="card-title" style="margin-bottom:12px">Connected accounts</h2><div id="list"></div></section>
+  <main id="page" class="dash sa">
+
+    <!-- 1. Stat cards -->
+    <section id="kpis" class="kpis" aria-label="Social account summary"></section>
+
+    <!-- 2. Attention banner (only shown when accounts expire or need reconnect) -->
+    <div id="alert" aria-live="polite"></div>
+
+    <!-- 3. One card: title + connect, platform tabs, search + filters, table, pagination -->
+    <section class="card">
+      <div class="dh wrap">
+        <div>
+          <h2 class="card-title">Connected accounts</h2>
+          <p class="sa-sub">Facebook, Instagram and LinkedIn connections for every client.</p>
+        </div>
+        <div class="acts">
+          <button class="btn ghost" id="help" type="button">Instagram setup guide</button>
+          <button class="btn primary" id="conn" type="button">Connect account</button>
+        </div>
+      </div>
+
+      <div class="ptabs" id="ptabs" role="group" aria-label="Filter by platform"></div>
+
+      <div class="bar" role="search">
+        <input class="input" id="q" type="search" placeholder="Search account, client or user" aria-label="Search accounts">
+        <select class="select" data-f="clientId"></select>
+        <select class="select" data-f="status"></select>
+        <select class="select" data-f="connectedById"></select>
+        <button class="btn" id="clr" type="button">Clear</button>
+      </div>
+
+      <div class="sel hidden" id="sel" role="status">
+        <b id="selN"></b>
+        <button class="btn sm danger" id="bulk" type="button">Delete selected</button>
+        <button class="btn sm" id="selClear" type="button">Clear selection</button>
+      </div>
+
+      <div class="tw" id="tw"></div>
+      <div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
   <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="js/lookups.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="js/lookups.js"></script>
   <script src="component/chatbot.js"></script>
   <script src="js/social-accounts.js"></script>
 </body>

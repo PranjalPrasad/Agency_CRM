@@ -1,0 +1,41 @@
+/* ===== Composer (sizes and colours follow dashboard.css / clients.css) ===== */
+.cmp{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;font-size:13px}
+.cmp-main,.cmp-prev{background:var(--card-solid);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(31,41,55,.04);min-width:0}
+.cmp-main{display:flex;flex-direction:column}
+.cmp .k-stepper{padding:14px 16px 0}
+.cmp-pane{padding:16px;display:grid;gap:14px;align-content:start;min-height:440px}
+.cmp-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.cmp .btn,.cmp .input,.cmp .select{height:36px;font-size:13px}.cmp .textarea{height:auto;padding:10px 12px;font-size:13px}
+.cmp .field{margin:0;min-width:0}.cmp .field:has(>.err:only-child:empty){display:none}
+.g2,.g3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sec{margin:6px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px;font-weight:600}
+.cmp-prev{position:sticky;top:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pvx{background:var(--card-solid);border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:420px;width:100%;margin:0 auto}
+.pvx .h{display:flex;gap:10px;align-items:center;padding:10px 12px}.pvx .h small{display:block;font-size:11px;color:var(--ink-600)}
+.pvx .c{padding:8px 12px 12px;overflow-wrap:anywhere}.pvx .m img{display:block;width:100%;max-height:360px;object-fit:cover}
+.pvx .m.sq{aspect-ratio:1;display:grid;place-items:center;background:var(--brand-100);color:var(--brand-500)}.pvx .m.sq img{height:100%;max-height:none}
+.drop{border:1.5px dashed var(--brand-500);border-radius:12px;padding:22px;text-align:center;background:var(--brand-50)}.drop.over{background:var(--brand-100)}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.mitem{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;cursor:grab}
+.mitem .x{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(31,41,55,.7);color:#fff;display:grid;place-items:center}
+.mitem .n{position:absolute;left:6px;top:6px;padding:1px 7px;border-radius:99px;background:var(--brand-500);color:#fff;font-size:11px;font-weight:700}
+.emoji{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border:1px solid var(--line);border-radius:10px}.emoji button{width:32px;height:32px;border:0;background:none;font-size:18px}
+.count{font-size:12px;color:var(--ink-600)}.count.bad{color:var(--fail-fg);font-weight:700}
+.chrow{display:flex;gap:8px;flex-wrap:wrap}
+.chbtn{display:flex;gap:8px;align-items:center;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card-solid);font-weight:600}
+.chbtn[aria-pressed="true"]{border-color:var(--brand-500);background:var(--brand-100)}
+.sumrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.sumrow b{text-align:right;overflow-wrap:anywhere;min-width:0}
+@media(max-width:900px){.cmp{grid-template-columns:1fr}.cmp-prev{position:static}}
+@media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+/* emoji picker */
+.emoji{display:block}.emoji.hidden{display:none}
+.ep-top{display:flex;gap:8px}.ep-top .select{width:76px;flex:none}
+.ep-tabs{display:flex;overflow-x:auto;margin:6px 0;border-bottom:1px solid var(--line)}
+.emoji .ep-tabs button{flex:1;min-width:32px;border-bottom:2px solid transparent}.emoji .ep-tabs button[aria-pressed="true"]{border-color:var(--brand-500);background:var(--brand-100)}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));max-height:220px;overflow:auto}
+/* popup: form scrolls inside, footer buttons stay visible */
+.k-dlg .cmp{align-items:stretch;gap:0}
+.k-dlg .cmp-main,.k-dlg .cmp-prev{border:0;border-radius:0;box-shadow:none}
+.k-dlg .cmp-main{border-right:1px solid var(--line)}
+.k-dlg .cmp-pane{grid-auto-rows:max-content}
+@media(min-width:901px){.k-dlg .cmp-prev{position:static}}

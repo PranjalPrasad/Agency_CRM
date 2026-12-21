@@ -27,6 +27,14 @@
         <polygon points="${area}" fill="url(#kg)"/><polyline points="${pts}" fill="none" stroke="var(--brand-500)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
         ${data.map((d, i) => `<circle cx="${x(i)}" cy="${y(d.value)}" r="4" fill="var(--card-solid)" stroke="var(--brand-500)" stroke-width="2"><title>${esc(d.label)}: ${esc(format(d.value))}</title></circle>${i % step === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--ink-400)">${esc(d.label)}</text>` : ''}`).join('')}</svg>`;
     },
+    /* grouped vertical bars: data [{label, a, b}], series names [['a','Reach'],['b','Impressions']] */
+    bars2(data, series, { format = (v) => v } = {}) {
+      if (!data || !data.length) return '<div class="k-state"><p>No data for this period yet.</p></div>';
+      const W = 640, H = 220, pl = 8, pb = 28, pt = 12, max = Math.max(...data.flatMap((d) => series.map(([k]) => d[k] || 0)), 1) * 1.1, bw = (W - pl * 2) / data.length, gw = Math.min(14, (bw * 0.7) / series.length), step = Math.ceil(data.length / 8), fills = ['var(--brand-500)', 'var(--brand-100)'];
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Bar chart">${[0, 1, 2, 3].map((i) => `<line x1="${pl}" x2="${W - pl}" y1="${pt + (i * (H - pt - pb)) / 3}" y2="${pt + (i * (H - pt - pb)) / 3}" stroke="var(--line)"/>`).join('')}
+        ${data.map((d, i) => series.map(([k, n], j) => { const h = ((d[k] || 0) / max) * (H - pt - pb); return `<rect x="${pl + i * bw + bw / 2 - (gw * series.length) / 2 + j * gw}" y="${H - pb - h}" width="${gw - 2}" height="${h}" rx="3" fill="${fills[j] || 'var(--ink-400)'}"${j ? ' stroke="var(--brand-500)" stroke-width=".5"' : ''}><title>${esc(d.label)} ${esc(n)}: ${esc(format(d[k] || 0))}</title></rect>`; }).join('') + (i % step === 0 ? `<text x="${pl + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--ink-400)">${esc(d.label)}</text>` : '')).join('')}</svg>
+        <div class="row" style="gap:14px;margin-top:6px">${series.map(([k, n], j) => `<span class="caption row" style="gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:${fills[j]};border:1px solid var(--brand-500);display:inline-block"></i>${esc(n)}</span>`).join('')}</div>`;
+    },
     bars(items, { format = (v) => v } = {}) {
       if (!items || !items.length) return '<div class="k-state"><p>Nothing to show yet.</p></div>'; const max = Math.max(...items.map((i) => i.value), 1);
       return items.map((i) => `<div style="margin:12px 0"><div class="row between"><span>${esc(i.label)}</span><b>${esc(format(i.value))}</b></div><div class="k-prog"><i style="width:${(i.value / max) * 100}%"></i></div></div>`).join('');

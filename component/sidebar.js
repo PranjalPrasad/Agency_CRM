@@ -51,7 +51,7 @@
   const esc = KUI.esc;
   root.innerHTML = `
     <aside class="k-sidebar" aria-label="Main navigation">
-      <div class="k-brand"><span class="k-badge" id="k-logo">${esc(KUI.initials(agency.name))}</span><span>${esc(agency.name)}</span></div>
+      <div class="k-brand"><img class="k-logo" src="/assets/logo.png" alt="Kunash"><button type="button" class="k-toggle" id="k-toggle" aria-label="Collapse or expand sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>
       <nav class="k-nav">${groups.map((g) => `
         <div class="k-group" data-g="${esc(g)}">
           <button class="k-group-btn" aria-expanded="true">${esc(g)}${KIcon('down', 14)}</button>
@@ -61,6 +61,12 @@
       <div class="k-foot">&copy; ${new Date().getFullYear()} ${esc(agency.name)}</div>
     </aside>`;
   if (!document.querySelector('.k-scrim')) { const s = document.createElement('div'); s.className = 'k-scrim'; s.onclick = () => document.body.classList.remove('nav-open'); document.body.appendChild(s); }
+
+  const setMini = (m) => { document.body.classList.toggle('nav-mini', m); $t.setAttribute('aria-expanded', String(!m)); $t.firstElementChild.style.transform = m ? 'rotate(180deg)' : ''; };
+  const $t = document.getElementById('k-toggle'), pref = localStorage.getItem('kunash.nav.mini');
+  setMini(pref === null ? window.innerWidth <= 1024 : pref === '1');
+  $t.onclick = () => { if (window.innerWidth <= 640) return document.body.classList.remove('nav-open'); const m = !document.body.classList.contains('nav-mini'); setMini(m); localStorage.setItem('kunash.nav.mini', m ? '1' : '0'); };
+  root.querySelectorAll('.k-link').forEach((a) => (a.title = a.textContent.trim()));
 
   const saved = JSON.parse(localStorage.getItem('kunash.nav.closed') || '[]');
   root.querySelectorAll('.k-group').forEach((g) => {
@@ -72,5 +78,4 @@
       localStorage.setItem('kunash.nav.closed', JSON.stringify([...set]));
     };
   });
-  if (agency.logoPath) KunashApi.blobUrl(agency.logoPath).then((u) => { const b = document.getElementById('k-logo'); if (b) b.outerHTML = `<img src="${u}" alt="">`; }).catch(() => {});
 })();

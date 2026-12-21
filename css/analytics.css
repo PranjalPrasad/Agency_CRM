@@ -1,0 +1,14 @@
+/* Analytics: same card system as Dashboard and Clients */
+#page>*+*{margin-top:20px}
+.abar{display:flex;flex-wrap:wrap;gap:8px}.abar .select,.abar .btn{height:36px;font-size:13px}.abar .select{width:180px}.abar .btn{margin-left:auto}
+.a2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.aorg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.dash .aorg .card{padding:14px 16px}
+.aorg small{display:block;color:var(--ink-600);font-size:12px}.aorg b{font-size:20px;margin-right:8px}
+.arow{display:grid;grid-template-columns:110px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:13px;padding:6px 0}.arow>b{text-align:right}
+.abarline{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.abarline i{display:block;height:100%;background:var(--brand-500);border-radius:99px}
+.tbl tbody tr[data-id]{cursor:pointer}.tbl .abarline{width:90px;height:6px}
+@media(max-width:900px){.a2{grid-template-columns:1fr}.aorg{grid-template-columns:repeat(2,minmax(0,1fr))}.abar .select{flex:1}}
+.apg{margin-top:12px}
+/* kpi card: label upar, number neeche, kuch bahar na nikle */
+.dash .kcard>div{min-width:0;flex:1}.dash .kcard small,.dash .kcard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dash .kcard br{display:none}
+#page{min-width:0;padding-bottom:96px}

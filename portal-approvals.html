@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approvals</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/composer.css"><link rel="stylesheet" href="css/chatbot.css">
+  <script>window.PAGE = { key: 'portal-approvals', title: 'Approvals' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page">
+    <section class="card">
+      <div class="row between wrap" style="margin-bottom:12px"><div class="tabs-lite" id="tabs" role="tablist" aria-label="Approvals" style="border:0"><button role="tab" data-t="PENDING" aria-selected="true">Pending</button><button role="tab" data-t="HISTORY" aria-selected="false">History</button></div><button class="btn primary hidden" id="all">Approve whole month</button></div>
+      <div id="list"></div>
+    </section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/portal-approvals.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/analytics.css?v=3">
+  <script>window.PAGE = { key: 'analytics', title: 'Analytics' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash">
+    <section class="card"><div class="abar">
+      <select class="select" id="cl" aria-label="Client"><option value="">All clients</option></select>
+      <select class="select" id="pf" aria-label="Platform"><option value="">All platforms</option><option value="FACEBOOK">Facebook</option><option value="INSTAGRAM">Instagram</option><option value="LINKEDIN">LinkedIn</option></select>
+      <select class="select" id="pr" aria-label="Date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+      <button class="btn" id="exp">Export campaigns</button></div></section>
+    <section id="kpis" class="kpis" aria-label="Paid performance"></section>
+    <div class="a2"><section class="card "><div class="dh wrap"><div><h2 class="card-title">Audience growth</h2><small class="caption">Organic, selected period</small></div></div><div id="g1"></div></section><section class="card "><div class="dh wrap"><div><h2 class="card-title">Reach and impressions</h2><small class="caption">Organic, selected period</small></div></div><div id="g2"></div></section></div>
+    <section id="org" class="aorg" aria-label="Organic summary"></section>
+    <div class="a2"><section class="card "><div class="dh wrap"><div><h2 class="card-title">Lead pipeline</h2><small class="caption">Leads by current stage</small></div></div><div id="fun"></div></section><section class="card "><div class="dh wrap"><div><h2 class="card-title">Lead sources</h2><small class="caption">Where leads came from</small></div></div><div id="src"></div></section></div>
+    <section class="card "><div class="dh wrap"><div><h2 class="card-title">Campaign performance</h2><small class="caption">All campaigns to date. Click a row for details</small></div></div><div id="camp"></div><div id="campPg" class="apg"></div></section>
+    <section class="card "><div class="dh wrap"><div><h2 class="card-title">Best-performing posts</h2><small class="caption">Selected period and platform</small></div></div><div id="posts"></div><div id="postsPg" class="apg"></div></section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js"></script><script src="js/lead-store.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/charts.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/analytics.js?v=2"></script>
+</body>
+</html>

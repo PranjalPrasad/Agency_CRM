@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creatives</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/creatives.css?v=1">
+  <script>window.PAGE = { key: 'creatives', title: 'Creatives' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Creative summary"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">All creatives</h2><div class="acts"><div class="seg" role="group" aria-label="View"><button data-v="list" aria-pressed="true">List</button><button data-v="grid" aria-pressed="false">Grid</button></div><button class="btn" id="hist">History</button><button class="btn primary" id="add">New creative</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search creatives" aria-label="Search creatives"><select class="select" data-f="status" aria-label="All statuses"><option value="">All statuses</option><option value="DRAFT">Draft</option><option value="PENDING">In approval</option><option value="APPROVED">Approved</option><option value="CHANGES">Changes asked</option></select><select class="select" data-f="creativeType" aria-label="All types"><option value="">All types</option><option value="Image">Image</option><option value="Carousel">Carousel</option><option value="Video">Video</option><option value="Reel">Reel</option><option value="Story">Story</option><option value="Banner">Banner</option><option value="PDF">PDF</option></select><select class="select" data-f="clientId" aria-label="All clients"><option value="">All clients</option></select><select class="select" data-f="designerId" aria-label="All designers"><option value="">All designers</option></select></div>
+      <div id="tw"></div><div id="pg"></div>
+    </section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js?v=11"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/menu.js"></script><script src="js/creative-form.js?v=2"></script><script src="js/creatives.js?v=3"></script>
+</body>
+</html>

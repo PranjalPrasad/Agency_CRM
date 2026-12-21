@@ -1,0 +1,22 @@
+/* ===== Campaigns: no overflow, ads-manager layout ===== */
+.dash #kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#kpis .kcard>div{min-width:0}#kpis .kcard b{overflow-wrap:anywhere}
+.ov{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.ov .card{min-width:0;overflow:hidden}.ov svg{max-width:100%}
+.top{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.top:last-child{border:0}.top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs-lite{margin-bottom:12px}.tabs-lite button{padding:8px 12px;font-size:13px}
+.cmpg{white-space:normal;table-layout:auto}
+.cmpg th,.cmpg td{padding-left:10px;padding-right:10px}
+.cmpg td:nth-child(2){width:34%;min-width:170px;overflow-wrap:anywhere}
+.pace{min-width:130px}.pace .k-prog{margin-top:4px}
+.mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.mx div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}.mx small{display:block;color:var(--ink-600);font-size:12px}.mx b{font-size:17px;overflow-wrap:anywhere}
+@media(max-width:960px){.ov{grid-template-columns:1fr}}
+@media(max-width:760px){.cmpg thead{display:none}.cmpg,.cmpg tbody,.cmpg tr,.cmpg td{display:block;width:auto!important}.cmpg tr{padding:8px 0;border-bottom:1px solid var(--line)}.cmpg td{border:0;padding-top:4px;padding-bottom:4px}}
+.dash #kpis .kcard{padding:12px;gap:8px}#kpis .kcard b{font-size:18px}
+#trend svg{max-height:190px}
+.cmpg td:nth-child(4),.cmpg td:nth-child(5),.cmpg td:nth-child(6){white-space:nowrap}
+.k-dlg #ob{grid-template-columns:repeat(2,minmax(0,1fr))}
+.k-dlg #ob .chbtn{width:100%;min-width:0;padding:10px!important;justify-content:flex-start}
+@media(max-width:1400px){.dash #kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.dash #kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.k-dlg #ob{grid-template-columns:1fr}}

@@ -2,7 +2,7 @@
    API: GET/PUT /api/agency/branding (multipart "data" + "logo" + "favicon"), POST /api/agency/branding/reset, POST /api/agency/domain-request */
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN')) return;
-  const $ = (id) => document.getElementById(id), esc = KUI.esc, DEFAULT = '#F5A25D';
+  const $ = (id) => document.getElementById(id), esc = KUI.esc, DEFAULT = '#E8630A';
   let saved, f, files = {}, dirty = false;
 
   const card = (icon, title, inner) => `<section class="card"><h2 class="card-title row" style="gap:10px;margin-bottom:14px"><span class="k-tile" style="width:36px;height:36px;font-size:18px">${KIcon(icon)}</span>${title}</h2><div class="grid" style="gap:14px">${inner}</div></section>`;
@@ -23,7 +23,7 @@
     ['name', 'emailFromName', 'emailFrom', 'replyTo', 'reportHeader', 'reportFooter', 'invoiceHeader', 'invoiceFooter'].forEach((k) => { $(k).oninput = () => { f[k] = $(k).value; touch(); render(); }; });
     const setColor = (v) => { f.primary = v; $('pick').value = v; $('hex').value = v; touch(); render(); };
     $('pick').oninput = () => setColor($('pick').value); $('defc').onclick = () => setColor(DEFAULT);
-    $('hex').oninput = () => { const v = $('hex').value.trim(); const ok = /^#[0-9a-f]{6}$/i.test(v); $('hex').closest('.field').classList.toggle('invalid', !ok); $('hex').closest('.field').querySelector('.err').textContent = ok ? '' : 'Use a 6-digit colour like #F5A25D.'; if (ok) { f.primary = v; $('pick').value = v; touch(); render(); } };
+    $('hex').oninput = () => { const v = $('hex').value.trim(); const ok = /^#[0-9a-f]{6}$/i.test(v); $('hex').closest('.field').classList.toggle('invalid', !ok); $('hex').closest('.field').querySelector('.err').textContent = ok ? '' : 'Use a 6-digit colour like #E8630A.'; if (ok) { f.primary = v; $('pick').value = v; touch(); render(); } };
     $('copy').onclick = () => { navigator.clipboard?.writeText(f.subdomain || ''); KModal.toast({ type: 'success', message: 'Address copied' }); };
     $('cd').onclick = () => (f.customDomainAllowed ? KModal.form({ title: 'Request custom domain', subtitle: 'We will email DNS steps', icon: 'globe', submitLabel: 'Send request', successMessage: 'Request sent', fields: [{ name: 'domain', label: 'Domain', required: true, help: 'For example crm.youragency.com', validate: (v) => (/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(v) ? '' : 'Enter a valid domain name.') }], onSubmit: (v) => KunashApi.post('/api/agency/domain-request', v) }) : KModal.upgrade({ message: 'Custom domains are part of higher plans. Upgrade to use your own address.' }));
     $('reset').onclick = async () => { if (!(await KModal.confirm({ title: 'Reset branding?', message: 'Your logo, colours, email sender and texts go back to the defaults.', tone: 'danger', confirmLabel: 'Reset' }))) return; try { const r = await KunashApi.post('/api/agency/branding/reset'); apply(r); KModal.toast({ type: 'success', message: 'Branding reset' }); } catch (e) { KunashApi.showError(e); } };

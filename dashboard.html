@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/composer.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css">
+  <script>window.PAGE = { key: 'dashboard', title: 'Dashboard' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Key numbers"></section>
+    <div class="duo flip"><section class="card"><div class="dh"><h2 class="card-title">Posts by status</h2></div><div id="donut"></div></section><section class="card"><div class="dh"><h2 class="card-title">Leads in the last 7 days</h2></div><div id="bar"></div></section></div>
+    <div class="duo wide"><section class="card"><div class="dh"><h2 class="card-title">Upcoming posts</h2><a href="calendar.html">Open calendar</a></div><div id="up"></div></section>
+      <div class="col"><section class="card"><div class="dh"><h2 class="card-title">Campaign spend</h2></div><div id="sp"></div></section><section class="card"><div class="dh"><h2 class="card-title">Quick actions</h2></div><div id="qa"></div></section></div></div>
+    <section class="card"><div class="dh"><h2 class="card-title">Recent activity</h2></div><div id="act"></div></section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="js/lead-store.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/client-form.js"></script><script src="js/creative-form.js"></script><script src="js/lead-form.js"></script><script src="js/dashboard.js"></script>
+</body>
+</html>

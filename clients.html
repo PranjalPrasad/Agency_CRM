@@ -3,26 +3,30 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clients</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7">
   <script>window.PAGE = { key: 'clients', title: 'Clients' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section id="kpis" class="grid g-4" aria-label="Client summary"></section>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Client summary"></section>
     <section class="card">
-      <div class="row between wrap" style="margin-bottom:16px"><h2 class="card-title">All clients</h2>
-        <div class="row wrap"><button class="btn" id="tpl">Download template</button><button class="btn" id="imp">Import</button></div></div>
-      <div id="list"></div>
+      <div class="dh wrap"><h2 class="card-title">All clients</h2>
+        <div class="acts"><button class="btn" id="hist">History</button><button class="btn" id="imp">Import</button><button class="btn" id="exp">Export</button><button class="btn primary" id="add">Add client</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search clients" aria-label="Search clients">
+        <select class="select" data-f="status"></select><select class="select" data-f="industry"></select><select class="select" data-f="country"></select><select class="select" data-f="manager"></select>
+        <button class="btn" id="clr">Clear</button></div>
+      <div class="sel hidden" id="sel"><b id="selN"></b><button class="btn sm danger" id="bulk">Delete selected</button></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
     </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/import.js"></script><script src="js/lookups.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script><script src="js/lookups.js"></script>
   <script src="component/chatbot.js"></script>
-  <script src="js/client-form.js"></script><script src="js/clients.js"></script>
+  <script src="js/client-form.js?v=5"></script><script src="js/clients.js?v=7"></script>
 </body>
 </html>

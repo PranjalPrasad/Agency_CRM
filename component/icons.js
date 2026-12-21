@@ -65,6 +65,7 @@
   const lum = (a) => { const f = a.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   window.KUI = {
     COUNTRIES: [['IN', 'India', 'INR', 'Asia/Kolkata', '+91'], ['US', 'United States', 'USD', 'America/New_York', '+1'], ['GB', 'United Kingdom', 'GBP', 'Europe/London', '+44'], ['AE', 'United Arab Emirates', 'AED', 'Asia/Dubai', '+971'], ['SA', 'Saudi Arabia', 'SAR', 'Asia/Riyadh', '+966'], ['SG', 'Singapore', 'SGD', 'Asia/Singapore', '+65'], ['AU', 'Australia', 'AUD', 'Australia/Sydney', '+61'], ['CA', 'Canada', 'CAD', 'America/Toronto', '+1'], ['DE', 'Germany', 'EUR', 'Europe/Berlin', '+49'], ['FR', 'France', 'EUR', 'Europe/Paris', '+33']],
+    ymd: (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
     isIndia: (c) => /^(in|india)$/i.test(String(c || '')),
     /* tints from one primary colour */
     tints(hex) { const b = hex2rgb(hex), w = [255, 255, 255], k = [0, 0, 0]; return { 500: rgb2hex(b), 600: rgb2hex(mix(b, k, 0.1)), 100: rgb2hex(mix(b, w, 0.88)), 50: rgb2hex(mix(b, w, 0.94)) }; },

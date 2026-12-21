@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/composer.css?v=7">
+  <script>window.PAGE = { key: 'composer', title: 'Composer' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Post summary"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">All posts</h2><div class="acts"><button class="btn" id="hist">History</button><button class="btn primary" id="add">New post</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search posts" aria-label="Search posts"><select class="select" id="fs" aria-label="Status"><option value="">All statuses</option><option value="DRAFT">Draft</option><option value="IN_APPROVAL">In approval</option><option value="APPROVED">Approved</option><option value="SCHEDULED">Scheduled</option><option value="PUBLISHED">Published</option><option value="FAILED">Failed</option></select><select class="select" id="fc" aria-label="Client"><option value="">All clients</option></select></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
+    </section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js?v=8"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js?v=6"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/composer-page.js?v=9"></script>
+</body>
+</html>

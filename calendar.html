@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Content Calendar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/composer.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/calendar.css?v=5">
+  <script>window.PAGE = { key: 'calendar', title: 'Content Calendar' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash">
+    <div class="cal-layout">
+      <aside class="cal-side" id="side"></aside>
+      <section class="card" style="min-width:0">
+        <div class="ct-row"><h2 class="cal-h" id="lb"></h2><button class="sqb" id="pv" aria-label="Previous">&lsaquo;</button><button class="sqb" id="nx" aria-label="Next">&rsaquo;</button><span class="grow"></span>
+          <div class="seg" role="group" aria-label="View"><button data-v="month">Month</button><button data-v="day">Day</button><button data-v="week">Week</button></div>
+          <button class="btn" id="td">Today</button><button class="btn primary" id="addnew">Add new post</button></div>
+        <div class="ct-row"><input class="input" id="qs" type="search" placeholder="Search captions" aria-label="Search captions" style="width:180px">
+          <select class="select" id="cl" style="width:150px" aria-label="Client"><option value="">All clients</option></select>
+          <select class="select" id="stt" style="width:140px" aria-label="Status"><option value="">All statuses</option><option value="DRAFT">Draft</option><option value="IN_APPROVAL">In approval</option><option value="APPROVED">Approved</option><option value="SCHEDULED">Scheduled</option><option value="PUBLISHED">Published</option><option value="FAILED">Failed</option></select>
+          <div class="k-chips" id="ch" role="group" aria-label="Channel"><button type="button" data-c="">All</button><button type="button" data-c="FACEBOOK">Facebook</button><button type="button" data-c="INSTAGRAM">Instagram</button><button type="button" data-c="LINKEDIN">LinkedIn</button></div>
+          <span class="grow"></span><span class="chip chip-brand" id="cnt"></span><button class="btn" id="lv" aria-pressed="false">List view</button><button class="btn" id="imp">Import from Excel</button></div>
+        <div class="k-scroll" id="grid" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script><script src="component/import.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/calendar.js?v=5"></script>
+</body>
+</html>

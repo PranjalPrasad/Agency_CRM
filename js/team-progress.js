@@ -1,7 +1,7 @@
 /* GET /api/team/progress?from&to&page&size&sort -> paged [{ userId,name,role,tasksDone,tasksTotal,postsCreated,approvalsChased }] */
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN', 'EXECUTIVE')) return;
-  const $ = (id) => document.getElementById(id), esc = KUI.esc, iso = (d) => d.toISOString().slice(0, 10);
+  const $ = (id) => document.getElementById(id), esc = KUI.esc, iso = KUI.ymd;
   const range = { from: iso(new Date(Date.now() - 30 * 864e5)), to: iso(new Date()) }; let t;
   const sync = () => { $('from').value = range.from; $('to').value = range.to; }; sync();
   $('preset').onchange = () => { const v = $('preset').value; if (v !== 'custom') { range.from = iso(new Date(Date.now() - v * 864e5)); range.to = iso(new Date()); sync(); refresh(); } };

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approvals</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/composer.css?v=7"><link rel="stylesheet" href="css/chatbot.css">
+  <script>window.PAGE = { key: 'approvals', title: 'Approvals' };</script>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div id="topbar-root"></div>
+  <main id="page" class="dash" style="padding-bottom:90px">
+    <section id="kpis" class="kpis" aria-label="Approval summary"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">Approval queue</h2><div class="acts"><button class="btn" id="hist">History</button><button class="btn" id="exp">Export</button><button class="btn primary" id="month">Send month for approval</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search approvals" aria-label="Search approvals"><select class="select" id="fs" aria-label="Status"><option value="">All statuses</option><option value="PENDING" selected>Pending</option><option value="CHANGES_REQUESTED">Changes requested</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option><option value="WITHDRAWN">Withdrawn</option></select><select class="select" id="fc" aria-label="Client"><option value="">All clients</option></select><button class="btn" id="clr">Clear</button></div>
+      <div class="sel hidden" id="sel"><b id="selN"></b><button class="btn sm primary" id="bap">Approve selected</button><button class="btn sm" id="brm">Send reminder</button></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
+    </section>
+  </main>
+  <div id="modal-root"></div>
+  <script src="js/api.js?v=14"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script><script src="js/lookups.js"></script>
+  <script src="component/chatbot.js"></script>
+  <script src="js/approvals.js?v=4"></script>
+</body>
+</html>

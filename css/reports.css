@@ -1,0 +1,12 @@
+/* Reports: same card system as Dashboard and Clients */
+#page>*+*{margin-top:20px}
+.rbody{display:grid;gap:14px;font-size:13px}
+.rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+/* kpi card: label upar, number neeche, kuch bahar na nikle */
+.dash .kcard>div{min-width:0;flex:1}.dash .kcard small,.dash .kcard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dash .kcard br{display:none}
+#page{min-width:0;padding-bottom:96px}
+.rgraphs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rrow{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;padding:5px 0}.rrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rline{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.rline i{display:block;height:100%;background:var(--brand-500);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rcols{display:flex;align-items:flex-end;gap:10px;height:160px}.rcols>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px}.rcols i{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:var(--brand-500)}
+@media(max-width:1100px){.rgraphs{grid-template-columns:minmax(0,1fr)}}

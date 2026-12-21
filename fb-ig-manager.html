@@ -3,21 +3,59 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Facebook + Instagram</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/social.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/social.css?v=4">
   <script>window.PAGE = { key: 'fb-ig-manager', title: 'Facebook + Instagram' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <div class="row between wrap"><div class="k-chips" id="ch" role="group" aria-label="Channel"><button type="button" data-c="BOTH" aria-pressed="true">Both</button><button type="button" data-c="FACEBOOK" aria-pressed="false">Facebook</button><button type="button" data-c="INSTAGRAM" aria-pressed="false">Instagram</button></div><button class="btn primary" id="np">New post</button></div>
-    <div class="mgr">
-      <aside class="card" aria-label="Accounts"><h2 class="card-title" style="margin-bottom:10px">Accounts</h2><div id="accs"></div></aside>
-      <div class="stackv"><section id="ins" class="ins" aria-label="Insights"></section><section class="card"><div class="row between" style="margin-bottom:8px"><h2 class="card-title" id="ft">Posts</h2><button class="btn ghost sm hidden" id="clr">Clear day filter</button></div><div id="feed" aria-live="polite"></div></section></div>
-      <aside class="card cal-col" aria-label="Calendar"><div class="row between" style="margin-bottom:10px"><b id="mt"></b><span class="row" style="gap:4px"><button class="btn sm" id="pm" aria-label="Previous month">${'&lsaquo;'}</button><button class="btn sm" id="nm" aria-label="Next month">${'&rsaquo;'}</button></span></div><div class="mini-cal" id="mc"></div></aside>
-    </div>
+  <main id="page" class="dash fb sa">
+
+    <!-- 1. Five stat cards -->
+    <section id="kpis" class="kpis" aria-label="Account summary"></section>
+
+    <!-- 2. Schedule: month calendar (left) + side panel (right) -->
+    <section class="sched">
+      <div class="card sch">
+        <div class="sch-head" id="who" aria-live="polite"></div>
+        <div class="sch-bar">
+          <div class="seg-h" id="ch" role="group" aria-label="Channel">
+            <button type="button" data-c="BOTH" aria-pressed="true">Both</button>
+            <button type="button" data-c="FACEBOOK" aria-pressed="false">Facebook</button>
+            <button type="button" data-c="INSTAGRAM" aria-pressed="false">Instagram</button>
+          </div>
+          <select class="select" id="acs" aria-label="Account"></select>
+          <span class="grow"></span>
+          <span class="mnav"><button class="btn sm" id="pm" type="button" aria-label="Previous month">&lsaquo;</button><b id="mt"></b><button class="btn sm" id="nm" type="button" aria-label="Next month">&rsaquo;</button></span>
+          <button class="btn sm" id="td" type="button">Today</button>
+        </div>
+        <div class="mgrid-wrap" id="grid" aria-live="polite"></div>
+      </div>
+
+      <aside class="side" aria-label="Calendar and reminders">
+        <section class="card calc">
+          <div class="calh"><div><small>Calendar</small><b id="mt2"></b></div></div>
+          <div class="mini-cal" id="mc"></div>
+          <div class="legend" aria-hidden="true"><span><i class="d-scheduled"></i>Scheduled</span><span><i class="d-published"></i>Published</span><span><i class="d-in_approval"></i>In approval</span><span><i class="d-failed"></i>Failed</span></div>
+        </section>
+        <button class="addcard" id="np" type="button"><span class="plus">+</span><b>Add New Post</b></button>
+        <div class="tiles" id="tiles"></div>
+        <section class="card"><h2 class="card-title" style="margin-bottom:8px">Reminders</h2><div id="rem"></div></section>
+      </aside>
+    </section>
+
+    <!-- 3. Posts table -->
+    <section class="card" id="tbl">
+      <div class="dh wrap">
+        <div><h2 class="card-title" id="ft">All posts</h2><p class="sa-sub" id="fsub"></p></div>
+        <div class="acts"><button class="btn ghost sm hidden" id="clr" type="button">Clear day filter</button></div>
+      </div>
+      <div class="ptabs" id="sf" role="group" aria-label="Filter by status"></div>
+      <div class="tw" id="tw"></div>
+      <div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
   <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>

@@ -1,0 +1,8 @@
+/* Creatives: list and grid extras. Cards, table and toolbar come from dashboard.css / clients.css */
+.cname{display:flex;gap:10px;align-items:center}.cth{width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--brand-100)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.cgrid>.k-state{grid-column:1/-1}
+.ccard{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}.ccard:hover{border-color:var(--brand-500)}
+.cimg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--brand-100)}
+.ccard>div{display:grid;gap:8px;padding:12px}.ccard small{color:var(--ink-600);font-size:12px}
+.cbig{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:var(--brand-50)}
+.cinfo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.cinfo span{color:var(--ink-600)}.cinfo b{font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}

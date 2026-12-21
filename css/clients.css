@@ -1,0 +1,24 @@
+/* ===== Clients page ===== */
+.dash .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dh.wrap{flex-wrap:wrap}.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn,.bar .btn,.bar .input,.bar .select{height:36px;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar .input{flex:1;min-width:180px}.bar .select{width:150px}
+.sel{display:flex;gap:12px;align-items:center;padding:8px 12px;margin-bottom:10px;border-radius:10px;background:var(--brand-100)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+.tbl th{background:var(--page-from);text-align:left;font-weight:600;color:var(--ink-600);padding:10px 12px}
+.tbl td{padding:8px 12px;border-top:1px solid var(--line)}.tbl tr:hover td{background:var(--brand-50)}
+.tbl th button{border:0;background:none;padding:0;font-weight:600;color:inherit}
+.tbl input[type=checkbox]{width:16px;height:16px;accent-color:#E8630A}
+.ib{display:flex;gap:6px}.ib button{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card-solid)}.ib button:hover{border-color:var(--brand-500);color:var(--brand-600)}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kv2 small{display:block;color:var(--ink-600)}
+#pg{margin-top:12px}
+@media(max-width:700px){.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .select{flex:1}}
+.tbl td small{display:block;color:var(--ink-600);font-size:12px}
+.chs{display:flex;gap:4px}.chs span{width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:var(--line);color:var(--ink-400);font-size:11px;font-weight:700}.chs span.on{background:var(--brand-100);color:var(--brand-600)}
+.tline{list-style:none;margin:0 0 12px;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.tline li{position:relative;padding:0 0 14px}.tline li:before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:#E8630A}
+.tline p{margin:2px 0;overflow-wrap:anywhere}.tline small{color:var(--ink-600)}
+.note{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.note .select{width:140px}.note .input{flex:1;min-width:200px}
+@media(max-width:1100px){.dash .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
