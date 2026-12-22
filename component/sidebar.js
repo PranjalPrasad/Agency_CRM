@@ -43,6 +43,9 @@
 
   const user = KunashApi.user(), agency = KunashApi.agency(), active = (window.PAGE || {}).key;
   KUI.applyBrand(agency.colors);
+  /* each agency gets its own favicon and logo */
+  if (agency.faviconUrl) { const l = document.querySelector('link[rel="icon"]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon' })); l.href = agency.faviconUrl; }
+  if (agency.logoPath && !agency.logoUrl) KunashApi.blobUrl(agency.logoPath).then((u) => { const i = document.querySelector('.k-logo'); if (i) i.src = u; }).catch(() => {});
   const items = MENU.filter((m) => m.roles.includes(user.role));
   window.KMenu = items; // reused by the global search overlay
 
@@ -51,7 +54,7 @@
   const esc = KUI.esc;
   root.innerHTML = `
     <aside class="k-sidebar" aria-label="Main navigation">
-      <div class="k-brand"><img class="k-logo" src="/assets/logo.png" alt="Kunash"><button type="button" class="k-toggle" id="k-toggle" aria-label="Collapse or expand sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>
+      <div class="k-brand"><img class="k-logo" src="${esc(agency.logoUrl || 'assets/logo.png')}" alt="${esc(agency.name)}"><button type="button" class="k-toggle" id="k-toggle" aria-label="Collapse or expand sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>
       <nav class="k-nav">${groups.map((g) => `
         <div class="k-group" data-g="${esc(g)}">
           <button class="k-group-btn" aria-expanded="true">${esc(g)}${KIcon('down', 14)}</button>

@@ -1,0 +1,9 @@
+/* Revenue module */
+.rv-late{display:block;color:var(--fail-fg);font-weight:600}
+.rv-key{display:flex;gap:16px;justify-content:center;font-size:12px}
+.rv-key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--brand-500)}
+.rv-key span+span:before{opacity:.4}
+.dash #kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bar .rv-date{flex:0 0 150px;min-width:0}
+.tbl .num{text-align:right}
+@media(max-width:700px){.dash #kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .rv-date{flex:1}}

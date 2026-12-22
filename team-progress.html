@@ -5,22 +5,31 @@
   <title>Team Progress</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/team-progress.css?v=2">
   <script>window.PAGE = { key: 'team-progress', title: 'Team Progress' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section class="card"><div class="row wrap" style="gap:12px"><div class="field" style="min-width:180px"><label for="preset">Date range</label><select class="select" id="preset"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="custom">Custom</option></select></div>
-      <div class="field"><label for="from">From</label><input class="input" id="from" type="date"></div><div class="field"><label for="to">To</label><input class="input" id="to" type="date"></div></div></section>
-    <section id="cards" class="grid g-3" aria-live="polite"></section>
-    <section class="card"><h2 class="card-title" style="margin-bottom:12px">Comparison</h2><div id="list"></div></section>
+  <main id="page" class="dash">
+    <div class="tp-range">
+      <div class="seg" id="seg" role="group" aria-label="Date range"><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90" aria-pressed="false">90 days</button></div>
+      <div class="dates"><input class="input" id="from" type="date" aria-label="From date"><span>to</span><input class="input" id="to" type="date" aria-label="To date"></div>
+    </div>
+    <section id="kpis" class="kpis" aria-label="Team summary" aria-live="polite"></section>
+    <div class="duo wide">
+      <section class="card"><div class="dh"><h2 class="card-title">Race to target</h2><span class="tag chip-brand">Top 6 by completion</span></div><div id="race"></div></section>
+      <section class="card"><div class="dh"><h2 class="card-title">Task status</h2></div><div id="mix"></div></section>
+    </div>
+    <section class="card">
+      <div class="dh"><h2 class="card-title">Team performance</h2></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search team member" aria-label="Search team member"></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
-  <script src="component/chatbot.js"></script>
-  <script src="js/team-progress.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/chatbot.js"></script>
+  <script src="js/team-progress.js?v=2"></script>
 </body>
 </html>

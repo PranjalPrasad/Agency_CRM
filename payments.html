@@ -5,20 +5,30 @@
   <title>Payments</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/invoices.css?v=2">
   <script>window.PAGE = { key: 'payments', title: 'Payments' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
+  <main id="page" class="dash inv">
+    <section id="kpis" class="kpis" aria-label="Payment summary"></section>
     <section class="card hidden" id="rz"></section>
-    <section class="card"><div id="list"></div></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">All payments</h2>
+        <div class="acts"><button class="btn" id="exp">Export</button><button class="btn primary" id="add">Record payment</button></div></div>
+      <div class="k-chips tabs" id="tabs" role="group" aria-label="Filter by method"></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search payments" aria-label="Search payments">
+        <select class="select" id="fc" aria-label="Client"></select>
+        <label>From <input class="input" id="from" type="date"></label><label>To <input class="input" id="to" type="date"></label>
+        <button class="btn" id="clr">Clear</button></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="js/lookups.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="js/lookups.js"></script>
   <script src="component/chatbot.js"></script>
-  <script src="js/payment-form.js"></script><script src="js/payments.js"></script>
+  <script src="js/invoice-demo.js?v=3"></script><script src="js/payment-form.js"></script><script src="js/payments.js?v=2"></script>
 </body>
 </html>

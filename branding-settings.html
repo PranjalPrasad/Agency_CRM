@@ -5,23 +5,24 @@
   <title>Branding</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/branding.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=5"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/branding.css?v=3">
   <script>window.PAGE = { key: 'branding-settings', title: 'Branding' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <div class="brand-grid">
-      <div class="brand-col" id="cards" aria-live="polite"></div>
-      <aside class="brand-prev" aria-label="Live preview" id="prev"></aside>
+  <main id="page" class="dash">
+    <section class="bk-hero" id="hero" aria-label="Brand kit summary"></section>
+    <div class="bk-grid">
+      <section class="card"><div class="tabs-lite" id="tabs" role="tablist" aria-label="Brand settings"></div><div id="panes"></div></section>
+      <aside class="card bk-prev" aria-label="Live preview"><div class="dh"><h2 class="card-title">Live preview</h2></div><div class="bk-chips" id="views"></div><div id="prev"></div></aside>
     </div>
     <div id="bar"></div>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script>
+  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js?v=2"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script>
   <script src="component/chatbot.js"></script>
-  <script src="js/branding-settings.js"></script>
+  <script src="js/branding-settings.js?v=3"></script>
 </body>
 </html>

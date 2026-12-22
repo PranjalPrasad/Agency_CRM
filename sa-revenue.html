@@ -5,21 +5,32 @@
   <title>Revenue</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/superadmin.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/superadmin.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8"><link rel="stylesheet" href="css/sa-revenue.css?v=2">
   <script>window.PAGE = { key: 'sa-revenue', title: 'Revenue' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section id="kpis" class="grid g-2" aria-label="Revenue summary"></section>
-    <section class="grid g-2"><div class="card" style="grid-column:span 1"><h2 class="card-title" style="margin-bottom:12px">Monthly revenue</h2><div id="line"></div></div><div class="card"><h2 class="card-title" style="margin-bottom:4px">Revenue by plan</h2><div id="split"></div></div></section>
-    <section class="card"><h2 class="card-title" style="margin-bottom:12px">Invoices</h2><div id="list"></div></section>
+  <main id="page" class="dash">
+    <div class="row between wrap" style="gap:12px"><h2 class="card-title">Platform revenue</h2><select class="select" id="range" aria-label="Chart period" style="width:auto"><option value="3">Last 3 months</option><option value="6" selected>Last 6 months</option><option value="12">Last 12 months</option></select></div>
+    <section id="kpis" class="kpis" aria-label="Revenue summary"></section>
+    <section class="duo"><div class="card"><div class="dh"><h2 class="card-title">Monthly recurring revenue</h2></div><div id="line"></div></div><div class="card"><div class="dh"><h2 class="card-title">MRR movement</h2></div><div id="move"></div></div></section>
+    <section class="duo"><div class="card"><div class="dh"><h2 class="card-title">MRR by plan</h2></div><div id="split"></div></div><div class="card"><div class="dh"><h2 class="card-title">Unpaid invoices by age</h2></div><div id="aging"></div></div></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">All invoices</h2>
+        <div class="acts"><button class="btn" id="exp">Export CSV</button><button class="btn primary" id="add">New invoice</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search invoices or agencies" aria-label="Search invoices">
+        <select class="select" data-f="status" aria-label="Status"></select><select class="select" data-f="plan" aria-label="Plan"></select>
+        <input class="input rv-date" type="date" data-f="from" aria-label="Issued from" title="Issued from"><input class="input rv-date" type="date" data-f="to" aria-label="Issued to" title="Issued to">
+        <button class="btn" id="clr">Clear</button></div>
+      <div class="sel hidden" id="sel"><b id="selN"></b><button class="btn sm" id="bulkRemind">Send reminders</button><button class="btn sm" id="bulkExp">Export selected</button></div>
+      <div id="tw"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
-  <script src="component/chatbot.js"></script><script src="js/sa-common.js"></script>
-  <script src="js/sa-revenue.js"></script>
+  <script src="js/api.js?v=8"></script><script src="js/panel-demo.js?v=6"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=1"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
+  <script src="component/chatbot.js"></script><script src="js/sa-common.js?v=3"></script>
+  <script src="js/sa-revenue.js?v=3"></script>
 </body>
 </html>

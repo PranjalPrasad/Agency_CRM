@@ -1,0 +1,8 @@
+window.PUI = {
+  acts(list) { const w = document.createElement('div'); w.className = 'p-acts';
+    list.filter(Boolean).forEach(([icon, label, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = KIcon(icon, 15); b.onclick = (e) => { e.stopPropagation(); fn(); }; w.appendChild(b); }); return w; },
+  view(title, rows, footer) { const b = document.createElement('div'); b.innerHTML = '<div class="kv" style="grid-template-columns:1fr">' + rows.map(([k, v]) => `<div><span>${k}</span><b>${KUI.esc(v ?? '-')}</b></div>`).join('') + '</div>';
+    return KModal.open({ title, icon: 'info', body: b, footer: [{ label: 'Close' }, ...(footer || [])] }); },
+  ask(type, subject) { KModal.form({ title: 'Message your team', icon: 'pen', submitLabel: 'Send', successMessage: 'Message sent', fields: [{ name: 'subject', label: 'Subject', required: true, value: subject }, { name: 'message', label: 'Message', type: 'textarea', required: true }], onSubmit: async (v) => { await KunashApi.post('/api/portal/requests', { type, ...v }); } }); },
+  history(list) { return (list || []).length ? '<h4 class="card-title">Status history</h4>' + list.map((h) => `<div class="listrow"><div class="grow"><b>${KUI.esc(h.status)}</b> by ${KUI.esc(h.by || '-')}<br><small class="muted">${KUI.esc(KUI.dateTime(h.at))} ${KUI.esc(h.note || '')}</small></div></div>`).join('') : '<p class="muted">No status changes yet.</p>'; }
+};

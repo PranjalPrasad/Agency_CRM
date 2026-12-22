@@ -5,19 +5,23 @@
   <title>Calendar</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/composer.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/calendar.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/composer.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/calendar.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8">
   <script>window.PAGE = { key: 'portal-calendar', title: 'Calendar' };</script>
+  <link rel="stylesheet" href="css/portal.css?v=20">
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section class="card"><div class="ct-row"><div class="seg" role="group" aria-label="View"><button data-v="month">Month</button><button data-v="week">Week</button></div><button class="sqb" id="pv" aria-label="Previous">&lsaquo;</button><button class="sqb fill" id="nx" aria-label="Next">&rsaquo;</button><h2 class="cal-h" id="lb"></h2><button class="btn sm" id="td">Today</button></div><div class="k-scroll" id="grid" aria-live="polite"></div></section>
+  <main id="page" class="dash">
+    <div class="cal-layout"><aside class="cal-side card" id="side"></aside><section class="card" style="min-width:0">
+<div class="ct-row"><h2 class="cal-h" id="lb"></h2><button class="sqb" id="pv" aria-label="Previous">&lsaquo;</button><button class="sqb" id="nx" aria-label="Next">&rsaquo;</button><span class="grow"></span><div class="seg"><button data-v="month">Month</button><button data-v="day">Day</button><button data-v="week">Week</button></div><button class="btn" id="td">Today</button></div>
+<div class="ct-row"><input class="input" id="qs" type="search" placeholder="Search captions" style="width:180px"><select class="select" id="stt" style="width:140px"><option value="">All statuses</option><option value="DRAFT">Draft</option><option value="IN_APPROVAL">In Approval</option><option value="APPROVED">Approved</option><option value="SCHEDULED">Scheduled</option><option value="PUBLISHED">Published</option><option value="FAILED">Failed</option></select><div class="k-chips" id="ch"><button type="button" data-c="">All</button><button type="button" data-c="FACEBOOK">Facebook</button><button type="button" data-c="INSTAGRAM">Instagram</button><button type="button" data-c="LINKEDIN">Linkedin</button></div><span class="grow"></span><span class="chip chip-brand" id="cnt"></span><button class="btn" id="lv" aria-pressed="false">List view</button></div>
+<div class="k-scroll" id="grid" aria-live="polite"></div></section></div>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script>
-  <script src="component/chatbot.js"></script>
-  <script src="js/portal-calendar.js"></script>
+  <script src="js/api.js?v=8"></script><script src="js/panel-demo.js?v=20"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=1"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script>
+  <script src="js/portal-ui.js?v=20"></script><script src="component/chatbot.js"></script>
+  <script src="js/portal-calendar.js?v=20"></script>
 </body>
 </html>

@@ -1,59 +1,137 @@
+/* API: GET /api/tasks | POST /api/tasks | PUT /api/tasks/{id} | PATCH /api/tasks/{id}/status */
 (async function () {
   const $ = (id) => document.getElementById(id), esc = KUI.esc, canEdit = KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE', 'DESIGNER');
-  const STATUS = [['TODO', 'To do'], ['IN_PROGRESS', 'In progress'], ['DONE', 'Done']], PRIO = { LOW: 'draft', MEDIUM: 'info', HIGH: 'warn', URGENT: 'err' };
-  const day = (d) => (d ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(d)) : 'No date');
-  const [users, clients] = await Promise.all([KLookup.users(), KLookup.clients()]);
-  let view = new URLSearchParams(location.search).get('view') || 'board', table, month = new Date(); month.setDate(1);
+  const STATUS = [['TODO', 'To do'], ['IN_PROGRESS', 'In progress'], ['DONE', 'Completed']], SL = Object.fromEntries(STATUS), SC = { TODO: 'draft', IN_PROGRESS: 'info', DONE: 'ok' };
+  const PRIO = { LOW: 'draft', MEDIUM: 'info', HIGH: 'warn', URGENT: 'err' };
+  const title = (s) => String(s || '').charAt(0) + String(s || '').slice(1).toLowerCase();
+  const day = (d) => (d ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d)) : 'No date');
+  const today = () => KUI.ymd(new Date()), plus = (n) => KUI.ymd(new Date(Date.now() + n * 864e5));
+  const due = (t) => String(t.dueDate || '').slice(0, 10);
+  const late = (t) => due(t) && due(t) < today() && t.status !== 'DONE';
 
-  function taskForm(t, preset = {}) {
-    KModal.form({ variant: 'drawer', title: t ? 'Edit task' : 'New task', subtitle: 'Keep work moving', icon: 'tasks', submitLabel: t ? 'Save task' : 'Add task', successMessage: t ? 'Task updated' : 'Task added', fields: [
+  const url = new URLSearchParams(location.search);
+  const st = { view: url.get('view') || 'board', q: '', assigneeId: '', clientId: '', priority: '', status: '', due: '', sort: 'dueDate', dir: 1, page: 1, size: 10 };
+  const shown = { TODO: 6, IN_PROGRESS: 6, DONE: 6 };
+  let all = [], users = [], clients = [], month = new Date(), dragId = null; month.setDate(1);
+
+  const DUE = { overdue: late, today: (t) => due(t) === today(), week: (t) => due(t) >= today() && due(t) <= plus(7), none: (t) => !due(t) };
+  const filtered = () => all.filter((t) => (!st.q || `${t.title} ${t.clientName} ${t.assigneeName}`.toLowerCase().includes(st.q.toLowerCase()))
+    && ['assigneeId', 'clientId', 'priority', 'status'].every((k) => !st[k] || String(t[k]) === st[k]) && (!st.due || DUE[st.due](t)));
+
+  function kpis() {
+    const n = (f) => all.filter(f).length;
+    $('kpis').innerHTML = [['Total tasks', all.length, 'clipboard'], ['To do', n((t) => t.status === 'TODO'), 'tasks'], ['In progress', n((t) => t.status === 'IN_PROGRESS'), 'edit'], ['Completed', n((t) => t.status === 'DONE'), 'approve'], ['Overdue', n(late), 'alert']]
+      .map(([l, v, i]) => `<div class="card kcard" style="display:flex"><span class="k-tile">${KIcon(i, 18)}</span><div><small>${l}</small><br><b>${v}</b></div></div>`).join('');
+  }
+
+  async function load() {
+    $('view').innerHTML = '<div class="skel" style="height:240px"></div>';
+    try { all = (await KunashApi.getPage('/api/tasks', { size: 100000 })).content || []; kpis(); draw(); }
+    catch (e) { $('view').innerHTML = `<div class="k-state"><p>${esc(e.message)}</p><button class="btn primary" id="rt">Retry</button></div>`; $('rt').onclick = load; }
+  }
+
+  function form(t, preset = {}) {
+    if (!canEdit) return;
+    KModal.form({ variant: 'drawer', title: t ? 'Edit task' : 'New task', subtitle: 'Assign work and set a deadline', icon: 'tasks', submitLabel: t ? 'Save task' : 'Add task', successMessage: t ? 'Task updated' : 'Task added', fields: [
       { name: 'title', label: 'Title', required: true, value: t?.title, full: true }, { name: 'description', label: 'Description', type: 'textarea', value: t?.description },
       { name: 'clientId', label: 'Client', type: 'select', options: clients, value: t?.clientId }, { name: 'assigneeId', label: 'Assignee', type: 'select', options: users, value: t?.assigneeId },
-      { name: 'priority', label: 'Priority', type: 'select', required: true, options: Object.keys(PRIO), value: t?.priority || 'MEDIUM' }, { name: 'status', label: 'Status', type: 'select', required: true, options: STATUS.map(([v, l]) => ({ value: v, label: l })), value: t?.status || preset.status || 'TODO' },
-      { name: 'dueDate', label: 'Due date', type: 'date', value: (t?.dueDate || preset.dueDate || '').slice(0, 10) }],
-      onSubmit: async (v) => { await KunashApi[t ? 'put' : 'post'](t ? '/api/tasks/' + t.id : '/api/tasks', v); draw(); } });
+      { name: 'priority', label: 'Priority', type: 'select', required: true, options: Object.keys(PRIO).map((v) => ({ value: v, label: title(v) })), value: t?.priority || 'MEDIUM' },
+      { name: 'status', label: 'Status', type: 'select', required: true, options: STATUS.map(([value, label]) => ({ value, label })), value: t?.status || preset.status || 'TODO' },
+      { name: 'dueDate', label: 'Due date', type: 'date', value: due(t || preset) }],
+      onSubmit: async (v) => { await KunashApi[t ? 'put' : 'post'](t ? '/api/tasks/' + t.id : '/api/tasks', v); load(); } });
   }
-  const card = (t) => `<article class="tcard" draggable="${canEdit}" data-id="${esc(t.id)}" tabindex="0"><div class="row between"><b>${esc(t.title)}</b>${KUI.chip(String(t.priority || '').toLowerCase(), PRIO[t.priority] || 'draft')}</div>
-    <div class="caption">${esc(t.clientName || 'No client')}</div><div class="meta"><span>${KIcon('calendar', 12)} ${day(t.dueDate)}</span><span class="cell2" style="gap:6px">${KUI.avatar(t.assigneeName || '?')}</span></div></article>`;
-  const edit = (t) => canEdit && taskForm(t);
 
-  async function board() {
-    const el = $('view'); el.innerHTML = '<div class="board">' + STATUS.map(([k, l]) => `<div class="col" data-s="${k}"><h3>${l}<span class="caption" id="n-${k}">...</span></h3><div class="cards" id="c-${k}"><div class="skel" style="height:80px"></div></div></div>`).join('') + '</div>';
-    const pages = {};
-    const loadCol = async (k, page) => { const box = $('c-' + k);
-      try { const r = await KunashApi.getPage('/api/tasks', { page, size: 10, status: k, sort: 'dueDate,asc' }); pages[k] = r; if (page === 1) box.innerHTML = ''; box.querySelector('.more')?.remove();
-        box.insertAdjacentHTML('beforeend', (r.content || []).map(card).join('')); $('n-' + k).textContent = r.totalElements;
-        if (!r.content.length && page === 1) box.innerHTML = '<p class="muted" style="padding:12px;text-align:center">Nothing here</p>';
-        if (r.number + 1 < r.totalPages) { const b = document.createElement('button'); b.className = 'btn sm more'; b.textContent = 'Load more'; b.onclick = () => loadCol(k, page + 1); box.appendChild(b); } }
-      catch (e) { box.innerHTML = `<div class="k-state"><p>${esc(e.message)}</p><button class="btn sm primary">Retry</button></div>`; box.querySelector('button').onclick = () => loadCol(k, 1); } };
-    STATUS.forEach(([k]) => loadCol(k, 1));
-    const cache = () => Object.values(pages).flatMap((p) => p.content || []);
-    el.onclick = (e) => { const c = e.target.closest('.tcard'); if (c) edit(cache().find((t) => String(t.id) === c.dataset.id)); };
-    el.onkeydown = (e) => { if (e.key === 'Enter' && e.target.classList.contains('tcard')) e.target.click(); };
-    let dragId; el.ondragstart = (e) => { const c = e.target.closest('.tcard'); if (c) { dragId = c.dataset.id; c.classList.add('drag'); } }; el.ondragend = (e) => e.target.classList?.remove('drag');
-    el.ondragover = (e) => { const c = e.target.closest('.col'); if (c && dragId) { e.preventDefault(); el.querySelectorAll('.col').forEach((x) => x.classList.toggle('over', x === c)); } };
-    el.ondrop = async (e) => { const c = e.target.closest('.col'); el.querySelectorAll('.col').forEach((x) => x.classList.remove('over')); if (!c || !dragId) return; e.preventDefault();
-      try { await KunashApi.patch(`/api/tasks/${dragId}/status`, { status: c.dataset.s }); KModal.toast({ type: 'success', message: 'Task moved' }); } catch (err) { KunashApi.showError(err); } dragId = null; board(); };
+  async function move(id, status) {
+    const t = all.find((x) => String(x.id) === String(id));
+    if (!t || t.status === status) return;
+    try { await KunashApi.patch(`/api/tasks/${t.id}/status`, { status }); KModal.toast({ type: 'success', message: `Moved to ${SL[status]}` }); load(); }
+    catch (e) { KunashApi.showError(e); }
   }
-  function list() {
-    $('view').innerHTML = '<section class="card"><div id="tl"></div></section>';
-    table = KTable.create({ el: '#tl', searchPlaceholder: 'Search tasks...', addLabel: 'New task', defaultSort: 'dueDate,asc', onAdd: canEdit ? () => taskForm() : null, onRowClick: edit, emptyState: { title: 'No tasks yet', message: 'Add a task to get your team moving.' },
-      fetch: (p, s) => KunashApi.getPage('/api/tasks', p, s), filters: { title: 'Filter tasks', icon: 'filter', fields: [{ name: 'status', label: 'Status', type: 'select', options: STATUS.map(([v, l]) => ({ value: v, label: l })) }, { name: 'priority', label: 'Priority', type: 'select', options: Object.keys(PRIO) }, { name: 'assigneeId', label: 'Assignee', type: 'select', options: users }, { name: 'clientId', label: 'Client', type: 'select', options: clients }] },
-      columns: [{ key: 'title', label: 'Task', sortable: true, render: (r) => `<b>${esc(r.title)}</b>` }, { key: 'client', label: 'Client', render: (r) => esc(r.clientName || '-') }, { key: 'assignee', label: 'Assignee', render: (r) => `<div class="cell2">${KUI.avatar(r.assigneeName || '?')}<span>${esc(r.assigneeName || 'Unassigned')}</span></div>` },
-        { key: 'priority', label: 'Priority', sortable: true, render: (r) => KUI.chip(String(r.priority).toLowerCase(), PRIO[r.priority] || 'draft') }, { key: 'status', label: 'Status', render: (r) => KUI.chip(String(r.status).replace('_', ' ').toLowerCase(), r.status === 'DONE' ? 'ok' : r.status === 'IN_PROGRESS' ? 'info' : 'draft') }, { key: 'dueDate', label: 'Due', sortable: true, render: (r) => day(r.dueDate) }] });
+
+  const person = (t) => `<span class="who"><i>${esc(KUI.initials(t.assigneeName || '?'))}</i><span>${esc(t.assigneeName || 'Unassigned')}</span></span>`;
+  const prio = (t) => KUI.chip(title(t.priority), PRIO[t.priority] || 'draft');
+
+  /* ---------- board ---------- */
+  const card = (t) => `<article class="tcard p-${esc(t.priority)}" draggable="${canEdit}" data-id="${esc(t.id)}" tabindex="0">
+    <div class="tc-top">${prio(t)}${canEdit && t.status !== 'DONE' ? '<button type="button" class="tick" data-done title="Mark completed" aria-label="Mark completed">✓</button>' : ''}</div>
+    <b>${esc(t.title)}</b><small class="client">${esc(t.clientName || 'No client')}</small>
+    <div class="tc-foot">${person(t)}<span class="due ${late(t) ? 'late' : ''}">${KIcon('calendar', 12)} ${esc(day(t.dueDate))}</span></div></article>`;
+
+  function board(rows) {
+    $('view').innerHTML = '<div class="board">' + STATUS.filter(([k]) => !st.status || st.status === k).map(([k, label]) => {
+      const list = rows.filter((t) => t.status === k).sort((a, b) => (due(a) || '9').localeCompare(due(b) || '9'));
+      return `<div class="lane" data-s="${k}"><h3><i></i>${label}<em>${list.length}</em></h3>${list.slice(0, shown[k]).map(card).join('') || '<p class="empty">No tasks here</p>'}
+        ${list.length > shown[k] ? `<button type="button" class="btn sm" data-more="${k}">Show more (${list.length - shown[k]})</button>` : ''}
+        ${canEdit ? `<button type="button" class="addrow" data-new="${k}">+ Add task</button>` : ''}</div>`;
+    }).join('') + '</div>';
   }
-  async function calendar() {
-    const el = $('view'), y = month.getFullYear(), m = month.getMonth(), first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), end = new Date(start.getTime() + 41 * 864e5), iso = KUI.ymd;
-    el.innerHTML = `<section class="card"><div class="row between" style="margin-bottom:14px"><h2 class="card-title">${month.toLocaleString(undefined, { month: 'long', year: 'numeric' })}</h2><div class="row"><button class="btn sm" id="pm" aria-label="Previous month">${KIcon('left', 14)}</button><button class="btn sm" id="tm">Today</button><button class="btn sm" id="nm" aria-label="Next month">${KIcon('right', 14)}</button></div></div><div class="k-scroll"><div class="cal" id="cg"></div></div></section>`;
-    $('pm').onclick = () => { month = new Date(y, m - 1, 1); calendar(); }; $('nm').onclick = () => { month = new Date(y, m + 1, 1); calendar(); }; $('tm').onclick = () => { month = new Date(); month.setDate(1); calendar(); };
-    const g = $('cg'); g.innerHTML = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="dh">${d}</div>`).join('') + '<div style="grid-column:1/-1"><div class="skel" style="height:200px"></div></div>';
-    try { const r = await KunashApi.getPage('/api/tasks', { size: 200, from: iso(start), to: iso(end) }), by = {}; (r.content || []).forEach((t) => (by[String(t.dueDate).slice(0, 10)] ||= []).push(t)); const all = r.content || [];
-      g.innerHTML = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="dh">${d}</div>`).join('') + Array.from({ length: 42 }, (_, i) => { const d = new Date(start.getTime() + i * 864e5), k = iso(d); return `<div class="${d.getMonth() !== m ? 'out' : ''} ${k === iso(new Date()) ? 'today' : ''}"><span class="d">${d.getDate()}</span>${(by[k] || []).slice(0, 3).map((t) => `<button class="tp" data-id="${esc(t.id)}">${esc(t.title)}</button>`).join('')}${(by[k] || []).length > 3 ? `<span class="caption">+${by[k].length - 3} more</span>` : ''}</div>`; }).join('');
-      g.onclick = (e) => { const b = e.target.closest('.tp'); if (b) edit(all.find((t) => String(t.id) === b.dataset.id)); };
-    } catch (e) { g.innerHTML = `<div style="grid-column:1/-1" class="k-state"><p>${esc(e.message)}</p><button class="btn primary" id="rt">Retry</button></div>`; $('rt').onclick = calendar; }
+
+  /* ---------- list ---------- */
+  function list(rows) {
+    const rank = Object.keys(PRIO), val = (t) => (st.sort === 'priority' ? rank.indexOf(t.priority) : st.sort === 'dueDate' ? due(t) || '9' : String(t.title).toLowerCase());
+    rows.sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * st.dir);
+    const pages = Math.max(1, Math.ceil(rows.length / st.size)); st.page = Math.min(st.page, pages);
+    const th = (label, key) => `<th>${key ? `<button type="button" data-sort="${key}">${label}${st.sort === key ? (st.dir > 0 ? ' ▲' : ' ▼') : ''}</button>` : label}</th>`;
+    $('view').innerHTML = rows.length ? `<div class="tw"><table class="tbl"><thead><tr>${th('Task', 'title')}${th('Client')}${th('Assignee')}${th('Priority', 'priority')}${th('Status')}${th('Due date', 'dueDate')}${canEdit ? th('Actions') : ''}</tr></thead><tbody>${rows.slice((st.page - 1) * st.size, st.page * st.size).map((t) => `<tr data-id="${esc(t.id)}">
+      <td><b>${esc(t.title)}</b></td><td>${esc(t.clientName || '-')}</td><td>${person(t)}</td><td>${prio(t)}</td><td>${KUI.chip(SL[t.status] || t.status, SC[t.status] || 'draft')}</td><td class="${late(t) ? 'late' : ''}">${esc(day(t.dueDate))}</td>
+      ${canEdit ? `<td><div class="ib"><button type="button" data-edit title="Edit" aria-label="Edit">${KIcon('edit', 15)}</button>${t.status !== 'DONE' ? '<button type="button" data-done title="Mark completed" aria-label="Mark completed">✓</button>' : ''}</div></td>` : ''}</tr>`).join('')}</tbody></table></div><div id="pg"></div>`
+      : '<div class="k-state"><h3>No tasks found</h3><p>Change the filters or add a task.</p></div>';
+    if (rows.length) KPager.render($('pg'), { number: st.page - 1, size: st.size, totalElements: rows.length, totalPages: pages }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; draw(); });
   }
-  function draw() { document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view)); ({ board, list, calendar }[view] || board)(); }
-  document.querySelector('.seg').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; history.replaceState(null, '', '?view=' + view); draw(); };
-  $('add').onclick = () => taskForm(); if (!canEdit) $('add').classList.add('hidden');
-  draw();
+
+  /* ---------- calendar ---------- */
+  function calendar(rows) {
+    const y = month.getFullYear(), m = month.getMonth(), lead = new Date(y, m, 1).getDay(), by = {};
+    rows.forEach((t) => (by[due(t)] ||= []).push(t));
+    $('view').innerHTML = `<div class="dh"><h2 class="card-title">${month.toLocaleString('en-IN', { month: 'long', year: 'numeric' })}</h2><div class="acts"><button class="btn" data-m="-1" aria-label="Previous month">${KIcon('left', 14)}</button><button class="btn" data-m="0">Today</button><button class="btn" data-m="1" aria-label="Next month">${KIcon('right', 14)}</button></div></div>
+      <div class="k-scroll"><div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="wd">${d}</div>`).join('')}${Array.from({ length: 42 }, (_, i) => {
+        const d = new Date(y, m, 1 - lead + i), k = KUI.ymd(d), items = by[k] || [];
+        return `<div class="${d.getMonth() !== m ? 'out' : ''} ${k === today() ? 'today' : ''}"><span class="d">${d.getDate()}</span>${items.slice(0, 3).map((t) => `<button type="button" class="tp p-${esc(t.priority)}" data-id="${esc(t.id)}">${esc(t.title)}</button>`).join('')}${items.length > 3 ? `<small>+${items.length - 3} more</small>` : ''}</div>`;
+      }).join('')}</div></div>`;
+  }
+
+  function draw() {
+    $('views').innerHTML = [['board', 'Board'], ['list', 'List'], ['calendar', 'Calendar']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${st.view === v}">${l}</button>`).join('');
+    ({ board, list, calendar }[st.view] || board)(filtered());
+  }
+  const reset = () => { st.page = 1; draw(); };
+
+  $('view').onclick = (e) => {
+    const x = (s) => e.target.closest(s);
+    if (x('[data-more]')) { shown[x('[data-more]').dataset.more] += 10; return draw(); }
+    if (x('[data-new]')) return form(null, { status: x('[data-new]').dataset.new });
+    if (x('[data-m]')) { const n = Number(x('[data-m]').dataset.m); month = n ? new Date(month.getFullYear(), month.getMonth() + n, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1); return draw(); }
+    if (x('[data-sort]')) { const k = x('[data-sort]').dataset.sort; st.dir = st.sort === k ? -st.dir : 1; st.sort = k; return reset(); }
+    const item = x('[data-id]'); if (!item) return;
+    if (x('[data-done]')) return move(item.dataset.id, 'DONE');
+    form(all.find((t) => String(t.id) === item.dataset.id));
+  };
+  $('view').onkeydown = (e) => { if (e.key === 'Enter' && e.target.classList.contains('tcard')) e.target.click(); };
+  $('view').ondragstart = (e) => { const c = e.target.closest('.tcard'); if (c) { dragId = c.dataset.id; e.dataTransfer.setData('text/plain', dragId); c.classList.add('drag'); } };
+  $('view').ondragend = (e) => { dragId = null; e.target.classList?.remove('drag'); document.querySelectorAll('.lane').forEach((l) => l.classList.remove('over')); };
+  $('view').ondragover = (e) => { const l = e.target.closest('.lane'); if (l && dragId) { e.preventDefault(); document.querySelectorAll('.lane').forEach((x) => x.classList.toggle('over', x === l)); } };
+  $('view').ondrop = (e) => { const l = e.target.closest('.lane'); if (l && dragId) { e.preventDefault(); move(dragId, l.dataset.s); } };
+
+  const FIELDS = { fa: 'assigneeId', fc: 'clientId', fp: 'priority', fs: 'status', fd: 'due' };
+  const options = (id, first, items) => { $(id).innerHTML = `<option value="">${first}</option>` + items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); };
+  Object.entries(FIELDS).forEach(([id, k]) => { $(id).onchange = (e) => { st[k] = e.target.value; reset(); }; });
+  $('q').oninput = (e) => { st.q = e.target.value.trim(); reset(); };
+  $('clr').onclick = () => { Object.assign(st, { q: '', assigneeId: '', clientId: '', priority: '', status: '', due: '' }); ['q', ...Object.keys(FIELDS)].forEach((id) => { $(id).value = ''; }); reset(); };
+  $('views').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { st.view = b.dataset.v; history.replaceState(null, '', '?view=' + st.view); draw(); } };
+  $('add').onclick = () => form(); $('add').classList.toggle('hidden', !canEdit);
+  $('exp').onclick = () => {
+    const rows = filtered();
+    if (!rows.length) return KModal.toast({ type: 'error', message: 'No tasks to export' });
+    const q = (v) => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const data = [['Task', 'Client', 'Assignee', 'Priority', 'Status', 'Due date'], ...rows.map((t) => [t.title, t.clientName, t.assigneeName, title(t.priority), SL[t.status], due(t)])];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + data.map((r) => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'tasks.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  [users, clients] = await Promise.all([KLookup.users(), KLookup.clients()]);
+  options('fa', 'All assignees', users.map((u) => [u.value, u.label]));
+  options('fc', 'All clients', clients.map((c) => [c.value, c.label]));
+  options('fp', 'All priorities', Object.keys(PRIO).map((v) => [v, title(v)]));
+  options('fs', 'All statuses', STATUS);
+  options('fd', 'Any due date', [['overdue', 'Overdue'], ['today', 'Due today'], ['week', 'Next 7 days'], ['none', 'No date']]);
+  load();
 })();

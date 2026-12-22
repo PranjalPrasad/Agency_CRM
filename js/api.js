@@ -97,6 +97,30 @@ window.DEMO = true;
   }
   const money = (a) => [{ currency: 'INR', amount: a }], stat = (v) => ({ value: v, previous: Math.round(v * 0.86), change: 16 });
   const agency = { id: 1, name: 'Kunash', status: 'ACTIVE', currency: 'INR', timeZone: tz, country: 'IN' };
+  /* ---- demo agency profile: browser mein save ---- */
+  const local = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  Object.assign(agency, local('kunash.agency.1'), local('demo.agency'));
+  const brandKey = () => 'kunash.branding.' + (KunashApi.agency().id || 'demo');
+  function getAgency() {
+    const b = local(brandKey());
+    return { ...agency, ...(b.name ? { name: b.name } : {}), ...(b.logoUrl ? { logoUrl: b.logoUrl } : {}) };
+  }
+  async function saveAgency(body, form) {
+    const { id, status, removeLogo, ...data } = body, logo = form && form.get('logo');
+    if (!String(data.name || '').trim()) return [400, { message: 'Agency name is required.', fields: { name: 'Agency name is required.' } }];
+    if (logo) {
+      data.logoUrl = await shrink(logo);
+      if (!data.logoUrl) return [400, { message: 'This image could not be read.', fields: { logo: 'This image could not be read. Choose another one.' } }];
+    }
+    if (removeLogo) Object.assign(data, { logoUrl: '', logoPath: null });
+    const next = { ...getAgency(), ...data }, brand = local(brandKey());
+    try {
+      localStorage.setItem('demo.agency', JSON.stringify(next));
+      if (brand.name) localStorage.setItem(brandKey(), JSON.stringify({ ...brand, name: next.name, logoUrl: next.logoUrl || '' }));
+    } catch (e) { return [507, { message: 'Browser storage is full. Nothing was saved.' }]; }
+    Object.assign(agency, next);
+    return next;
+  }
   const USERS = { 'admin@kunash.demo': ['AGENCY_ADMIN', 'Priya Kulkarni'], 'super@kunash.demo': ['SUPER_ADMIN', 'Platform Owner'], 'client@kunash.demo': ['CLIENT_ADMIN', 'Rakesh Sharma'] };
   const page = (l, q) => { const s = +q.get('size') || 10, p = +q.get('page') || 0, term = (q.get('q') || '').toLowerCase();
     const f = l.filter((r) => (!term || JSON.stringify(r).toLowerCase().includes(term)) && ['status', 'clientId', 'stage', 'platform'].every((k) => !q.get(k) || r[k] === undefined || String(r[k]) === q.get(k)));
@@ -214,8 +238,16 @@ window.DEMO = true;
     else if (method === 'DELETE') media = media.filter((m) => m.id !== id);
     mediaSave(); return {};
   }
-  const agencyUsage = () => ({ activeClients: { used: 5, limit: 15 }, staffUsers: { used: 5, limit: 10 }, socialAccounts: { used: soc.length, limit: 50 }, postsThisMonth: { used: 32, limit: 200 },
-    storageGb: { used: +(1.2 + media.reduce((t, m) => t + m.size, 0) / 1073741824).toFixed(2), limit: 5 } });
+  const agencyUsage = () => {
+    const month = new Date().toISOString().slice(0, 7);
+    return {
+      activeClients: { used: D.clients.filter((c) => c.status === 'ACTIVE').length, limit: 15 },
+      staffUsers: { used: D.users.filter((u) => u.status === 'ACTIVE').length, limit: 10 },
+      socialAccounts: { used: soc.length, limit: 50 },
+      postsThisMonth: { used: posts.filter((x) => !x.noDate && x.status !== 'DRAFT' && String(x.scheduledAt).slice(0, 7) === month).length, limit: 200 },
+      storageGb: { used: +(1.2 + media.reduce((t, m) => t + m.size, 0) / 1073741824).toFixed(2), limit: 5 }
+    };
+  };
   /* ---- demo approvals (localStorage mein save) ---- */
   const AP = [['Year-end saree sale', 1, 'PENDING', 2], ['Christmas dessert menu', 2, 'PENDING', 1], ['Weekend site visit', 3, 'PENDING', -1], ['Smile check-up camp', 4, 'PENDING', 5], ['New year fitness challenge', 5, 'PENDING', 6], ['Organic vegetable basket', 6, 'CHANGES_REQUESTED', 4],
     ['Winter kurta collection', 1, 'APPROVED', 3], ['Cafe ambience reel', 2, 'APPROVED', 7], ['Sample flat walkthrough', 3, 'CHANGES_REQUESTED', 8], ['Teeth whitening offer', 4, 'REJECTED', 9], ['Trainer success story', 5, 'APPROVED', -4], ['Cold-pressed oils', 6, 'PENDING', 10]];
@@ -279,7 +311,7 @@ window.DEMO = true;
       if (c) { const area = p.split('/')[0].replace(/s$/, ''), act = method === 'DELETE' ? 'deleted' : p.split('/')[2] || (method === 'POST' ? 'created' : 'updated'); log(area[0].toUpperCase() + area.slice(1) + ' ' + act, body.title || body.name || String(body.caption || '').slice(0, 80) || (m && posts[m[1] - 1]?.caption) || '', c); }
       return {};
     }
-    if (p === 'agency/me' || p === 'public/agency-by-host') return agency;
+    if (p === 'agency/me' || p === 'public/agency-by-host') return getAgency();
     if (/options$/.test(p)) return (p.startsWith('users') ? D.users : p.startsWith('clients') ? D.clients : D.campaigns).map((r) => ({ id: r.id, name: r.name }));
     if (p === 'dashboard/summary') return { weeklyLeads: [12, 19, 15, 24, 18, 27, 11].map((v, i) => ({ date: day(i - 6), value: v })), postStatus: [['Scheduled', 18], ['In approval', 7], ['Published', 32], ['Draft', 9]].map(([label, value]) => ({ label, value })), publishedThisMonth: 32, activeClients: 5, postsThisWeek: 18, pendingApprovals: 4, leadsThisMonth: 126, upcomingPosts: posts.filter((x) => x.scheduledAt > at(0, 0)).slice(0, 6), recentActivity: PP.map((u, i) => ({ user: u, text: 'updated ' + CAP[i], at: at(-i) })), campaignSpend: { byCurrency: [{ currency: 'INR', spend: 128000, budget: 200000 }] } };
     if (p === 'posts') return posts.filter((x) => (!q.get('clientId') || String(x.clientId) === q.get('clientId')) && (!q.get('channel') || x.platform === q.get('channel')) && (!q.get('status') || x.status === q.get('status')));
@@ -303,7 +335,7 @@ window.DEMO = true;
     if (url.pathname.includes('/api/img/')) return new Response(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#FFE3CC"/><text x="200" y="158" font-family="sans-serif" font-size="26" text-anchor="middle" fill="#C2500A">Demo creative</text></svg>'], { type: 'image/svg+xml' }));
     let body = {}; try { body = JSON.parse(opt.body instanceof FormData ? await opt.body.get('data').text() : opt.body); } catch (e) {}
     const p = url.pathname.slice(i).replace('/api/', ''), method = opt.method || 'GET';
-    let r = /^media(\/|$)/.test(p) ? await mediaApi(p, url.searchParams, method, body, opt.body instanceof FormData ? opt.body : null) : p === 'agency/usage' ? agencyUsage() : /^(campaigns(\/|$)|ad-accounts$)/.test(p) ? campaignsApi(p, url.searchParams, method, body) : /^approvals(\/|$)/.test(p) ? approvalsApi(p, url.searchParams, method, body) : route(url.pathname.slice(i), url.searchParams, method, body), status = 200; if (Array.isArray(r) && typeof r[0] === 'number' && r[0] >= 400) { status = r[0]; r = r[1]; }
+    let r = p === 'agency/me' && method === 'PUT' ? await saveAgency(body, opt.body instanceof FormData ? opt.body : null) : /^media(\/|$)/.test(p) ? await mediaApi(p, url.searchParams, method, body, opt.body instanceof FormData ? opt.body : null) : p === 'agency/usage' ? agencyUsage() : /^(campaigns(\/|$)|ad-accounts$)/.test(p) ? campaignsApi(p, url.searchParams, method, body) : /^approvals(\/|$)/.test(p) ? approvalsApi(p, url.searchParams, method, body) : route(url.pathname.slice(i), url.searchParams, method, body), status = 200; if (Array.isArray(r) && typeof r[0] === 'number' && r[0] >= 400) { status = r[0]; r = r[1]; }
     return new Response(JSON.stringify(r), { status, headers: { 'Content-Type': 'application/json' } });
   };
 })();

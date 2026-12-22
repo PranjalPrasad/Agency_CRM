@@ -5,22 +5,26 @@
   <title>Users</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/invoices.css?v=2"><link rel="stylesheet" href="css/users.css">
   <script>window.PAGE = { key: 'users', title: 'Users' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section class="card">
-      <div class="row between wrap" style="margin-bottom:16px"><h2 class="card-title row" style="gap:10px">Team members <span class="chip chip-brand" id="seats">Loading seats...</span></h2></div>
-      <div id="list"></div>
+  <main id="page" class="dash inv">
+    <section id="kpis" class="kpis" aria-label="Team summary"></section>
+    <section class="card" aria-label="Team members">
+      <div class="bar ubar"><input class="input" id="q" type="search" placeholder="Search name, email, role or client" aria-label="Search users">
+        <select class="select" id="fu" aria-label="Team member"></select><select class="select" id="fr" aria-label="Role"></select><select class="select" id="fc" aria-label="Client"></select>
+        <select class="select" id="fs" aria-label="Status"></select><select class="select" id="fl" aria-label="Last login"></select><button class="btn" id="clr">Clear</button>
+        <div class="acts"><button class="btn" id="exp">Export</button><button class="btn primary" id="add">Invite user</button></div></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
     </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="js/lookups.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="js/lookups.js"></script>
   <script src="component/chatbot.js"></script>
-  <script src="js/users.js"></script>
+  <script src="js/user-demo.js?v=2"></script><script src="js/users.js?v=3"></script>
 </body>
 </html>

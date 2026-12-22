@@ -5,21 +5,27 @@
   <title>Tasks</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/tasks.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/invoices.css?v=2"><link rel="stylesheet" href="css/tasks.css?v=2">
   <script>window.PAGE = { key: 'tasks', title: 'Tasks' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <div class="row between wrap"><div class="seg" role="group" aria-label="View"><button data-v="board" aria-pressed="true">Board</button><button data-v="list" aria-pressed="false">List</button><button data-v="calendar" aria-pressed="false">Calendar</button></div>
-      <button class="btn primary" id="add">New task</button></div>
-    <section id="view" aria-live="polite"></section>
+  <main id="page" class="dash inv tk">
+    <section id="kpis" class="kpis" aria-label="Task summary"></section>
+    <section class="card">
+      <div class="dh wrap"><div class="k-chips" id="views" role="group" aria-label="View"></div>
+        <div class="acts"><button class="btn" id="exp">Export</button><button class="btn primary" id="add">New task</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search task, client or assignee" aria-label="Search tasks">
+        <select class="select" id="fa" aria-label="Assignee"></select><select class="select" id="fc" aria-label="Client"></select><select class="select" id="fp" aria-label="Priority"></select>
+        <select class="select" id="fs" aria-label="Status"></select><select class="select" id="fd" aria-label="Due date"></select><button class="btn" id="clr">Clear</button></div>
+      <div id="view" aria-live="polite"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="js/lookups.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="js/lookups.js"></script>
   <script src="component/chatbot.js"></script>
-  <script src="js/tasks.js"></script>
+  <script src="js/user-demo.js?v=2"></script><script src="js/task-demo.js"></script><script src="js/tasks.js?v=2"></script>
 </body>
 </html>

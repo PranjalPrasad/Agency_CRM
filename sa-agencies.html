@@ -5,20 +5,28 @@
   <title>Agencies</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/superadmin.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/superadmin.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8"><link rel="stylesheet" href="css/sa-agencies.css?v=5">
   <script>window.PAGE = { key: 'sa-agencies', title: 'Agencies' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section id="kpis" class="grid g-4" aria-label="Summary"></section>
-    <section class="card"><div id="list"></div></section>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Agency summary"></section>
+    <section class="card ag">
+      <div class="dh wrap"><h2 class="card-title">All agencies</h2>
+        <div class="acts"><button class="btn" id="exp">Export CSV</button><button class="btn primary" id="add">Create agency</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search agencies" aria-label="Search agencies">
+        <select class="select" data-f="status" aria-label="Status"></select><select class="select" data-f="plan" aria-label="Plan"></select><select class="select" data-f="country" aria-label="Country"></select>
+        <button class="btn" id="clr">Clear</button></div>
+      <div class="sel hidden" id="sel" style="flex-wrap:wrap"><b id="selN"></b><button class="btn sm" id="bulkAct">Activate</button><button class="btn sm danger" id="bulkSus">Suspend</button><button class="btn sm" id="bulkExp">Export selected</button></div>
+      <div id="tw"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
-  <script src="component/chatbot.js"></script><script src="js/sa-common.js"></script>
-  <script src="js/sa-agencies.js"></script>
+  <script src="js/api.js?v=8"></script><script src="js/panel-demo.js?v=3"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=1"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
+  <script src="component/chatbot.js"></script><script src="js/sa-common.js?v=3"></script>
+  <script src="js/sa-agencies.js?v=4"></script>
 </body>
 </html>

@@ -5,19 +5,28 @@
   <title>Audit Log</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/superadmin.css">
+  <link rel="stylesheet" href="css/app.css?v=4"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/superadmin.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8"><link rel="stylesheet" href="css/sa-audit.css">
   <script>window.PAGE = { key: 'sa-audit', title: 'Audit Log' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section class="card"><div id="list"></div></section>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Audit summary"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">Audit log</h2><div class="acts"><button class="btn" id="exp">Export CSV</button></div></div>
+      <div class="k-chips" id="views" role="group" aria-label="Quick views" style="margin-bottom:12px"></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search audit log" aria-label="Search audit log">
+        <select class="select" data-f="agency" aria-label="Agency"></select><select class="select" data-f="user" aria-label="User"></select><select class="select" data-f="action" aria-label="Action"></select><select class="select" data-f="severity" aria-label="Severity"></select>
+        <input class="input au-date" type="date" data-f="from" aria-label="From date" title="From date"><input class="input au-date" type="date" data-f="to" aria-label="To date" title="To date">
+        <button class="btn" id="clr">Clear</button></div>
+      <div id="tw"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
-  <script src="component/chatbot.js"></script><script src="js/sa-common.js"></script>
-  <script src="js/sa-audit.js"></script>
+  <script src="js/api.js?v=8"></script><script src="js/panel-demo.js?v=8"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=1"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
+  <script src="component/chatbot.js"></script><script src="js/sa-common.js?v=3"></script>
+  <script src="js/sa-audit.js?v=2"></script>
 </body>
 </html>

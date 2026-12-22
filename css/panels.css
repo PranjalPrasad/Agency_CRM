@@ -1,0 +1,22 @@
+/* ===== Super Admin + Client Portal : Agency Owner CRM jaisa look (dashboard.css + clients.css ke baad load karein) ===== */
+main#page.dash{padding-bottom:90px}
+main#page.dash .kpis{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.dash .kcard>div{min-width:0}.dash .kcard b{display:block;overflow-wrap:anywhere}
+.dash .g-2,.dash .g-3,.dash .g-4{gap:16px}
+/* KTable ko owner wali .tbl jaisa */
+.dash .k-toolbar{gap:8px;margin-bottom:12px}
+.dash .k-toolbar .btn,.dash .k-toolbar .input{height:36px;font-size:13px}
+.dash .k-toolbar .searchbox .ic{top:10px}
+.dash .k-scroll:has(>.k-table){border:1px solid var(--line);border-radius:10px}
+.dash .k-table{font-size:13px}
+.dash .k-table th{background:var(--page-from);color:var(--ink-600);padding:10px 12px}
+.dash .k-table td{padding:8px 12px}
+.dash .k-table tbody tr:last-child td{border-bottom:0}
+.dash .k-table .ava{width:30px;height:30px;font-size:12px}
+.dash .tabs,.dash .tabs-lite{margin:0}
+.dash .kv{gap:0 32px}.dash .kv b{text-align:right;overflow-wrap:anywhere;min-width:0}
+.dash .plan-card .price{font-size:24px}
+.dash .cards-grid{gap:16px}.dash .gcard{border-width:1.5px;border-radius:12px}
+.dash .usage-cell{text-align:center}
+@media(max-width:640px){main#page.dash .kpis{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}}
+.dash .gcard .row{flex-wrap:wrap}.dash .gcard .row .btn{padding:0 8px}

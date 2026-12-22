@@ -5,19 +5,24 @@
   <title>Creatives</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8">
   <script>window.PAGE = { key: 'portal-creatives', title: 'Creatives' };</script>
+  <link rel="stylesheet" href="css/portal.css?v=20">
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section class="card"><div id="grid" class="cards-grid" aria-live="polite"></div><div id="pg"></div></section>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Creative summary"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">Your creatives</h2></div>
+      <div id="grid" class="cards-grid" aria-live="polite"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script>
-  <script src="component/chatbot.js"></script>
-  <script src="js/portal-creatives.js"></script>
+  <script src="js/api.js?v=8"></script><script src="js/panel-demo.js?v=20"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=1"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script>
+  <script src="js/portal-ui.js?v=20"></script><script src="component/chatbot.js"></script>
+  <script src="js/portal-creatives.js?v=20"></script>
 </body>
 </html>

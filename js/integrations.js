@@ -1,20 +1,99 @@
+/* Uses /api/social-accounts (list), POST /connect/{meta|linkedin}, GET /{id}/quota, DELETE /{id} */
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN', 'EXECUTIVE')) return;
-  const $ = (id) => document.getElementById(id), esc = KUI.esc, PL = { FACEBOOK: ['FB', ''], INSTAGRAM: ['IG', 'ig'], LINKEDIN: ['in', 'li'] };
-  const HEALTH = { HEALTHY: ['Healthy', 'ok'], EXPIRING: ['Expiring soon', 'warn'], EXPIRED: ['Expired', 'err'], NEEDS_RECONNECT: ['Needs reconnect', 'err'] };
-  const key = (p) => (p === 'LINKEDIN' ? 'linkedin' : 'meta'); let t;
-  KunashApi.getPage('/api/social-accounts', { status: 'EXPIRING', size: 1 }).then((r) => { if (r.totalElements) $('warn').innerHTML = `<div class="k-banner warn" style="margin:0;border-radius:16px">${KIcon('alert')}<span><b>${r.totalElements}</b> connection(s) will expire soon. Reconnect them to keep posts publishing.</span></div>`; }).catch(() => {});
-  function fillQuota(rows, tbl) { // live publishing quota, fetched per visible Instagram row
-    rows.forEach((r) => { const cell = tbl.querySelector(`[data-q="${CSS.escape(String(r.id))}"]`); if (!cell) return;
-      if (r.platform !== 'INSTAGRAM') { cell.innerHTML = '<span class="caption">Not limited</span>'; return; }
-      KunashApi.get(`/api/social-accounts/${r.id}/quota`).then((q) => { const p = q.limit ? (q.used / q.limit) * 100 : 0; cell.innerHTML = `${KChart.meter(q.used, q.limit)}<small class="caption">${q.used} of ${q.limit ?? '∞'} posts today</small>`; }).catch(() => { cell.innerHTML = '<span class="caption">Unavailable</span>'; }); }); }
-  t = KTable.create({ el: '#list', searchPlaceholder: 'Search connections...', defaultSort: 'expiresAt,asc', onLoad: fillQuota, emptyState: { title: 'No connections yet', message: 'Connect accounts from the Social Accounts page.', actionLabel: 'Connect an account', onAction: () => { location.href = 'social-accounts.html'; } },
-    fetch: (p, s) => KunashApi.getPage('/api/social-accounts', p, s),
-    filters: { title: 'Filter connections', icon: 'filter', fields: [{ name: 'platform', label: 'Platform', type: 'select', options: Object.keys(PL) }, { name: 'status', label: 'Status', type: 'select', options: ['CONNECTED', 'EXPIRING', 'NEEDS_RECONNECT'] }] },
-    columns: [{ key: 'name', label: 'Account', sortable: true, render: (r) => `<div class="cell2"><span class="plat ${PL[r.platform]?.[1] || ''}">${PL[r.platform]?.[0] || '?'}</span><div><b>${esc(r.name)}</b><small>${esc(r.clientName || '')}</small></div></div>` },
-      { key: 'tokenHealth', label: 'Token health', render: (r) => { const [l, k] = HEALTH[r.tokenHealth] || HEALTH.HEALTHY; return KUI.chip(l, k); } },
-      { key: 'expiresAt', label: 'Expires', sortable: true, render: (r) => (r.expiresAt ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(r.expiresAt)) : 'No expiry') },
-      { key: 'quota', label: 'Publishing quota', width: '200px', render: (r) => `<div data-q="${esc(r.id)}"><div class="skel" style="height:8px"></div></div>` }],
-    rowActions: [{ label: 'Reconnect', icon: 'plug', onClick: async (r) => { try { const x = await KunashApi.post(`/api/social-accounts/connect/${key(r.platform)}`, { clientId: r.clientId, accountId: r.id }); if (x && x.authUrl) location.href = x.authUrl; } catch (e) { KunashApi.showError(e); } } },
-      { label: 'Disconnect', icon: 'trash', danger: true, onClick: async (r) => { if (!(await KModal.confirm({ title: `Disconnect ${r.name}?`, message: 'Scheduled posts for this account will stop publishing.', tone: 'danger', confirmLabel: 'Disconnect' }))) return; try { await KunashApi.del('/api/social-accounts/' + r.id); KModal.toast({ type: 'success', message: 'Disconnected' }); t.reload(); } catch (e) { KunashApi.showError(e); } } }] });
+  const $ = (id) => document.getElementById(id), esc = KUI.esc, API = '/api/social-accounts';
+  const PL = { FACEBOOK: ['Facebook', 'FB', ''], INSTAGRAM: ['Instagram', 'IG', 'ig'], LINKEDIN: ['LinkedIn', 'in', 'li'] };
+  const st = { page: 1, size: 10, sort: 'expiresAt,asc', q: '', platform: '', status: '' };
+  let rows = [], seq = 0, timer;
+
+  /* status decides health; an old expiry date also counts as expired */
+  function health(r) {
+    if (r.status === 'NEEDS_RECONNECT' || r.tokenHealth === 'NEEDS_RECONNECT') return ['Needs reconnect', 'chip-err'];
+    if (r.tokenHealth === 'EXPIRED' || (r.expiresAt && new Date(r.expiresAt) < new Date())) return ['Expired', 'chip-err'];
+    if (r.status === 'EXPIRING' || r.tokenHealth === 'EXPIRING') return ['Expiring soon', 'chip-warn'];
+    return ['Healthy', 'chip-ok'];
+  }
+  const date = (d) => (d ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(d)) : 'No expiry');
+  const empty = (t, m) => `<div class="k-state"><h3>${t}</h3><p>${m}</p></div>`;
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+  async function overview() {
+    let all = [];
+    try {
+      for (let page = 1, more = true; more && page <= 20; page++) {
+        const r = await KunashApi.getPage(API, { page, size: 100 });
+        all = all.concat(r.content || []); more = page < r.totalPages;
+      }
+    } catch (e) { $('kpis').innerHTML = $('hub').innerHTML = $('warn').innerHTML = ''; return; }
+    const n = (list, cls) => list.filter((r) => health(r)[1] === cls).length;
+    const ok = n(all, 'chip-ok'), soon = n(all, 'chip-warn'), bad = n(all, 'chip-err');
+    $('kpis').innerHTML = [['Total connections', all.length, 'share'], ['Healthy', ok, 'approve'], ['Expiring soon', soon, 'alert'], ['Need attention', bad, 'plug'], ['Health score', pct(ok, all.length) + '%', 'gauge']]
+      .map(([l, v, i]) => `<div class="card kcard" style="display:flex"><span class="k-tile">${KIcon(i, 18)}</span><div><small>${l}</small><br><b>${v}</b></div></div>`).join('');
+    $('hub').innerHTML = Object.entries(PL).map(([k, [name, short, cls]]) => {
+      const list = all.filter((r) => r.platform === k), good = n(list, 'chip-ok');
+      return `<button type="button" class="in-ch" data-pl="${k}" aria-pressed="${st.platform === k}"><span class="plat ${cls}">${short}</span><span><b>${name}</b><small>${list.length ? `${good} of ${list.length} healthy` : 'Not connected'}</small></span><strong>${pct(good, list.length)}%</strong><span class="in-meter"><i style="width:${pct(good, list.length)}%"></i></span></button>`;
+    }).join('');
+    $('warn').innerHTML = soon + bad ? `<div class="in-warn">${KIcon('alert', 18)}<span><b>${soon + bad}</b> connection(s) need a reconnect to keep posts publishing.</span></div>` : '';
+  }
+
+  function quota() {
+    rows.forEach((r) => {
+      const cell = $('tw').querySelector(`[data-quota="${CSS.escape(String(r.id))}"]`);
+      if (!cell) return;
+      if (r.platform !== 'INSTAGRAM') { cell.innerHTML = '<small>Not limited</small>'; return; }
+      KunashApi.get(`${API}/${r.id}/quota`)
+        .then((q) => { cell.innerHTML = q && q.limit ? `<div class="prog"><span><i style="width:${Math.min(100, pct(q.used, q.limit))}%"></i></span><b>${q.used}/${q.limit}</b></div>` : '<small>Unavailable</small>'; })
+        .catch(() => { cell.innerHTML = '<small>Unavailable</small>'; });
+    });
+  }
+
+  async function table() {
+    const my = ++seq; let r;
+    try { r = await KunashApi.getPage(API, { ...st }); }
+    catch (e) { if (my === seq) { $('tw').innerHTML = empty('Could not load connections', esc(e.message)); $('pg').innerHTML = ''; } return; }
+    if (my !== seq) return;
+    if (!r.content.length && st.page > 1) { st.page = Math.max(1, r.totalPages); return table(); }
+    rows = r.content;
+    const th = (k, l) => `<th><button data-s="${k}">${l}${st.sort.startsWith(k + ',') ? (st.sort.endsWith('asc') ? ' ▲' : ' ▼') : ''}</button></th>`;
+    $('tw').innerHTML = rows.length ? `<table class="tbl"><thead><tr>${th('name', 'Account')}${th('clientName', 'Client')}<th>Token health</th>${th('expiresAt', 'Expires')}<th>Publishing quota</th><th>Actions</th></tr></thead><tbody>${rows.map((x) => {
+      const [label, cls] = health(x), p = PL[x.platform] || [x.platform, '?', ''];
+      return `<tr><td><div class="cell2"><span class="plat ${p[2]}">${esc(p[1])}</span><div><b>${esc(x.name)}</b><small>${esc(p[0])}</small></div></div></td><td>${esc(x.clientName || '')}</td><td><span class="chip ${cls}">${label}</span></td><td>${date(x.expiresAt)}</td><td data-quota="${esc(x.id)}"><div class="skel" style="width:120px;height:8px"></div></td>
+        <td><div class="acts"><button class="btn sm" data-a="re" data-id="${esc(x.id)}">Reconnect</button><button class="btn sm danger" data-a="del" data-id="${esc(x.id)}">Disconnect</button></div></td></tr>`;
+    }).join('')}</tbody></table>` : empty('No connections found', 'Change the filters or connect an account.');
+    KPager.render($('pg'), { ...r, number: r.page }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; table(); });
+    quota();
+  }
+
+  const refresh = () => { overview(); table(); };
+  const filter = (k, v) => {
+    st[k] = v; st.page = 1; table();
+    if (k === 'platform') $('hub').querySelectorAll('[data-pl]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.pl === v));
+  };
+
+  $('hub').onclick = (e) => { const b = e.target.closest('[data-pl]'); if (!b) return; const v = st.platform === b.dataset.pl ? '' : b.dataset.pl; $('platform').value = v; filter('platform', v); };
+  $('platform').onchange = (e) => filter('platform', e.target.value);
+  $('status').onchange = (e) => filter('status', e.target.value);
+  $('q').oninput = () => { clearTimeout(timer); timer = setTimeout(() => filter('q', $('q').value.trim()), 300); };
+  $('clr').onclick = () => { $('q').value = $('status').value = $('platform').value = ''; st.q = st.status = ''; filter('platform', ''); };
+
+  $('tw').onclick = async (e) => {
+    const s = e.target.closest('[data-s]');
+    if (s) { st.sort = s.dataset.s + (st.sort === s.dataset.s + ',asc' ? ',desc' : ',asc'); st.page = 1; return table(); }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const r = rows.find((x) => String(x.id) === b.dataset.id); if (!r) return;
+    try {
+      if (b.dataset.a === 're') {
+        b.disabled = true;
+        const x = await KunashApi.post(`${API}/connect/${r.platform === 'LINKEDIN' ? 'linkedin' : 'meta'}`, { clientId: r.clientId, accountId: r.id });
+        if (x && x.authUrl) { location.href = x.authUrl; return; }
+        KModal.toast({ type: 'success', message: 'Reconnected' });
+      } else {
+        if (!(await KModal.confirm({ title: `Disconnect ${r.name}?`, message: 'Scheduled posts for this account will stop publishing.', tone: 'danger', confirmLabel: 'Disconnect' }))) return;
+        await KunashApi.del(`${API}/${r.id}`);
+        KModal.toast({ type: 'success', message: 'Disconnected' });
+      }
+      refresh();
+    } catch (err) { b.disabled = false; KunashApi.showError(err); }
+  };
+  refresh();
 })();

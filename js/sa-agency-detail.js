@@ -5,15 +5,15 @@
   let a, tab = new URLSearchParams(location.search).get('tab') || 'overview';
   if (!id) { $('page').innerHTML = '<div class="card k-state"><h3>No agency selected</h3><a class="btn primary" href="sa-agencies.html">Back to agencies</a></div>'; return; }
 
-  const act = async (kind) => {
-    const msg = { suspend: ['Suspend this agency?', 'Their workspace becomes read-only and sign-ins show a suspended message.', 'danger', 'Suspend'], activate: ['Activate this agency?', 'Their workspace returns to normal.', 'info', 'Activate'] }[kind];
-    if (!(await KModal.confirm({ title: msg[0], message: msg[1], tone: msg[2], confirmLabel: msg[3] }))) return;
-    try { await KunashApi.post(`${base}/${kind}`); KModal.toast({ type: 'success', message: kind === 'suspend' ? 'Agency suspended' : 'Agency activated' }); load(); } catch (e) { KunashApi.showError(e); }
-  };
-  const impersonate = async () => {
-    if (!(await KModal.confirm({ title: `View as ${a.name}?`, message: 'You will see their workspace exactly as they do. Your actions are written to the audit log.', confirmLabel: 'Start viewing' }))) return;
-    try { const r = await KunashApi.post(`${base}/impersonate`); localStorage.setItem('kunash.session.admin', localStorage.getItem('kunash.session')); localStorage.setItem('kunash.session', JSON.stringify({ token: r.token, user: r.user, agency: r.agency, flags: r.flags, impersonating: true })); location.href = 'dashboard.html'; } catch (e) { KunashApi.showError(e); }
-  };
+  const act = (kind) => SA.statusForm([a], kind, load);
+  const impersonate = () => SA.infoForm({ title: `View as ${a.name}?`, subtitle: 'Your actions are written to the audit log.', icon: 'building', submitLabel: 'Start viewing',
+    rows: [['Agency', a.name], ['Admin email', a.adminEmail]],
+    onSubmit: async () => {
+      const r = await KunashApi.post(`${base}/impersonate`);
+      localStorage.setItem('kunash.session.admin', localStorage.getItem('kunash.session'));
+      localStorage.setItem('kunash.session', JSON.stringify({ token: r.token, user: r.user, agency: r.agency, flags: r.flags, impersonating: true }));
+      location.href = 'dashboard.html';
+    } });
   function head() {
     const sus = a.status === 'SUSPENDED';
     $('head').innerHTML = `<div class="row between wrap" style="gap:16px"><div class="row" style="gap:16px"><span id="lg" class="k-badge" style="width:64px;height:64px;border-radius:18px;font-size:22px">${esc(KUI.initials(a.name))}</span>

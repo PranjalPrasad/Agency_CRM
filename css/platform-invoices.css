@@ -1,0 +1,8 @@
+/* ===== Platform Invoices: stat cards Dashboard jaise hi (style dashboard.css se aata hai) ===== */
+.tbl .num{text-align:right}
+button.kcard{text-align:left;font-family:inherit;color:inherit;cursor:pointer;width:100%}
+main#page.dash{padding-bottom:90px}
+main#page.dash .kpis{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.dash .kcard>div{min-width:0}
+.dash .kcard b{overflow-wrap:anywhere}
+@media(max-width:640px){main#page.dash .kpis{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}}

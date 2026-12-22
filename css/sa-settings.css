@@ -1,0 +1,5 @@
+/* Platform Settings */
+.st-card{display:flex;flex-direction:column;gap:10px}.st-card .k-tile{width:36px;height:36px}
+.st-card .kv{grid-template-columns:1fr}.st-card .kv b{text-align:right;overflow-wrap:anywhere}
+.st-card .ib{margin-top:auto;justify-content:flex-end}
+.st-todo{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}

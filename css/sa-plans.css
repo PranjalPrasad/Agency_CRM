@@ -1,0 +1,8 @@
+/* Plans module */
+.plan-tools{display:flex;gap:8px;flex-wrap:wrap}.plan-tools .select{width:auto}
+.plan-card.popular{border:2px solid var(--brand-500)}
+.plan-card ul li{justify-content:space-between}
+.plan-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;border-block:1px solid var(--line)}
+.plan-stats small{display:block;color:var(--ink-600)}
+.plan-card .ib{margin-top:auto;justify-content:flex-end}
+.cmp-wrap{overflow-x:auto;margin-top:12px}.cmp-wrap th,.cmp-wrap td{text-align:left;white-space:nowrap}

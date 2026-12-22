@@ -1,0 +1,29 @@
+/* Agencies: table clients.css (.tbl .bar .ib .sel) se, yahan sirf agencies ki extra styling */
+main#page.dash .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:1500px){main#page.dash .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:640px){main#page.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dash .kcard{gap:8px!important;padding:12px 10px!important}.dash .kcard b{font-size:18px!important;white-space:nowrap}
+button.kcard{text-align:left;font-family:inherit;color:inherit;cursor:pointer}
+button.kcard[aria-pressed=true]{border-color:var(--brand-500)!important;background:var(--brand-50)!important}
+.ag .tbl th,.ag .tbl td{padding-left:8px;padding-right:8px}
+.ag .tbl tbody tr{cursor:pointer}.ag .num{text-align:right}
+.ag .who{display:flex;gap:8px;align-items:center;width:240px}.ag .who>div{min-width:0}
+.ag .who b,.ag .who small{display:block;white-space:normal;overflow-wrap:anywhere}
+.use{display:grid;grid-template-columns:repeat(3,52px);gap:8px;font-size:12px}
+.use small{font-size:11px!important}.use i{display:block;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.use i s{display:block;height:100%;background:var(--brand-500)}.use .full s{background:var(--fail-fg)}
+.ag td small.due{color:var(--fail-fg);font-weight:600}
+@media(max-width:1360px){.ag .c-date{display:none}}
+@media(max-width:1220px){.ag .c-use{display:none}}
+/* chhoti screen: har row ek card, sideways scroll nahi */
+@media(max-width:860px){
+  .ag .tw{border:0;overflow:visible}.ag .tbl,.ag .tbl tbody{display:block;white-space:normal}.ag .tbl thead{display:none}
+  .ag .tbl tr{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);gap:4px 8px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+  .ag .tbl td{display:block;border:0;padding:2px 0;min-width:0;grid-column:span 1;text-align:left;overflow-wrap:anywhere}
+  .ag .tbl td[data-l]:before{content:attr(data-l);display:block;font-size:11px;color:var(--ink-400)}
+  .ag .tbl td.c-pick{grid-row:1}.ag .tbl td.c-who{grid-column:2/-1}.ag .who{width:auto}
+  .ag .tbl td:nth-of-type(3),.ag .tbl td:nth-of-type(6){grid-column:2}.ag .tbl td:nth-of-type(4),.ag .tbl td:nth-of-type(7){grid-column:3}
+  .ag .tbl td.c-use,.ag .tbl td.c-act{display:block;grid-column:2/-1}
+  .ag .bar .select{flex:1 1 130px}
+}
+@media(max-width:380px){.dash .kcard .k-tile{display:none}}

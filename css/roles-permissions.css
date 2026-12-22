@@ -1,0 +1,20 @@
+/* ===== Roles & Permissions (stat cards: dashboard.css, table: clients.css) ===== */
+.dash .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rp-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.rp-role{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card-solid)}
+.rp-role:hover,.rp-role[aria-pressed=true]{border-color:var(--brand-500)}
+.rp-role[aria-pressed=true]{background:var(--brand-50);box-shadow:0 8px 22px color-mix(in srgb,var(--brand-500) 18%,transparent)}
+.rp-ic{grid-row:span 2;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--brand-100);color:var(--brand-600)}
+.rp-role[aria-pressed=true] .rp-ic{background:var(--brand-500);color:#fff}
+.rp-role b{font-size:13.5px}.rp-role small{color:var(--ink-600);font-size:12px}
+.rp-meter{grid-column:1/-1;height:6px;margin-top:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.rp-meter i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-500),var(--brand-600))}
+.tbl .rp-c{text-align:center}.tbl .switch{display:inline-block;vertical-align:middle}
+.rp-na{color:var(--ink-400);font-size:12px}
+.rp-save{position:sticky;bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 18px;border-radius:16px;background:var(--card-solid);border:1.5px solid var(--brand-500);box-shadow:var(--shadow)}
+#bar{position:sticky;bottom:16px;z-index:20}#bar:empty{display:none}
+@media(max-width:1100px){.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.rp-role b{overflow-wrap:anywhere}
+.dh .acts{align-items:center}.dh .btn[hidden]{display:none}
+.tbl .switch input{z-index:1}.tbl .acts{flex-wrap:nowrap}

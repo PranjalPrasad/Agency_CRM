@@ -5,20 +5,25 @@
   <title>Roles & Permissions</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/roles-permissions.css?v=3">
   <script>window.PAGE = { key: 'roles-permissions', title: 'Roles & Permissions' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section class="card"><div class="tabs-lite" id="tabs" role="tablist" aria-label="Roles"></div><div id="matrix" style="margin-top:16px"></div></section>
+  <main id="page" class="dash">
+    <section id="kpis" class="kpis" aria-label="Access summary" aria-live="polite"></section>
+    <section class="rp-roles" id="roles" aria-label="Choose a role"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title" id="title">Permissions</h2><div class="acts"><span class="tag" id="note"></span><button class="btn sm danger" id="del" hidden>Delete role</button><button class="btn sm primary" id="add">+ Add role</button></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search module" aria-label="Search module"></div>
+      <div class="tw" id="matrix"></div>
+    </section>
     <div id="bar"></div>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script>
-  <script src="component/chatbot.js"></script>
-  <script src="js/roles-permissions.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/chatbot.js"></script>
+  <script src="js/roles-permissions.js?v=4"></script>
 </body>
 </html>

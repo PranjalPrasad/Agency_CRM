@@ -5,20 +5,27 @@
   <title>Quota Usage</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/superadmin.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/superadmin.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8"><link rel="stylesheet" href="css/sa-quota.css">
   <script>window.PAGE = { key: 'sa-quota', title: 'Quota Usage' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
+  <main id="page" class="dash">
+    <div class="row between wrap" style="gap:12px"><h2 class="card-title">Platform API quota</h2><button class="btn" id="refresh">Refresh</button></div>
+    <div class="q-alert hidden" id="alert" role="status"></div>
+    <section id="kpis" class="kpis" aria-label="Quota summary"></section>
     <section id="gauges" class="grid g-4" aria-live="polite"></section>
-    <section class="card"><div class="row between wrap" style="margin-bottom:12px"><h2 class="card-title">Top consuming agencies</h2><div class="k-chips" id="pf" role="group" aria-label="Platform"></div></div><div id="list"></div></section>
+    <section class="card"><h2 class="card-title" id="trendT">Quota trend</h2><div id="trend"></div></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">Top consuming agencies</h2><div class="k-chips" id="pf" role="group" aria-label="Platform"></div></div>
+      <div id="list"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
-  <script src="component/chatbot.js"></script><script src="js/sa-common.js"></script>
-  <script src="js/sa-quota.js"></script>
+  <script src="js/api.js?v=8"></script><script src="js/panel-demo.js?v=4"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=1"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/charts.js"></script>
+  <script src="component/chatbot.js"></script><script src="js/sa-common.js?v=3"></script>
+  <script src="js/sa-quota.js?v=2"></script>
 </body>
 </html>

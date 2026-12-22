@@ -5,20 +5,29 @@
   <title>Invoices</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/invoices.css?v=2">
   <script>window.PAGE = { key: 'invoices', title: 'Invoices' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
-    <section id="sum" class="grid g-3" aria-label="Invoice totals"></section>
-    <section class="card"><div id="list"></div></section>
+  <main id="page" class="dash inv">
+    <section id="kpis" class="kpis" aria-label="Invoice summary"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">All invoices</h2>
+        <div class="acts"><button class="btn" id="exp">Export</button><button class="btn primary" id="add">Create invoice</button></div></div>
+      <div class="k-chips tabs" id="tabs" role="group" aria-label="Filter by status"></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search invoices" aria-label="Search invoices">
+        <select class="select" id="fc" aria-label="Client"></select>
+        <label>From <input class="input" id="from" type="date"></label><label>To <input class="input" id="to" type="date"></label>
+        <button class="btn" id="clr">Clear</button></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="js/lookups.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="js/lookups.js"></script>
   <script src="component/chatbot.js"></script>
-  <script src="js/invoice-form.js"></script><script src="js/payment-form.js"></script><script src="js/invoices.js"></script>
+  <script src="js/invoice-demo.js?v=3"></script><script src="js/invoice-template.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.8/dist/jspdf.plugin.autotable.min.js"></script><script src="js/invoice-pdf.js"></script><script src="js/invoice-form.js?v=4"></script><script src="js/payment-form.js"></script><script src="js/invoices.js?v=5"></script>
 </body>
 </html>

@@ -1,0 +1,23 @@
+/* ===== Agency Profile ===== */
+.ap{display:grid;gap:20px}
+.dash .ap-hero{padding:0;overflow:hidden}
+.ap-cover{height:110px;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.35) 0 60px,transparent 61px),radial-gradient(circle at 70% 110%,rgba(255,255,255,.2) 0 90px,transparent 91px),linear-gradient(115deg,var(--brand-600),var(--brand-500))}
+.ap-id{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;padding:0 24px 20px}
+.ap-logo{width:104px;height:104px;margin-top:-44px;flex:none;border-radius:24px;border:4px solid var(--card-solid);background:var(--brand-100);color:var(--brand-600);display:grid;place-items:center;font-size:32px;font-weight:700;object-fit:contain;position:relative}
+.ap-name{flex:1;min-width:220px;padding-top:12px}.ap-name h2{font-size:24px}.ap-name p{color:var(--ink-600);margin-bottom:8px}.ap-id>.btn{margin-top:14px}
+.ap-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ap-usage{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.ap-stat{display:grid;gap:6px;justify-items:start}.ap-stat small{color:var(--ink-600)}.ap-stat b{font-size:26px}.ap-stat em{font-style:normal;font-size:14px;color:var(--ink-400)}
+.ap-ic{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--brand-500);color:#fff}
+.ap-meter{width:100%;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.ap-meter i{display:block;height:100%;background:var(--brand-500)}
+.ap-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+.ap-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ap-title{display:flex;align-items:center;gap:10px}
+.ap dl{margin:0}.ap dl>div{padding:10px 0;border-bottom:1px solid var(--line)}.ap dl>div:last-child{border:0}
+.ap dt{font-size:12px;color:var(--ink-600)}.ap dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line}
+.ap dd .ap-chips{white-space:normal}.ap-none{font-weight:400;color:var(--ink-400)}
+.ap-side{position:sticky;top:92px;display:grid;gap:10px}.ap-side .donut{margin:6px auto}
+.ap-todo{text-align:left;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--line);background:none;font-size:13px;font-weight:600}button.ap-todo:hover{border-color:var(--brand-500);color:var(--brand-600)}
+.ap-done{text-align:center;color:var(--ok-fg);font-weight:600}
+@media(max-width:1100px){.ap-grid{grid-template-columns:1fr}.ap-side{position:static}}
+@media(max-width:760px){.ap-cards{grid-template-columns:1fr}}

@@ -5,20 +5,28 @@
   <title>Integrations</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/social.css">
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/social.css"><link rel="stylesheet" href="css/dashboard.css?v=4"><link rel="stylesheet" href="css/clients.css?v=7"><link rel="stylesheet" href="css/integrations.css?v=1">
   <script>window.PAGE = { key: 'integrations', title: 'Integrations' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page">
+  <main id="page" class="dash">
     <div id="warn"></div>
-    <section class="card"><div id="list"></div></section>
+    <section id="kpis" class="kpis" aria-label="Connection summary" aria-live="polite"></section>
+    <section class="in-hub" id="hub" aria-label="Channels"></section>
+    <section class="card">
+      <div class="dh wrap"><h2 class="card-title">Connections</h2><div class="acts"><a class="btn primary" href="social-accounts.html">+ Connect account</a></div></div>
+      <div class="bar"><input class="input" id="q" type="search" placeholder="Search connections" aria-label="Search connections">
+        <select class="select" id="platform" aria-label="Platform"><option value="">All platforms</option><option value="FACEBOOK">Facebook</option><option value="INSTAGRAM">Instagram</option><option value="LINKEDIN">LinkedIn</option></select>
+        <select class="select" id="status" aria-label="Status"><option value="">All statuses</option><option value="CONNECTED">Connected</option><option value="EXPIRING">Expiring</option><option value="NEEDS_RECONNECT">Needs reconnect</option></select>
+        <button class="btn" id="clr">Clear</button></div>
+      <div class="tw" id="tw"></div><div id="pg"></div>
+    </section>
   </main>
   <div id="modal-root"></div>
-  <script src="js/api.js"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script>
-  <script src="component/chatbot.js"></script>
-  <script src="js/integrations.js"></script>
+  <script src="js/api.js?v=7"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
+  <script src="component/modals.js"></script><script src="component/pager.js"></script><script src="component/chatbot.js"></script>
+  <script src="js/integrations.js?v=2"></script>
 </body>
 </html>

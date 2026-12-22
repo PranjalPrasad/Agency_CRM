@@ -24,20 +24,28 @@
     };
     h.setFooter(o.footer || (o.footer === undefined ? [{ label: 'Close', kind: 'secondary' }] : []));
     h.progress = (p) => { let b = foot.querySelector('.k-prog'); if (!b) { foot.style.position = 'relative'; b = document.createElement('div'); b.className = 'k-prog'; b.style.cssText = 'position:absolute;left:0;right:0;top:-3px;margin:0;border-radius:0'; b.innerHTML = '<i></i>'; foot.prepend(b); } b.firstElementChild.style.width = Math.round(p * 100) + '%'; if (p >= 1) setTimeout(() => b.remove(), 600); };
-    h.close = async (force) => {
-      if (!force && dirtyFn() && !(await confirm({ title: 'Discard changes?', message: 'You have unsaved changes. Close anyway?', tone: 'info', confirmLabel: 'Discard' }))) return false;
+    let closed = false, asking = false;
+    /* Cancel / Close / X: turant band. */
+    h.close = () => {
+      if (closed) return true; closed = true;
       const i = stack.indexOf(h); if (i > -1) stack.splice(i, 1); ov.remove();
       if (!stack.length) document.body.classList.remove('k-lock');
       document.removeEventListener('keydown', h.key); if (h.opener && h.opener.focus) h.opener.focus(); o.onClose && o.onClose(); return true;
     };
+    /* Esc / backdrop click: galti se data na udey, isliye sirf yahan puchte hain */
+    h.dismiss = async () => {
+      if (asking) return;
+      if (dirtyFn()) { asking = true; const ok = await confirm({ title: 'Discard changes?', message: 'You have unsaved changes. Close anyway?', confirmLabel: 'Discard' }); asking = false; if (!ok) return; }
+      h.close();
+    };
     h.key = (e) => {
       if (stack[stack.length - 1] !== h) return;
-      if (e.key === 'Escape') { e.stopPropagation(); h.close(); }
+      if (e.key === 'Escape') { e.stopPropagation(); h.dismiss(); }
       if (e.key === 'Tab') { const f = [...dlg.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null); if (!f.length) return;
         const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
     };
     document.addEventListener('keydown', h.key);
-    ov.addEventListener('mousedown', (e) => { if (e.target === ov) h.close(); });
+    ov.addEventListener('mousedown', (e) => { if (e.target === ov) h.dismiss(); });
     dlg.querySelector('.k-x').onclick = () => h.close();
     root().appendChild(ov); stack.push(h); document.body.classList.add('k-lock');
     const first = dlg.querySelector('input:not([type=hidden]),select,textarea'); (first || dlg.querySelector('.k-x')).focus();
@@ -52,7 +60,6 @@
       const h = open({ title, size: 'sm', body: b, onClose: () => fin(false), footer: [
         { label: cancelLabel, kind: 'secondary', onClick: (m) => { fin(false); m.close(true); } },
         { label: confirmLabel, kind: danger ? 'danger' : 'primary', onClick: (m) => { fin(true); m.close(true); } }] });
-      h.el.style.zIndex = 5;
     });
   }
 

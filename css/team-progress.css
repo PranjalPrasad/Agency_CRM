@@ -1,0 +1,32 @@
+/* ===== Team Progress (stat cards: dashboard.css, table: clients.css) ===== */
+.tp-range{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;padding:4px;background:var(--card-solid);border:1.5px solid var(--line);border-radius:12px}
+.seg button{border:0;background:none;padding:6px 16px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-600)}
+.seg button[aria-pressed=true]{background:var(--brand-500);color:#fff}
+.tp-range .dates{display:flex;align-items:center;gap:8px}.tp-range .input{width:150px;height:36px;font-size:13px}
+
+/* race track: each member moves toward the 100% finish line */
+.lane{display:grid;grid-template-columns:28px 160px minmax(0,1fr) 54px;gap:14px;align-items:center;padding:10px 12px;border-radius:12px}
+.lane+.lane{margin-top:4px}.lane.first{background:var(--brand-50)}
+.rank{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--line)}
+.lane.first .rank{background:var(--brand-500);color:#fff}
+.who b{display:block;font-size:13.5px}.who small{color:var(--ink-600);font-size:12px;text-transform:capitalize}
+.road{position:relative;height:36px;margin-right:4px}
+.road::before{content:"";position:absolute;left:0;right:0;top:15px;height:6px;border-radius:9px;background:var(--line)}
+.road::after{content:"";position:absolute;right:0;top:6px;width:8px;height:24px;background:repeating-conic-gradient(var(--ink-900) 0 25%,var(--card-solid) 0 50%) 0 0/8px 8px}
+.road i{position:absolute;left:0;top:15px;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--brand-100),var(--brand-500))}
+.road .runner{position:absolute;top:1px;transform:translateX(-50%);line-height:0}
+.road .ava{border:2px solid var(--brand-500);box-shadow:0 3px 10px color-mix(in srgb,var(--brand-500) 30%,transparent)}
+.pct{text-align:right;font-size:17px;font-weight:700}
+
+.tbl .prog{display:flex;align-items:center;gap:10px;min-width:170px}
+.tbl .prog span{flex:1;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.tbl .prog i{display:block;height:100%;background:var(--brand-500)}
+.tbl .num{text-align:right}
+.tbl .cell2{gap:10px}
+@media(max-width:700px){.lane{grid-template-columns:28px minmax(0,1fr) 54px;row-gap:4px}.road{grid-column:1/-1;grid-row:2;margin:0 18px}.tp-range .dates,.tp-range .input{flex:1;width:auto}}
+.tbl td small{text-transform:capitalize}
+.dash .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.donut span small{color:var(--ink-600)}
+.road .ava{background:var(--brand-100)}
+@media(max-width:1100px){.duo.wide{grid-template-columns:minmax(0,1fr)}.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
