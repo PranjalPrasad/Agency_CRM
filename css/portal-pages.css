@@ -1,0 +1,20 @@
+/* Client panel: Home, Creatives, Approvals */
+main#page.dash #kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pp-hero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:22px 24px;border-radius:16px;background:var(--brand-100);border:1.5px solid var(--line)}
+.pp-hero h2{font-size:22px;font-weight:700}
+.pp-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.pp-col{display:grid;gap:16px;min-width:0}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.pp-grid>.k-state{grid-column:1/-1}
+.pp-item{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card-solid)}
+.pp-item>.thumb,.pp-text{width:100%;cursor:pointer}
+.pp-text{display:grid;place-items:center;padding:16px;text-align:center;font-weight:600;background:var(--brand-50);overflow:hidden}
+.pp-body{display:flex;flex-direction:column;gap:8px;padding:12px;flex:1}
+.pp-body b{overflow-wrap:anywhere}
+.pp-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.pp-btns .btn{flex:1 1 auto}
+.pp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pp-row:last-child{border-bottom:0}.pp-row>div{min-width:0}.pp-row b,.pp-row small{display:block;overflow-wrap:anywhere}
+.pp-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.pp-bar .input{max-width:240px}
+@media(max-width:1000px){.pp-cols{grid-template-columns:1fr}main#page.dash #kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#approve.pp-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}

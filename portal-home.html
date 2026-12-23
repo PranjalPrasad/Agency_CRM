@@ -5,29 +5,33 @@
   <title>Home</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css?v=4"><link rel="stylesheet" href="css/composer.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8"><link rel="stylesheet" href="css/portal-home.css">
+  <link rel="stylesheet" href="css/app.css?v=4"><link rel="stylesheet" href="css/composer.css"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=8"><link rel="stylesheet" href="css/clients.css?v=8"><link rel="stylesheet" href="css/panels.css?v=8">
   <script>window.PAGE = { key: 'portal-home', title: 'Home' };</script>
-  <link rel="stylesheet" href="css/portal.css?v=20">
+  <link rel="stylesheet" href="css/portal.css?v=20"><link rel="stylesheet" href="css/portal-pages.css?v=1">
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
   <main id="page" class="dash">
-    <div class="row between wrap" style="gap:12px"><div><h2 class="card-title" id="hello" style="font-size:18px">Hello</h2><p class="muted" id="sub"></p></div><button class="btn primary" id="ask">Message your team</button></div>
-    <section id="kpis" class="kpis" aria-label="Your summary"></section>
-    <div class="ph-grid">
+    <div class="pp-hero"><div><h2 id="hello">Hello</h2><p class="muted" id="sub"></p></div><div class="row wrap"><a class="btn primary" href="portal-approvals.html">Review approvals</a><button type="button" class="btn" id="ask">Message your team</button></div></div>
+    <section id="kpis" class="kpis" aria-label="Campaign performance"></section>
+    <div class="pp-cols">
+      <div class="pp-col">
       <section class="card"><div class="dh"><h2 class="card-title">Waiting for your approval</h2><a href="portal-approvals.html">All approvals</a></div><div id="approve"></div></section>
-      <section class="card"><div class="dh"><h2 class="card-title">Upcoming posts</h2><a href="portal-calendar.html">Open calendar</a></div><div id="up"></div></section>
-      <section class="card"><div class="dh"><h2 class="card-title">Campaigns</h2><a href="portal-campaigns.html">All campaigns</a></div><div id="camp"></div></section>
       <section class="card"><div class="dh"><h2 class="card-title">Leads by campaign</h2><a href="portal-leads.html">All leads</a></div><div id="perf"></div></section>
-      <section class="card"><div class="dh"><h2 class="card-title">Payments due</h2><a href="portal-payments.html">All invoices</a></div><div id="bills"></div></section>
+      <section class="card"><div class="dh"><h2 class="card-title">Campaigns</h2><a href="portal-campaigns.html">All campaigns</a></div><div id="camp"></div></section>
+      </div>
+      <div class="pp-col">
+      <section class="card"><div class="dh"><h2 class="card-title">Upcoming posts</h2><a href="portal-calendar.html">Calendar</a></div><div id="up"></div></section>
+      <section class="card"><div class="dh"><h2 class="card-title">Payments due</h2><a href="portal-payments.html">Invoices</a></div><div id="bills"></div></section>
       <section class="card"><div class="dh"><h2 class="card-title">Connected accounts</h2></div><div id="accounts"></div></section>
+      </div>
     </div>
   </main>
   <div id="modal-root"></div>
   <script src="js/api.js?v=8"></script><script src="js/panel-demo.js?v=20"></script><script src="component/icons.js"></script><script src="component/sidebar.js"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=1"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script>
-  <script src="component/charts.js"></script><script src="js/portal-ui.js?v=20"></script><script src="component/chatbot.js"></script>
-  <script src="js/portal-home.js?v=20"></script>
+  <script src="component/modals.js?v=8"></script><script src="js/panel-ui.js?v=2"></script><script src="component/pager.js"></script><script src="component/data-table.js"></script><script src="component/media-picker.js"></script><script src="component/composer.js"></script>
+  <script src="component/charts.js"></script><script src="component/chatbot.js"></script>
+  <script src="js/portal-home.js?v=21"></script>
 </body>
 </html>
