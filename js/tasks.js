@@ -19,14 +19,26 @@
     && ['assigneeId', 'clientId', 'priority', 'status'].every((k) => !st[k] || String(t[k]) === st[k]) && (!st.due || DUE[st.due](t)));
 
   function kpis() {
-    const n = (f) => all.filter(f).length;
-    $('kpis').innerHTML = [['Total tasks', all.length, 'clipboard'], ['To do', n((t) => t.status === 'TODO'), 'tasks'], ['In progress', n((t) => t.status === 'IN_PROGRESS'), 'edit'], ['Completed', n((t) => t.status === 'DONE'), 'approve'], ['Overdue', n(late), 'alert']]
+    $('kpis').innerHTML = [['Total tasks', counts[0], 'clipboard'], ['To do', counts[1], 'tasks'], ['In progress', counts[2], 'edit'], ['Completed', counts[3], 'approve'], ['Overdue', counts[4], 'alert']]
       .map(([l, v, i]) => `<div class="card kcard" style="display:flex"><span class="k-tile">${KIcon(i, 18)}</span><div><small>${l}</small><br><b>${v}</b></div></div>`).join('');
   }
 
+  const params = () => ({ q: st.q, assigneeId: st.assigneeId, clientId: st.clientId, priority: st.priority, status: st.status, due: st.due });
+  const get = (p) => KunashApi.getPage('/api/tasks', { ...params(), ...p });
+  let lanes = {}, info = {}, counts = [], seq = 0;
+  async function fetchView() {
+    const mine = ++seq;
+    if (st.view === 'list') { info = await get({ page: st.page, size: st.size, sort: `${st.sort},${st.dir > 0 ? 'asc' : 'desc'}` }); if (mine === seq) all = info.content; }
+    else if (st.view === 'calendar') { const y = month.getFullYear(), m = month.getMonth(), r = await get({ page: 1, size: 200, dueFrom: KUI.ymd(new Date(y, m, -6)), dueTo: KUI.ymd(new Date(y, m + 1, 14)) }); if (mine === seq) all = r.content; }
+    else { const res = await Promise.all(STATUS.map(([k]) => (st.status && st.status !== k ? { content: [], totalElements: 0 } : get({ status: k, page: 1, size: shown[k], sort: 'dueDate,asc' })))); if (mine === seq) { STATUS.forEach(([k], i) => (lanes[k] = res[i].totalElements)); all = res.flatMap((r) => r.content); } }
+    return mine === seq;
+  }
   async function load() {
     $('view').innerHTML = '<div class="skel" style="height:240px"></div>';
-    try { all = (await KunashApi.getPage('/api/tasks', { size: 100000 })).content || []; kpis(); draw(); }
+    try {
+      const n = (p) => KunashApi.getPage('/api/tasks', { page: 1, size: 1, ...p }).then((r) => r.totalElements);
+      counts = await Promise.all([n({}), n({ status: 'TODO' }), n({ status: 'IN_PROGRESS' }), n({ status: 'DONE' }), n({ due: 'overdue' })]);
+      kpis(); await draw(); }
     catch (e) { $('view').innerHTML = `<div class="k-state"><p>${esc(e.message)}</p><button class="btn primary" id="rt">Retry</button></div>`; $('rt').onclick = load; }
   }
 
@@ -59,24 +71,21 @@
 
   function board(rows) {
     $('view').innerHTML = '<div class="board">' + STATUS.filter(([k]) => !st.status || st.status === k).map(([k, label]) => {
-      const list = rows.filter((t) => t.status === k).sort((a, b) => (due(a) || '9').localeCompare(due(b) || '9'));
-      return `<div class="lane" data-s="${k}"><h3><i></i>${label}<em>${list.length}</em></h3>${list.slice(0, shown[k]).map(card).join('') || '<p class="empty">No tasks here</p>'}
-        ${list.length > shown[k] ? `<button type="button" class="btn sm" data-more="${k}">Show more (${list.length - shown[k]})</button>` : ''}
+      const list = rows.filter((t) => t.status === k);
+      return `<div class="lane" data-s="${k}"><h3><i></i>${label}<em>${lanes[k] || 0}</em></h3>${list.map(card).join('') || '<p class="empty">No tasks here</p>'}
+        ${lanes[k] > list.length ? `<button type="button" class="btn sm" data-more="${k}">Show more (${lanes[k] - list.length})</button>` : ''}
         ${canEdit ? `<button type="button" class="addrow" data-new="${k}">+ Add task</button>` : ''}</div>`;
     }).join('') + '</div>';
   }
 
   /* ---------- list ---------- */
   function list(rows) {
-    const rank = Object.keys(PRIO), val = (t) => (st.sort === 'priority' ? rank.indexOf(t.priority) : st.sort === 'dueDate' ? due(t) || '9' : String(t.title).toLowerCase());
-    rows.sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * st.dir);
-    const pages = Math.max(1, Math.ceil(rows.length / st.size)); st.page = Math.min(st.page, pages);
     const th = (label, key) => `<th>${key ? `<button type="button" data-sort="${key}">${label}${st.sort === key ? (st.dir > 0 ? ' ▲' : ' ▼') : ''}</button>` : label}</th>`;
     $('view').innerHTML = rows.length ? `<div class="tw"><table class="tbl"><thead><tr>${th('Task', 'title')}${th('Client')}${th('Assignee')}${th('Priority', 'priority')}${th('Status')}${th('Due date', 'dueDate')}${canEdit ? th('Actions') : ''}</tr></thead><tbody>${rows.slice((st.page - 1) * st.size, st.page * st.size).map((t) => `<tr data-id="${esc(t.id)}">
       <td><b>${esc(t.title)}</b></td><td>${esc(t.clientName || '-')}</td><td>${person(t)}</td><td>${prio(t)}</td><td>${KUI.chip(SL[t.status] || t.status, SC[t.status] || 'draft')}</td><td class="${late(t) ? 'late' : ''}">${esc(day(t.dueDate))}</td>
       ${canEdit ? `<td><div class="ib"><button type="button" data-edit title="Edit" aria-label="Edit">${KIcon('edit', 15)}</button>${t.status !== 'DONE' ? '<button type="button" data-done title="Mark completed" aria-label="Mark completed">✓</button>' : ''}</div></td>` : ''}</tr>`).join('')}</tbody></table></div><div id="pg"></div>`
       : '<div class="k-state"><h3>No tasks found</h3><p>Change the filters or add a task.</p></div>';
-    if (rows.length) KPager.render($('pg'), { number: st.page - 1, size: st.size, totalElements: rows.length, totalPages: pages }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; draw(); });
+    if (rows.length) KPager.render($('pg'), info, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; draw(); });
   }
 
   /* ---------- calendar ---------- */
@@ -90,9 +99,10 @@
       }).join('')}</div></div>`;
   }
 
-  function draw() {
+  async function draw() {
     $('views').innerHTML = [['board', 'Board'], ['list', 'List'], ['calendar', 'Calendar']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${st.view === v}">${l}</button>`).join('');
-    ({ board, list, calendar }[st.view] || board)(filtered());
+    try { if (!(await fetchView())) return; } catch (e) { return KunashApi.showError(e); }
+    ({ board, list, calendar }[st.view] || board)(all);
   }
   const reset = () => { st.page = 1; draw(); };
 
@@ -115,12 +125,13 @@
   const FIELDS = { fa: 'assigneeId', fc: 'clientId', fp: 'priority', fs: 'status', fd: 'due' };
   const options = (id, first, items) => { $(id).innerHTML = `<option value="">${first}</option>` + items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); };
   Object.entries(FIELDS).forEach(([id, k]) => { $(id).onchange = (e) => { st[k] = e.target.value; reset(); }; });
-  $('q').oninput = (e) => { st.q = e.target.value.trim(); reset(); };
+  $('q').oninput = KUI.debounce(() => { st.q = $('q').value.trim(); reset(); }, 400);
   $('clr').onclick = () => { Object.assign(st, { q: '', assigneeId: '', clientId: '', priority: '', status: '', due: '' }); ['q', ...Object.keys(FIELDS)].forEach((id) => { $(id).value = ''; }); reset(); };
   $('views').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { st.view = b.dataset.v; history.replaceState(null, '', '?view=' + st.view); draw(); } };
   $('add').onclick = () => form(); $('add').classList.toggle('hidden', !canEdit);
-  $('exp').onclick = () => {
-    const rows = filtered();
+  $('exp').onclick = async () => {
+    const rows = [];
+    for (let p = 1, last = 1; p <= last; p++) { const r = await get({ page: p, size: 100 }); rows.push(...r.content); last = r.totalPages; }
     if (!rows.length) return KModal.toast({ type: 'error', message: 'No tasks to export' });
     const q = (v) => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
     const data = [['Task', 'Client', 'Assignee', 'Priority', 'Status', 'Due date'], ...rows.map((t) => [t.title, t.clientName, t.assigneeName, title(t.priority), SL[t.status], due(t)])];

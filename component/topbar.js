@@ -67,3 +67,20 @@
   $('k-search').onclick = openSearch;
   document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); } });
 })();
+
+/* Suspended workspace = read only. Plan limit = Upgrade popup. Loaded on every app page; the server must enforce both too. */
+document.addEventListener('DOMContentLoaded', () => {
+  const api = window.KunashApi; if (!api) return;
+  const suspended = () => String(api.agency()?.status || '').toUpperCase() === 'SUSPENDED';
+  const allowed = /\/api\/(auth|agency\/subscription|agency\/platform-invoices)/; /* login and paying dues stay open */
+  ['post', 'put', 'patch', 'del', 'upload'].forEach((name) => {
+    const run = api[name]; if (!run) return;
+    api[name] = async (...a) => {
+      const path = name === 'upload' ? a[1] : a[0];
+      if (suspended() && !allowed.test(path)) { const e = new Error('Workspace is suspended. You can view data but cannot add or change it.'); e.status = 423; throw e; }
+      try { return await run.apply(api, a); }
+      catch (e) { if (e.status === 402 || e.code === 'PLAN_LIMIT') window.KModal?.upgrade({ message: e.message }); throw e; }
+    };
+  });
+  if (suspended()) { const st = document.createElement('style'); st.textContent = '#add,#imp,#all,#new,[data-new],[data-a="APPROVE"],[data-a="CHANGES"]{opacity:.45;pointer-events:none}'; document.head.appendChild(st); }
+});

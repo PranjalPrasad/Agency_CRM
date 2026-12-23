@@ -27,7 +27,14 @@
   api.getPage = async (path, p = {}, signal) => {
     if (path !== '/api/tasks') return orig.getPage(path, p, signal);
     await ready();
-    return { content: list.map((t) => ({ ...t })), number: 0, size: list.length, totalElements: list.length, totalPages: 1 };
+    const d = (t) => String(t.dueDate || '').slice(0, 10), now = KUI.ymd(new Date()), week = KUI.ymd(new Date(Date.now() + 7 * 864e5));
+    const DUE = { overdue: (t) => d(t) && d(t) < now && t.status !== 'DONE', today: (t) => d(t) === now, week: (t) => d(t) >= now && d(t) <= week, none: (t) => !d(t) };
+    const q = String(p.q || '').toLowerCase(), rank = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'], [k, dir] = String(p.sort || 'dueDate,asc').split(',');
+    const val = (t) => (k === 'priority' ? rank.indexOf(t.priority) : k === 'dueDate' ? d(t) || '9' : String(t.title).toLowerCase());
+    const l = list.filter((t) => (!q || `${t.title} ${t.clientName} ${t.assigneeName}`.toLowerCase().includes(q)) && ['assigneeId', 'clientId', 'priority', 'status'].every((x) => !p[x] || String(t[x]) === String(p[x]))
+      && (!p.due || DUE[p.due](t)) && (!p.dueFrom || d(t) >= p.dueFrom) && (!p.dueTo || (d(t) && d(t) <= p.dueTo))).sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * (dir === 'desc' ? -1 : 1));
+    const size = p.size || 10, page = p.page || 1;
+    return { content: l.slice((page - 1) * size, page * size).map((t) => ({ ...t })), number: page - 1, size, totalElements: l.length, totalPages: Math.max(1, Math.ceil(l.length / size)) };
   };
   api.post = async (path, body) => {
     if (path !== '/api/tasks') return orig.post(path, body);

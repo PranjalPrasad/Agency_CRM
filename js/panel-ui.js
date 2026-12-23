@@ -23,7 +23,7 @@ window.PanelUI = {
     const d = document.createElement('div'); d.className = 'pp-text ratio43'; d.textContent = x.caption || x.title || 'No preview'; return d; },
   /* APPROVE is sent at once; CHANGES asks for a comment first. url = .../{id}/decision */
   async decide(url, decision, done) {
-    if (decision === 'APPROVE') { try { await KunashApi.post(url, { decision }); KModal.toast({ type: 'success', message: 'Approved. Thank you!' }); done && done(); } catch (e) { KunashApi.showError(e); } return; }
+    if (decision === 'APPROVE') { try { await KunashApi.post(url, { decision }); KModal.toast({ type: 'success', message: 'Approved. Thank you!' }); KModal.confetti(); done && done(); } catch (e) { KunashApi.showError(e); } return; }
     KModal.form({ title: 'Request changes', icon: 'pen', submitLabel: 'Send', successMessage: 'Your note was sent', fields: [{ name: 'comment', label: 'What should change?', type: 'textarea', required: true }], onSubmit: async (v) => { await KunashApi.post(url, { decision, comment: v.comment }); done && done(); } });
   },
   /* drawer with the post preview for one approval */

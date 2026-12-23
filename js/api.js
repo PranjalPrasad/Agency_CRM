@@ -354,7 +354,7 @@ window.DEMO = true;
     if (body && !form) headers['Content-Type'] = 'application/json';
     const res = await fetch(url, { method, headers, body: form || (body ? JSON.stringify(body) : undefined), signal });
     if (res.status === 401 && !window.PAGE?.public && !path.includes('auth/login')) { location.href = 'index.html'; return; }
-    if (!res.ok) { let m = res.statusText, b = {}; try { b = await res.json(); m = b.message || m; } catch (e) {} const err = new Error(m); err.status = res.status; err.code = b.code; err.fields = b.fields; throw err; }
+    if (!res.ok) { let m = res.statusText, b = {}; try { b = await res.json(); m = b.message || m; } catch (e) {} if (res.status === 403) m = 'You do not have permission to do this.'; const err = new Error(m); err.status = res.status; err.code = b.code; err.fields = b.fields; throw err; }
     return res.status === 204 ? null : res.json();
   }
 

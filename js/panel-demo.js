@@ -54,7 +54,7 @@
   function page(list, q) {
     const term = (q.get('q') || '').toLowerCase(), from = q.get('from'), to = q.get('to');
     let l = list.filter((r) => (!term || JSON.stringify(r).toLowerCase().includes(term))
-      && ['status', 'stage', 'plan', 'country', 'action', 'agency', 'user', 'severity', 'result', 'flagged'].every((k) => !q.get(k) || (k === 'status' ? String(r[k] ?? '').toLowerCase() === q.get(k).toLowerCase() : String(r[k] ?? '').toLowerCase().includes(q.get(k).toLowerCase())))
+      && ['approvalStatus', 'status', 'stage', 'plan', 'country', 'action', 'agency', 'user', 'severity', 'result', 'flagged'].every((k) => !q.get(k) || (k === 'status' ? String(r[k] ?? '').toLowerCase() === q.get(k).toLowerCase() : String(r[k] ?? '').toLowerCase().includes(q.get(k).toLowerCase())))
       && (!from || String(r.createdAt || r.issuedAt || r.receivedAt).slice(0, 10) >= from) && (!to || String(r.createdAt || r.issuedAt || r.receivedAt).slice(0, 10) <= to));
     const [k, dir] = (q.get('sort') || '').split(',');
     if (k) l = [...l].sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k] ?? '').localeCompare(String(b[k] ?? ''))) * (dir === 'desc' ? -1 : 1));
@@ -111,7 +111,7 @@
     if (p === 'leads') return page(D.leads, q);
     if (p === 'payments') return page(D.payments, q);
     if ((x = p.match(/^payments\/(\d+)\/pdf$/))) { const r = D.payments.find((y) => y.id === +x[1]); return file(`Demo invoice ${r.number} : INR ${r.amount}`, 'application/pdf'); }
-    if (p === 'creatives') return page(D.creatives, q);
+    if (p === 'creatives') return page(D.creatives.filter((r) => r.approvalStatus !== 'DRAFT'), q);
     if ((x = p.match(/^creatives\/(\d+)\/decision$/))) { const r = D.creatives.find((y) => y.id === +x[1]); r.approvalStatus = body.decision === 'APPROVE' ? 'APPROVED' : 'CHANGES'; (r.history ||= []).push({ status: r.approvalStatus, at: at(0), by: 'Client', note: body.comment }); return {}; }
     if (p === 'approvals') { const s = q.get('status'), l = D.approvals.filter((r) => (s === 'HISTORY' ? r.status !== 'PENDING' : s ? r.status === s : true)), n = new URLSearchParams(q); n.delete('status'); return page(l, n); }
     if (p === 'approvals/approve-month') { D.approvals.forEach((r) => { if (r.status === 'PENDING') { r.status = 'APPROVED'; r.decidedAt = at(0); } }); return {}; }

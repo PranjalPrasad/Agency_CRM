@@ -32,9 +32,11 @@
     $('tw').innerHTML = rows.length ? `<table class="tbl"><thead><tr>${head}<th>Actions</th></tr></thead><tbody>${rows.map((l) => `<tr data-id="${l.id}">${COLS.map(([k]) => `<td>${cell(l, k)}</td>`).join('')}<td><div class="ib"><button data-a="view" title="View" aria-label="View">${KIcon('eye', 15)}</button>${canEdit ? `<button data-a="edit" title="Edit" aria-label="Edit">${KIcon('edit', 15)}</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="k-state"><h3>No leads found</h3><p>Change the filters or add a lead.</p></div>';
     KPager.render($('pg'), { ...r, number: r.number }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; draw(); });
   }
+  const more = {};
   async function board() {
-    rows = (await KunashApi.getPage('/api/leads', { ...f, sort: st.sort, size: 100000 })).content;
-    $('bv').innerHTML = `<div class="lboard">${S.filter(([k]) => !f.stage || k === f.stage).map(([k, label]) => { const col = rows.filter((l) => l.stage === k); return `<div class="lcol" data-s="${k}"><h3><span>${label}</span><span>${col.length}</span></h3>${col.map((l) => `<article class="lcard" draggable="${canEdit}" data-id="${l.id}" tabindex="0"><b>${esc(l.name)}</b><small class="caption">${esc(l.clientName || '')}</small><div class="meta">${KUI.chip(l.rating || 'Warm', tone[l.rating] || 'warn')}<span>${esc(l.ownerName || 'Unassigned')}</span></div></article>`).join('') || '<p class="muted">No leads</p>'}</div>`; }).join('')}</div>`;
+    const res = await Promise.all(S.map(([k]) => (f.stage && f.stage !== k ? { content: [], totalElements: 0 } : KunashApi.getPage('/api/leads', { ...f, stage: k, sort: st.sort, page: 1, size: more[k] || 10 }))));
+    rows = res.flatMap((r) => r.content); const total = Object.fromEntries(S.map(([k], i) => [k, res[i].totalElements]));
+    $('bv').innerHTML = `<div class="lboard">${S.filter(([k]) => !f.stage || k === f.stage).map(([k, label]) => { const col = rows.filter((l) => l.stage === k); return `<div class="lcol" data-s="${k}"><h3><span>${label}</span><span>${total[k]}</span></h3>${col.map((l) => `<article class="lcard" draggable="${canEdit}" data-id="${l.id}" tabindex="0"><b>${esc(l.name)}</b><small class="caption">${esc(l.clientName || '')}</small><div class="meta">${KUI.chip(l.rating || 'Warm', tone[l.rating] || 'warn')}<span>${esc(l.ownerName || 'Unassigned')}</span></div></article>`).join('') || '<p class="muted">No leads</p>'}${total[k] > col.length ? `<button type="button" class="btn sm" data-more="${k}">Show more (${total[k] - col.length})</button>` : ''}</div>`; }).join('')}</div>`;
   }
   const draw = () => (view === 'table' ? table() : board()).catch((e) => KunashApi.showError(e));
   const refresh = (window.leadsRefresh = () => { stats(); draw(); });
@@ -46,7 +48,7 @@
     if (e.target.closest('[data-a="edit"]')) KLeadForm.open(rows.find((l) => String(l.id) === tr.dataset.id), refresh); else KLeadView.open(tr.dataset.id);
   };
   const card = (e) => e.target.closest('.lcard'); let drag;
-  $('bv').onclick = (e) => { if (card(e)) KLeadView.open(card(e).dataset.id); };
+  $('bv').onclick = (e) => { const m = e.target.closest('[data-more]'); if (m) { more[m.dataset.more] = (more[m.dataset.more] || 10) + 10; return draw(); } if (card(e)) KLeadView.open(card(e).dataset.id); };
   $('bv').onkeydown = (e) => { if (e.key === 'Enter' && card(e)) KLeadView.open(card(e).dataset.id); };
   $('bv').ondragstart = (e) => { drag = card(e)?.dataset.id; };
   $('bv').ondragover = (e) => { if (e.target.closest('.lcol')) e.preventDefault(); };

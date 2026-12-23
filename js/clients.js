@@ -89,25 +89,7 @@
   const HEAD = { name: 'Name', contactName: 'Contact name', plan: 'Package', industry: 'Industry', country: 'Country', currency: 'Currency', status: 'Status', phone: 'Phone', email: 'Email', managerName: 'Manager', startDate: 'Start date', endDate: 'End date' };
   const sheet = (data, file) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data, { header: Object.values(HEAD) }), 'Clients'); XLSX.writeFile(wb, file); };
   const toDate = (v) => (v instanceof Date ? KUI.ymd(v) : String(v || '').trim());
-  function importer() {
-    const b = document.createElement('div'); let good = [], file = '';
-    b.innerHTML = '<p class="muted">Upload .xlsx or .csv. Only Name is required. Dates: YYYY-MM-DD.</p><p style="margin:10px 0"><button type="button" class="btn sm" id="tpl">Download template</button></p><input class="input" type="file" id="file" accept=".xlsx,.csv" style="padding-top:8px"><div id="prev" style="margin-top:12px"></div>';
-    KModal.open({ title: 'Import clients', subtitle: 'Add many clients from Excel', icon: 'upload', body: b, footer: [{ label: 'Cancel' }, { label: 'Import', kind: 'primary', onClick: async (m) => {
-      if (!good.length) return KModal.toast({ type: 'error', message: 'Choose a file with at least one valid row.' });
-      const r = await KunashApi.post('/api/clients/import', { file, rows: good }); KModal.toast({ type: 'success', message: `${r.added} added, ${r.skipped} duplicate skipped` }); m.close(true); refresh(); } }] });
-    b.querySelector('#tpl').onclick = () => sheet([{ Name: 'Example Traders', 'Contact name': 'Asha Rao', Package: 'Growth', Industry: 'Retail', Country: 'IN', Currency: 'INR', Status: 'ACTIVE', Manager: 'Priya Kulkarni', 'Start date': '2026-12-01', 'End date': '2027-05-31' }], 'clients-template.xlsx');
-    b.querySelector('#file').onchange = async (e) => {
-      const f = e.target.files[0], out = b.querySelector('#prev'); good = []; if (!f) return;
-      if (f.size > 5 * 1048576) { out.textContent = 'File must be 5 MB or smaller.'; return; }
-      try {
-        const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true }), raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' }), bad = []; file = f.name;
-        raw.forEach((x, i) => { const r = {}; Object.entries(HEAD).forEach(([k, h]) => (r[k] = /Date$/.test(k) ? toDate(x[h]) : String(x[h] ?? '').trim()));
-          r.status = r.status.toUpperCase() || 'ACTIVE'; r.currency = r.currency || 'INR'; if (r.managerName) r.manager = { name: r.managerName }; delete r.managerName;
-          const why = !r.name ? 'Name is missing' : !['ACTIVE', 'PAUSED', 'COMPLETED'].includes(r.status) ? 'Unknown status' : ''; why ? bad.push(`Row ${i + 2}: ${why}`) : good.push(r); });
-        out.innerHTML = `<b>${raw.length} rows: ${good.length} valid, ${bad.length} invalid</b>${bad.slice(0, 20).map((t) => `<div class="muted">${esc(t)}</div>`).join('')}`;
-      } catch (err) { out.textContent = 'This file could not be read.'; }
-    };
-  }
+  const importer = () => KImport.open({ type: 'CLIENTS', title: 'Import clients', onDone: refresh });
   async function exporter() {
     const list = picked.size ? (await everyone({})).filter((c) => picked.has(c.id)) : await everyone({ ...st });
     sheet(list.map((c) => Object.fromEntries(Object.entries(HEAD).map(([k, h]) => [h, k === 'managerName' ? c.manager?.name || '' : c[k] || '']))), 'clients.xlsx');
