@@ -2,7 +2,7 @@
    POST /api/clients | PUT /api/clients/{id} | POST /api/clients/import {file,rows} | POST /api/clients/bulk-delete {ids} */
 (async function () {
   if (!KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE', 'DESIGNER')) return KunashApi.guard('AGENCY_ADMIN');
-  const $ = (id) => document.getElementById(id), esc = KUI.esc, canEdit = KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE');
+  const $ = (id) => document.getElementById(id), esc = KUI.esc, canEdit = KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE'), isAdmin = KunashApi.can('AGENCY_ADMIN');
   const day = (d) => (d ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(d)) : '-');
   const COLS = [['name', 'Client'], ['contactName', 'Contact'], ['plan', 'Package'], ['manager', 'Manager'], ['campaigns', 'Campaigns'], ['spend', 'Ad spend'], ['leads', 'Leads'], ['products', 'Products'], ['range', 'Price range'], ['offers', 'Offers'], ['chg', 'Price changes (7d)'], ['out', 'Outdated creatives'], ['channels', 'Channels'], ['status', 'Status']];
   const SORTABLE = ['name', 'contactName', 'plan', 'manager', 'status'];
@@ -23,7 +23,7 @@
     default: return s[k] || 0; } };
   const st = { page: 1, size: 10, sort: 'createdAt,desc', q: '' }, picked = new Set(); let rows = [], seq = 0;
   const params = () => ({ ...st, page: st.page - 1 });
-  const everyone = async (extra) => (await KunashApi.get('/api/clients', { ...extra, page: 0, size: 100000 })).content;
+  const everyone = async (extra) => { const all = []; let r, p = 0; do { r = await KunashApi.get('/api/clients', { ...extra, page: p++, size: 100 }); all.push(...r.content); } while (!r.last); return all; };
 
   async function fillFilters() {
     const all = await everyone({});
@@ -46,15 +46,15 @@
     rows = r.content;
     const head = COLS.map(([k, l]) => (SORTABLE.includes(k) ? `<th><button data-s="${k}">${l}${st.sort.startsWith(k + ',') ? (st.sort.endsWith('asc') ? ' ▲' : ' ▼') : ''}</button></th>` : `<th>${l}</th>`)).join('');
     $('tw').innerHTML = rows.length ? `<table class="tbl"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all on this page" ${rows.every((c) => picked.has(c.id)) ? 'checked' : ''}></th>${head}<th>Actions</th></tr></thead><tbody>${rows.map((c) => `<tr data-id="${c.id}"><td><input type="checkbox" class="pick" aria-label="Select ${esc(c.name)}" ${picked.has(c.id) ? 'checked' : ''}></td>${COLS.map(([k]) => `<td>${cell(c, k)}</td>`).join('')}
-      <td><div class="ib"><button data-a="view" title="View" aria-label="View">${ICON.view}</button>${canEdit ? `<button data-a="edit" title="Edit" aria-label="Edit">${ICON.edit}</button><button data-a="del" title="Delete" aria-label="Delete">${ICON.del}</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="k-state"><h3>No clients found</h3><p>Change the filters or add a client.</p></div>';
+      <td><div class="ib"><button data-a="view" title="View" aria-label="View">${ICON.view}</button>${canEdit ? `<button data-a="edit" title="Edit" aria-label="Edit">${ICON.edit}</button>` : ''}${isAdmin ? `<button data-a="del" title="Delete" aria-label="Delete">${ICON.del}</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="k-state"><h3>No clients found</h3><p>Change the filters or add a client.</p></div>';
     KPager.render($('pg'), { ...r, number: r.page }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; table(); });
     selection();
   }
-  const selection = () => { $('sel').classList.toggle('hidden', !picked.size || !canEdit); $('selN').textContent = `${picked.size} selected`; };
+  const selection = () => { $('sel').classList.toggle('hidden', !picked.size || !isAdmin); $('selN').textContent = `${picked.size} selected`; };
   const refresh = () => { KLookup.reset(); kpis(); fillFilters(); table(); };
 
   async function remove(ids) {
-    if (!(await KModal.confirm({ title: `Delete ${ids.length} client${ids.length > 1 ? 's' : ''}?`, message: 'This cannot be undone. The deletion is recorded in history.', tone: 'danger', confirmLabel: 'Delete' }))) return;
+    if (!(await KModal.confirm({ title: `Delete ${ids.length} client${ids.length > 1 ? 's' : ''}?`, message: 'They are removed from your lists. Invoices, leads and history are kept.', tone: 'danger', confirmLabel: 'Delete' }))) return;
     await KunashApi.post('/api/clients/bulk-delete', { ids }); ids.forEach((i) => picked.delete(i)); KModal.toast({ type: 'success', message: 'Deleted' }); refresh();
   }
   /* ---------- history (one client, or all) ---------- */
@@ -96,7 +96,7 @@
   }
   /* ---------- events ---------- */
   $('add').onclick = () => KClientForm.open(null, refresh); $('imp').onclick = importer; $('exp').onclick = exporter; $('hist').onclick = historyBox;
-  if (!canEdit) ['add', 'imp'].forEach((i) => $(i).classList.add('hidden'));
+  if (!isAdmin) ['add', 'imp'].forEach((i) => $(i).classList.add('hidden'));
   $('q').oninput = KUI.debounce(() => { st.q = $('q').value.trim(); st.page = 1; table(); }, 400);
   document.querySelectorAll('[data-f]').forEach((s) => (s.onchange = () => { st[s.dataset.f] = s.value; st.page = 1; table(); }));
   $('clr').onclick = () => { st.q = $('q').value = ''; document.querySelectorAll('[data-f]').forEach((s) => (st[s.dataset.f] = s.value = '')); st.page = 1; table(); };

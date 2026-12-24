@@ -355,8 +355,10 @@ window.DEMO = true;
     const res = await fetch(url, { method, headers, body: form || (body ? JSON.stringify(body) : undefined), signal });
     if (res.status === 401 && !window.PAGE?.public && !path.includes('auth/login')) { location.href = 'index.html'; return; }
     if (!res.ok) { let m = res.statusText, b = {}; try { b = await res.json(); m = b.message || m; } catch (e) {} if (res.status === 403) m = 'You do not have permission to do this.'; const err = new Error(m); err.status = res.status; err.code = b.code; err.fields = b.fields; throw err; }
-    return res.status === 204 ? null : res.json();
+    return res.status === 204 ? null : unwrap(await res.json());
   }
+  /* backend wraps every answer as {status, data, message}; screens want only data (demo answers are not wrapped) */
+  const unwrap = (b) => (b && typeof b === 'object' && 'status' in b && 'data' in b && (b.status === 'SUCCESS' || b.status === 'ERROR') ? b.data : b);
 
   window.KunashApi = {
     get: (p, params) => request('GET', p, { params }),
@@ -377,7 +379,7 @@ window.DEMO = true;
       return new Promise((resolve, reject) => {
         const x = new XMLHttpRequest(); x.open(method, BASE + path); const s = S(); if (s && s.token) x.setRequestHeader('Authorization', 'Bearer ' + s.token);
         x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
-        x.onload = () => { let b = null; try { b = JSON.parse(x.responseText); } catch (e) {} if (x.status >= 200 && x.status < 300) resolve(b); else { const err = new Error((b && b.message) || x.statusText); err.status = x.status; err.code = b && b.code; err.fields = b && b.fields; reject(err); } };
+        x.onload = () => { let b = null; try { b = JSON.parse(x.responseText); } catch (e) {} if (x.status >= 200 && x.status < 300) resolve(unwrap(b)); else { const err = new Error((b && b.message) || x.statusText); err.status = x.status; err.code = b && b.code; err.fields = b && b.fields; reject(err); } };
         x.onerror = () => reject(new Error('Network error. Please try again.')); x.send(fd);
       });
     },
