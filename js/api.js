@@ -4,7 +4,8 @@ window.DEMO = true;
   const real = window.fetch.bind(window), DAY = 864e5, now = Date.now();
   const at = (d, h = 11) => { const x = new Date(now + d * DAY); x.setHours(h, 0, 0, 0); return x.toISOString(); };
   const day = (d) => at(d).slice(0, 10), pick = (a, i) => a[i % a.length], tz = 'Asia/Kolkata';
-  const CL = ['Sharma Garments', 'Pune Bites Cafe', 'Zenith Realty', 'Nova Dental', 'Apex Fitness', 'GreenLeaf Organics'];
+  const TEN = window.KAccess?.agency() || { id: 'hq' };
+  const CL = TEN.clients || ['Sharma Garments', 'Pune Bites Cafe', 'Zenith Realty', 'Nova Dental', 'Apex Fitness', 'GreenLeaf Organics'];
   const PP = ['Priya Kulkarni', 'Rohan Patil', 'Sneha Joshi', 'Amit Deshmukh'];
   const CAP = ['Year-end sale teaser', 'Christmas offer reel', 'Client success story', 'New menu launch', 'Site visit this weekend', 'Festive greetings', 'Fitness challenge', 'Behind the scenes'];
   const PF = ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN'], ST = ['SCHEDULED', 'SCHEDULED', 'APPROVED', 'IN_APPROVAL', 'DRAFT', 'PUBLISHED', 'FAILED'];
@@ -31,8 +32,10 @@ window.DEMO = true;
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const MORE = ['Orbit Infra', 'Lotus Foods', 'BlueWave Tech', 'Urban Nest', 'Spice Route', 'MediCare Plus', 'Skyline Motors', 'Bloom Boutique', 'EduSpark', 'Trail Tours', 'PixelCraft', 'Royal Sweets'];
-  D.clients = load('demo.clients', D.clients.concat(MORE.map((n, i) => ({ ...D.clients[i % 6], id: i + 7, name: n, clientName: n, createdAt: at(-20 - i) }))));
+  D.clients = load('demo.clients', D.clients.concat((TEN.id === 'hq' ? MORE : []).map((n, i) => ({ ...D.clients[i % 6], id: i + 7, name: n, clientName: n, createdAt: at(-20 - i) }))));
   D.clients = D.clients.map((c) => { if (c.stats || c.id > 18) return c; const i = c.id; return { contactName: pick(['Rakesh Sharma', 'Neha Shah', 'Vikas More', 'Meera Iyer', 'Kunal Jain'], i), phone: '+91 98765 ' + (43200 + i), plan: pick(['Starter', 'Growth', 'Scale'], i), channels: ['meta', 'google', 'wa', 'li', 'ig'].filter((_, n) => (i + n) % 3), stats: { campaigns: 1 + (i % 4), spend: 35000 + i * 9000, leads: 20 + i * 7, products: 2 + (i % 5), lo: 499, hi: 2999 + i * 500, offers: i % 3, maxd: 20, chg: i % 4 === 0 ? 2 : 0, out: i % 5 === 0 ? 1 : 0 }, ...c }; });
+  if (TEN.blank) Object.keys(D).forEach((k) => (D[k] = k === 'clients' ? load('demo.clients', []) : []));
+  if (TEN.blank) posts.length = 0;
   let history = load('demo.clients.history', []);
   const log = (action, detail, c) => { let who = 'Demo user'; try { who = JSON.parse(localStorage.getItem('kunash.session')).user.name; } catch (e) {} history = [{ at: new Date().toISOString(), who, action, detail, clientId: c?.id, client: c?.name }, ...history].slice(0, 2000); keep('demo.clients.history', history); };
   const nextId = () => D.clients.reduce((m, c) => Math.max(m, c.id), 0) + 1;
@@ -43,15 +46,16 @@ window.DEMO = true;
   const val = (c, k) => { const v = k === 'manager' ? c.manager?.name : c[k]; return /Date$/.test(k) ? String(v || '').slice(0, 10) : String(v || ''); };
   const diff = (a, b) => Object.keys(LABEL).filter((k) => !(k === 'timeZone' && !a[k]) && val(a, k).replace(/\s/g, '') !== val(b, k).replace(/\s/g, '')).map((k) => `${LABEL[k]}: ${val(a, k) || 'empty'} → ${val(b, k) || 'empty'}`).join('; ');
   function clientsApi(p, q, method, body) {
-    const id = +p.split('/')[1] || 0;
-    if (p === 'clients/summary') { const n = (f) => D.clients.filter(f).length; return { total: D.clients.length, active: n((c) => c.status === 'ACTIVE'), paused: n((c) => c.status === 'PAUSED'), delayed: n((c) => c.delayDays > 0), newThisMonth: n((c) => String(c.createdAt).slice(0, 7) === new Date().toISOString().slice(0, 7)) }; }
+    const id = +p.split('/')[1] || 0, mine = window.KAccess?.clientId;
+    if (mine && id && id !== +mine) return [403, { message: 'You do not have permission to see this client.' }];
+    if (p === 'clients/summary') { const all = D.clients.filter((c) => !mine || c.id === +mine), n = (f) => all.filter(f).length; return { total: all.length, active: n((c) => c.status === 'ACTIVE'), paused: n((c) => c.status === 'PAUSED'), delayed: n((c) => c.delayDays > 0), newThisMonth: n((c) => String(c.createdAt).slice(0, 7) === new Date().toISOString().slice(0, 7)) }; }
     if (p === 'clients/history') { const cid = +q.get('clientId'); return page(cid ? history.filter((h) => h.clientId === cid) : history, new URLSearchParams({ page: q.get('page') || 0, size: q.get('size') || 10 })); }
     if (p.endsWith('/notes')) { const c = D.clients.find((x) => x.id === id); log(body.type, body.text, c); return {}; }
     if (p === 'clients/bulk-delete') { const gone = D.clients.filter((c) => body.ids.includes(c.id)); D.clients = D.clients.filter((c) => !body.ids.includes(c.id)); gone.forEach((c) => log('Deleted', 'Client removed', c)); }
     else if (p === 'clients/import') { let added = 0, skipped = 0; body.rows.forEach((r) => { if (dup(r.name)) return skipped++; log('Imported', 'Added from ' + body.file, add(r)); added++; }); keep('demo.clients', D.clients); return { added, skipped }; }
     else if (method === 'POST' || method === 'PUT') { if (dup(body.name, id)) return [409, { message: 'A client with this name already exists.', fields: { name: 'This name already exists.' } }]; if (id) { const c = D.clients.find((x) => x.id === id), old = { ...c }; Object.assign(c, shape(body)); log('Edited', diff(old, c) || 'Saved without changes', c); } else log('Added', 'Added manually', add(body)); }
     else if (method === 'GET' && id) return D.clients.find((c) => c.id === id);
-    else if (method === 'GET') { let l = D.clients.filter((c) => ['status', 'industry', 'country'].every((k) => !q.get(k) || c[k] === q.get(k)) && (!q.get('manager') || c.manager?.name === q.get('manager')));
+    else if (method === 'GET') { let l = D.clients.filter((c) => (!q.get('clientId') || String(c.id) === q.get('clientId')) && ['status', 'industry', 'country'].every((k) => !q.get(k) || c[k] === q.get(k)) && (!q.get('manager') || c.manager?.name === q.get('manager')));
       const [key, dir] = (q.get('sort') || '').split(','); if (key) l = l.slice().sort((a, b) => String(a[key]?.name ?? a[key] ?? '').localeCompare(String(b[key]?.name ?? b[key] ?? '')) * (dir === 'desc' ? -1 : 1));
       const f = new URLSearchParams({ page: q.get('page') || 0, size: q.get('size') || 10, q: q.get('q') || '' }); return page(l, f); }
     keep('demo.clients', D.clients); return {};
@@ -60,7 +64,7 @@ window.DEMO = true;
   const SOC_STATUS = ['CONNECTED', 'CONNECTED', 'CONNECTED', 'EXPIRING', 'NEEDS_RECONNECT'];
   const socLabel = (c, p) => c + (p === 'LINKEDIN' ? ' Company Page' : p === 'INSTAGRAM' ? ' (Instagram)' : ' Page');
   const socHandle = (c) => '@' + c.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  let soc = load('demo.social', null) || Array.from({ length: 28 }, (_, i) => {
+  let soc = load('demo.social', null) || Array.from({ length: TEN.blank ? 0 : 28 }, (_, i) => {
     const g = Math.floor(i / 3), c = pick(CL, g), platform = pick(PF, i), status = pick(SOC_STATUS, i * 2 + 1), by = i % PP.length;
     return { id: i + 1, clientId: (g % 6) + 1, clientName: c, name: socLabel(c, platform), handle: socHandle(c), platform, status, connectedBy: PP[by], connectedById: by + 1,
       createdAt: at(-60 + i * 2), expiresAt: status === 'NEEDS_RECONNECT' ? at(-3) : at(status === 'EXPIRING' ? 4 : 30 + i), lastSyncAt: at(0, 6 + (i % 5)) };
@@ -96,7 +100,7 @@ window.DEMO = true;
     if ((m = p.match(/^social-accounts\/(\d+)$/)) && method === 'DELETE') { soc = soc.filter((r) => r.id !== +m[1]); socSave(); return {}; }
   }
   const money = (a) => [{ currency: 'INR', amount: a }], stat = (v) => ({ value: v, previous: Math.round(v * 0.86), change: 16 });
-  const agency = { id: 1, name: 'Kunash', status: 'ACTIVE', currency: 'INR', timeZone: tz, country: 'IN' };
+  const agency = { id: TEN.id, name: TEN.name || 'Kunash', status: 'ACTIVE', currency: 'INR', timeZone: tz, country: 'IN' };
   /* ---- demo agency profile: browser mein save ---- */
   const local = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   Object.assign(agency, local('kunash.agency.1'), local('demo.agency'));
@@ -144,6 +148,7 @@ window.DEMO = true;
     if (method === 'DELETE' && x) { posts.splice(posts.indexOf(x), 1); delete store.saved[x.id]; store.deleted.push(x.id); keep('demo.posts', store); note('deleted', x); return {}; }
     if (act === 'duplicate' && x) { const c = { ...x, id: newId(), status: 'DRAFT', createdBy: me(), createdAt: new Date().toISOString() }; save(c); note('duplicated', c); return c; }
     if (act === 'reschedule' && x) { save({ ...x, scheduledAt: body.scheduledAt, noDate: false }); note('rescheduled', x); return {}; }
+    if (act === 'publish' && x) { save({ ...x, status: 'PUBLISHED', publishedAt: new Date().toISOString() }); note('posted', x); return {}; }
     if (act === 'retry' && x) { save({ ...x, status: 'SCHEDULED' }); note('retried', x); return {}; }
     const old = x || { id: newId(), createdBy: me(), createdAt: new Date().toISOString() }, clientId = +(body.clientId || old.clientId);
     const channels = (body.accountIds || []).map((id) => D['social-accounts'].find((s) => String(s.id) === String(id))).filter(Boolean).map((s) => ({ platform: s.platform }));
@@ -154,7 +159,7 @@ window.DEMO = true;
   /* ---- demo photos aur videos (internet chahiye). Apni files lagani hon to yahan URL badal dein ---- */
   const photo = (kw, n) => `https://loremflickr.com/960/720/${kw}?lock=${n}`, VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
   /* title, client no., type, photo keyword, platforms, status, objective, headline, caption */
-  const SEED = [
+  const SEED = TEN.blank ? [] : [
     ['Year-end saree sale', 1, 'Image', 'saree', 'Facebook,Instagram', 'APPROVED', 'Sales', 'Flat 30% off till 31 December', 'Festive sarees at year-end prices. Visit the store this week.'],
     ['Winter kurta collection', 1, 'Carousel', 'fashion,clothing', 'Instagram', 'PENDING', 'Engagement', 'New winter arrivals', 'Soft fabrics and warm colours for the season.'],
     ['Christmas dessert menu', 2, 'Image', 'dessert,cake', 'Instagram', 'PENDING', 'Awareness', 'Plum cake is here', 'Our Christmas menu is live. Reserve your table.'],
@@ -203,7 +208,7 @@ window.DEMO = true;
     ['Cappuccino-closeup', 2, 'IMAGE', 'cappuccino', 0.6, 'food'], ['Chef-special-reel', 2, 'VIDEO', 'chef', 22.5, 'reel'], ['Tower-elevation', 3, 'IMAGE', 'architecture', 7.2, 'property'],
     ['Drone-site-view', 3, 'VIDEO', 'construction', 48, 'property'], ['Clinic-reception', 4, 'IMAGE', 'clinic', 2.4, 'clinic'], ['Workout-highlights', 5, 'VIDEO', 'gym', 31, 'reel'],
     ['Protein-shake-post', 5, 'IMAGE', 'smoothie', 0.4, 'food'], ['Farm-visit-video', 6, 'VIDEO', 'farm', 18.7, 'reel'], ['Fruit-basket', 6, 'IMAGE', 'fruit', 1.3, 'organic']];
-  const seedMedia = D.media.map((m, i) => ({ ...m, tags: [pick(['festive', 'offer', 'new'], i)] })).concat(MEDIA_SEED.map(([n, c, type, kw, mb, tag], i) => {
+  const seedMedia = TEN.blank ? [] : D.media.map((m, i) => ({ ...m, tags: [pick(['festive', 'offer', 'new'], i)] })).concat(MEDIA_SEED.map(([n, c, type, kw, mb, tag], i) => {
     const url = photo(kw, 40 + i);
     return { id: 101 + i, clientId: c, clientName: CL[c - 1], name: n + (type === 'VIDEO' ? '.mp4' : '.jpg'), type, size: Math.round(mb * 1048576), tags: [tag], createdAt: at(-i - 1), path: url, thumbPath: url };
   }));
@@ -253,7 +258,7 @@ window.DEMO = true;
     ['Winter kurta collection', 1, 'APPROVED', 3], ['Cafe ambience reel', 2, 'APPROVED', 7], ['Sample flat walkthrough', 3, 'CHANGES_REQUESTED', 8], ['Teeth whitening offer', 4, 'REJECTED', 9], ['Trainer success story', 5, 'APPROVED', -4], ['Cold-pressed oils', 6, 'PENDING', 10]];
   /* 48 items, taaki pagination dikhe */
   const ALL = [0, 1, 2, 3].flatMap((w) => AP.map(([t, c, s, d], i) => [w ? `${t} (week ${w + 1})` : t, c, w && i % 3 === 0 ? 'PENDING' : s, d + w * 7]));
-  let apps = load('demo.approvals.v2', null) || ALL.map(([title, c, status, d], i) => ({ id: i + 1, clientId: c, clientName: CL[c - 1], title, type: 'POST', status, caption: title + '. Book or order today.', originalCaption: title + '. Book or order today.', channels: [{ platform: 'INSTAGRAM' }, { platform: 'FACEBOOK' }], scheduledAt: at(d), timeZone: tz, requestedAt: at(-2), comments: [], media: [{ path: `https://picsum.photos/seed/ap${i}/600/600` }],
+  let apps = load('demo.approvals.v2', null) || (TEN.blank ? [] : ALL).map(([title, c, status, d], i) => ({ id: i + 1, clientId: c, clientName: CL[c - 1], title, type: 'POST', status, caption: title + '. Book or order today.', originalCaption: title + '. Book or order today.', channels: [{ platform: 'INSTAGRAM' }, { platform: 'FACEBOOK' }], scheduledAt: at(d), timeZone: tz, requestedAt: at(-2), comments: [], media: [{ path: `https://picsum.photos/seed/ap${i}/600/600` }],
     history: [{ action: 'Sent for approval', by: PP[i % 4], at: at(-2) }].concat(status === 'PENDING' ? [] : [{ action: { APPROVED: 'Approved', REJECTED: 'Rejected', CHANGES_REQUESTED: 'Changes requested' }[status], by: 'Rakesh Sharma', at: at(-1), note: status === 'APPROVED' ? '' : 'Please update the offer details.' }]) }));
   AP.forEach(([name], i) => { FALLBACK[`https://picsum.photos/seed/ap${i}/600/600`] = art({ name, type: 'IMAGE' }, i); });
   const late = (a) => ({ ...a, overdue: a.status === 'PENDING' && new Date(a.scheduledAt) < new Date() });
@@ -277,7 +282,7 @@ window.DEMO = true;
   }
   /* ---- demo campaigns (localStorage mein save) ---- */
   const CO = ['LEAD_GENERATION', 'AWARENESS', 'TRAFFIC', 'ENGAGEMENT', 'SALES'], CN = ['Year-end sale', 'Christmas offer', 'New year launch', 'Weekend footfall', 'Brand awareness', 'Festive leads'];
-  let camps = load('demo.campaigns', null) || Array.from({ length: 36 }, (_, i) => { const c = i % 6, status = pick(['ACTIVE', 'ACTIVE', 'PAUSED', 'ACTIVE', 'COMPLETED', 'DRAFT'], i + Math.floor(i / 6)), budget = 20000 + (i % 9) * 5000, spend = status === 'DRAFT' ? 0 : Math.round(budget * (0.2 + (i % 7) / 10));
+  let camps = load('demo.campaigns', null) || Array.from({ length: TEN.blank ? 0 : 36 }, (_, i) => { const c = i % 6, status = pick(['ACTIVE', 'ACTIVE', 'PAUSED', 'ACTIVE', 'COMPLETED', 'DRAFT'], i + Math.floor(i / 6)), budget = 20000 + (i % 9) * 5000, spend = status === 'DRAFT' ? 0 : Math.round(budget * (0.2 + (i % 7) / 10));
     return { id: i + 1, clientId: c + 1, clientName: CL[c], name: `${pick(CN, i + Math.floor(i / 6))} - ${CL[c].split(' ')[0]}`, objective: CO[i % 5], status, budget, budgetType: 'LIFETIME', currency: 'INR', spend, impressions: spend * 6, clicks: Math.round(spend / 14), leads: Math.round(spend / 320), results: Math.round(spend / 320), startDate: day(-30 + i), endDate: day(10 + i) }; });
   let campLog = load('demo.campaigns.log', []);
   const campSync = () => { keep('demo.campaigns', camps); keep('demo.campaigns.log', campLog); D.campaigns = camps; }; D.campaigns = camps;
@@ -288,8 +293,8 @@ window.DEMO = true;
     const named = (v) => ({ ...v, clientId: +v.clientId, clientName: D.clients.find((c) => c.id === +v.clientId)?.name });
     if (method === 'GET') {
       if (a === 'history') return page(campLog, q);
-      if (a === 'stats') { const sum = (k) => camps.reduce((t, c) => t + (c[k] || 0), 0); const statusCounts = camps.reduce((o, c) => ({ ...o, [c.status]: (o[c.status] || 0) + 1 }), { ALL: camps.length });
-        return { statusCounts, top: [...camps].sort((m, n) => n.leads - m.leads).slice(0, 5).map((c) => ({ name: c.name, leads: c.leads })), daily: Array.from({ length: 14 }, (_, i) => ({ date: day(i - 13), leads: Math.round((sum('leads') / 90) * (0.7 + ((i * 3) % 7) / 10)) })), active: camps.filter((c) => c.status === 'ACTIVE').length, impressions: sum('impressions'), clicks: sum('clicks'), leads: sum('leads'), byCurrency: [{ currency: 'INR', spend: sum('spend') }] }; }
+      if (a === 'stats') { const camps0 = camps; { const camps = camps0.filter((c) => !q.get('clientId') || String(c.clientId) === q.get('clientId')); const sum = (k) => camps.reduce((t, c) => t + (c[k] || 0), 0); const statusCounts = camps.reduce((o, c) => ({ ...o, [c.status]: (o[c.status] || 0) + 1 }), { ALL: camps.length });
+        return { statusCounts, top: [...camps].sort((m, n) => n.leads - m.leads).slice(0, 5).map((c) => ({ name: c.name, leads: c.leads })), daily: Array.from({ length: 14 }, (_, i) => ({ date: day(i - 13), leads: Math.round((sum('leads') / 90) * (0.7 + ((i * 3) % 7) / 10)) })), active: camps.filter((c) => c.status === 'ACTIVE').length, impressions: sum('impressions'), clicks: sum('clicks'), leads: sum('leads'), byCurrency: [{ currency: 'INR', spend: sum('spend') }] }; } }
       if (act === 'insights') return { currency: x.currency, leadsCount: x.leads, leadForms: x.leads ? [{ name: 'Enquiry form' }] : [], daily: Array.from({ length: 14 }, (_, i) => ({ date: day(i - 13), spend: Math.round((x.spend / 14) * (0.6 + (i % 5) / 5)), clicks: Math.round((x.clicks / 14) * (0.6 + (i % 4) / 4)), leads: Math.round((x.leads / 14) * (0.5 + (i % 3) / 2)) })) };
       return page(camps.filter((c) => !q.get('objective') || c.objective === q.get('objective')), q);
     }
@@ -298,9 +303,18 @@ window.DEMO = true;
     else if (x && (act === 'pause' || act === 'resume')) { x.status = act === 'pause' ? 'PAUSED' : 'ACTIVE'; note(act === 'pause' ? 'Paused' : 'Resumed', x); }
     campSync(); return {};
   }
+  /* recharge ke baad: ruka hua kaam wahi se (pause jitna time aage) */
+  const R = TEN.resume;
+  if (R) { const gap = R.to - R.from, move = (v) => new Date(new Date(v).getTime() + gap);
+    posts.filter((x) => x.status === 'SCHEDULED' && new Date(x.scheduledAt) > R.from).forEach((x) => save({ ...x, scheduledAt: move(x.scheduledAt).toISOString() }));
+    camps.filter((c) => c.status === 'ACTIVE' && c.endDate).forEach((c) => (c.endDate = move(c.endDate).toISOString().slice(0, 10))); campSync();
+    KAccess.update(TEN.id, { resume: null }); KAccess.log('Work resumed', `Paused ${Math.ceil(gap / DAY)} day(s)`, TEN.id);
+  }
+  /* time aane par scheduled post "Posted" ho jati hai; plan expired ho to ruki rehti hai */
+  if (!window.KAccess?.expired()) posts.filter((x) => x.status === 'SCHEDULED' && new Date(x.scheduledAt) <= new Date()).forEach((x) => save({ ...x, status: 'PUBLISHED' }));
   function route(path, q, method, body) {
     const p = path.replace('/api/', '');
-    if (p === 'auth/login') { const u = USERS[String(body.email).toLowerCase()]; if (!u || body.password !== 'Demo@123') return [401, { message: 'Email or password is not correct.' }]; return { token: 'demo', agency, user: { id: 1, name: u[1], email: body.email, role: u[0], clientId: 1 } }; }
+    if (p === 'auth/login') { const row = window.KAccess?.db().agencies.flatMap((a) => a.users).find((x) => x.email === String(body.email).toLowerCase()), u = row && body.password === (row.pass || 'Demo@123') && KAccess.login(body.email); if (!u) return [401, { message: 'Email or password is not correct.' }]; return { token: 'demo', ...u }; }
     if (/^clients(\/(\d+(\/notes)?|summary|history|import|bulk-delete))?$/.test(p)) return clientsApi(p, q, method, body);
     if (/^social-accounts(\/|$)/.test(p)) { const r = socialApi(p, q, method, body); if (r !== undefined) return r; }
     if (p === 'posts/search') return posts.filter((x) => String(x.title || x.caption || '').toLowerCase().includes((q.get('q') || '').toLowerCase())).slice(0, 10);
@@ -313,6 +327,7 @@ window.DEMO = true;
     }
     if (p === 'agency/me' || p === 'public/agency-by-host') return getAgency();
     if (/options$/.test(p)) return (p.startsWith('users') ? D.users : p.startsWith('clients') ? D.clients : D.campaigns).map((r) => ({ id: r.id, name: r.name }));
+    if (p === 'dashboard/summary' && q.get('clientId')) { const mine = posts.filter((x) => String(x.clientId) === q.get('clientId')); return { activeClients: 1, postsThisWeek: mine.filter((x) => x.scheduledAt >= at(0, 0) && x.scheduledAt < at(7)).length, pendingApprovals: apps.filter((x) => x.status === 'PENDING' && String(x.clientId) === q.get('clientId')).length, leadsThisMonth: D.leads.filter((x) => String(x.clientId) === q.get('clientId')).length, publishedThisMonth: mine.filter((x) => x.status === 'PUBLISHED').length, upcomingPosts: mine.filter((x) => x.scheduledAt > at(0, 0)).slice(0, 6) }; }
     if (p === 'dashboard/summary') return { weeklyLeads: [12, 19, 15, 24, 18, 27, 11].map((v, i) => ({ date: day(i - 6), value: v })), postStatus: [['Scheduled', 18], ['In approval', 7], ['Published', 32], ['Draft', 9]].map(([label, value]) => ({ label, value })), publishedThisMonth: 32, activeClients: 5, postsThisWeek: 18, pendingApprovals: 4, leadsThisMonth: 126, upcomingPosts: posts.filter((x) => x.scheduledAt > at(0, 0)).slice(0, 6), recentActivity: PP.map((u, i) => ({ user: u, text: 'updated ' + CAP[i], at: at(-i) })), campaignSpend: { byCurrency: [{ currency: 'INR', spend: 128000, budget: 200000 }] } };
     if (p === 'posts') return posts.filter((x) => (!q.get('clientId') || String(x.clientId) === q.get('clientId')) && (!q.get('channel') || x.platform === q.get('channel')) && (!q.get('status') || x.status === q.get('status')));
     if (p === 'posts/days') return posts.map((x) => x.scheduledAt.slice(0, 10));
@@ -346,15 +361,38 @@ window.DEMO = true;
   const S = () => { try { const s = JSON.parse(localStorage.getItem('kunash.session')) || null; if (s && s.expiresAt && Date.now() > s.expiresAt) { localStorage.removeItem('kunash.session'); return null; } return s; } catch (e) { return null; } };
   const blobCache = new Map();
 
-  async function request(method, path, { params, body, form, signal } = {}) {
+  /* access token is short lived: on 401 get a new one with the refresh token, once */
+  let renewing = null;
+  const stored = () => { try { return JSON.parse(localStorage.getItem('kunash.session')); } catch (e) { return null; } };
+  function renew(oldToken) {
+    if (renewing) return renewing;
+    renewing = (async () => {
+      const s = stored();
+      if (!s) return false;
+      if (s.token !== oldToken) return true; // another tab already renewed it
+      if (!s.refreshToken) return false;
+      const res = await fetch(new URL(BASE + '/api/auth/refresh', location.origin), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: s.refreshToken }) });
+      if (!res.ok) { const now = stored(); return !!now && now.token !== oldToken; }
+      const r = unwrap(await res.json());
+      localStorage.setItem('kunash.session', JSON.stringify({ ...s, token: r.accessToken, refreshToken: r.refreshToken }));
+      return true;
+    })().catch(() => false).finally(() => { renewing = null; });
+    return renewing;
+  }
+
+  async function request(method, path, options = {}, retried = false) {
+    const { params, body, form, signal } = options;
     const url = new URL(BASE + path, location.origin);
     Object.entries(params || {}).forEach(([k, v]) => { if (v !== '' && v != null) url.searchParams.set(k, v); });
     const headers = {}; const s = S();
     if (s && s.token) headers.Authorization = 'Bearer ' + s.token;
     if (body && !form) headers['Content-Type'] = 'application/json';
     const res = await fetch(url, { method, headers, body: form || (body ? JSON.stringify(body) : undefined), signal });
-    if (res.status === 401 && !window.PAGE?.public && !path.includes('auth/login')) { location.href = 'index.html'; return; }
-    if (!res.ok) { let m = res.statusText, b = {}; try { b = await res.json(); m = b.message || m; } catch (e) {} if (res.status === 403) m = 'You do not have permission to do this.'; const err = new Error(m); err.status = res.status; err.code = b.code; err.fields = b.fields; throw err; }
+    if (res.status === 401 && !window.PAGE?.public && !path.includes('auth/login')) {
+      if (!retried && s && s.token && await renew(s.token)) return request(method, path, options, true);
+      location.href = 'index.html'; return;
+    }
+    if (!res.ok) { let m = res.statusText, b = {}; try { b = await res.json(); m = b.message || m; } catch (e) {} if (res.status === 403 && (!b.code || b.code === 'FORBIDDEN')) m = 'You do not have permission to do this.'; const err = new Error(m); err.status = res.status; err.code = b.code; err.fields = b.fields; throw err; }
     return res.status === 204 ? null : unwrap(await res.json());
   }
   /* backend wraps every answer as {status, data, message}; screens want only data (demo answers are not wrapped) */

@@ -49,25 +49,14 @@
     return { lines, subtotal: round(subtotal), tax, total: round(subtotal + tax), intraState: s.details.stateCode === HOME_STATE };
   }
 
-  /* renewal date nikal gayi ho to naya period shuru karo */
-  function roll(s) {
-    let changed = false;
-    while (s.status !== 'CANCELLED' && new Date(s.renewsAt) <= new Date()) {
-      changed = true;
-      if (s.cancelAtEnd) { s.status = 'CANCELLED'; break; }
-      if (s.scheduled) { s.planId = s.scheduled.planId; s.cycle = s.scheduled.cycle; s.scheduled = null; }
-      const start = s.renewsAt;
-      s.periodStart = start; s.renewsAt = addMonths(start, s.cycle === 'YEARLY' ? 12 : 1);
-      makeInvoice(s, estimate(s, s.planId, s.cycle).subtotal, `${planOf(s.planId).name} plan renewal`, 'UNPAID', start, s.renewsAt);
-    }
-    s.invoices.forEach((i) => { if (i.status === 'UNPAID' && new Date(i.dueAt) < new Date()) { i.status = 'OVERDUE'; changed = true; } });
-    if (changed) save(s);
-  }
+  /* prepaid: auto renew nahi; package aur validity Agency Control wale record se */
   function load() {
     let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-    if (!s || !s.invoices) { s = seed(); save(s); }
-    roll(s);
-    return s;
+    if (!s || !s.invoices) s = seed();
+    const t = KAccess.agency();
+    if (t.expiresAt) Object.assign(s, { planId: t.planId, renewsAt: KAccess.endOf(t.expiresAt).toISOString(), status: KAccess.expired(t) ? 'EXPIRED' : 'ACTIVE', scheduled: null });
+    s.invoices.forEach((i) => { if (i.status === 'UNPAID' && new Date(i.dueAt) < new Date()) i.status = 'OVERDUE'; });
+    save(s); return s;
   }
 
   const view = (s) => ({ status: s.status, cycle: s.cycle, currency: 'INR', plan: planOf(s.planId), periodStart: s.periodStart, renewsAt: s.renewsAt, addons: s.addons, coupon: s.coupon, cancelAtEnd: s.cancelAtEnd,
@@ -86,9 +75,9 @@
   async function quote(s, planId, cycle) {
     const next = planOf(planId), cur = planOf(s.planId);
     if (!next || !['MONTHLY', 'YEARLY'].includes(cycle)) return { error: 'Choose a valid plan.' };
-    if (next.id === cur.id && cycle === s.cycle && s.status !== 'CANCELLED') return { error: 'This is already your plan.' };
+    if (next.id === cur.id && cycle === s.cycle && !['CANCELLED', 'EXPIRED'].includes(s.status)) return { error: 'This is already your plan.' };
     const toMonthly = s.cycle === 'YEARLY' && cycle === 'MONTHLY';
-    const immediate = s.status === 'CANCELLED' || (!toMonthly && (next.tier > cur.tier || (next.tier === cur.tier && cycle === 'YEARLY')));
+    const ended = ['CANCELLED', 'EXPIRED'].includes(s.status), immediate = ended || (!toMonthly && (next.tier > cur.tier || (next.tier === cur.tier && cycle === 'YEARLY')));
     const u = await usage(s);
     const over = Object.keys(u).filter((k) => k !== 'postsThisMonth' && u[k].used > limitOf(s, next.id, k));
     const names = { activeClients: 'active clients', staffUsers: 'staff users', socialAccounts: 'social accounts', storageGb: 'GB storage' };
@@ -96,7 +85,7 @@
     let subtotal = 0;
     if (immediate) {
       const full = estimate(s, next.id, cycle).subtotal, old = estimate(s, cur.id, s.cycle).subtotal;
-      if (s.status === 'CANCELLED') subtotal = full;
+      if (ended) subtotal = full;
       else if (cycle === s.cycle) subtotal = (full - old) * fraction(s);
       else subtotal = full - old * fraction(s);
     }
@@ -170,7 +159,14 @@
       const err = charge(s, x.subtotal, `Upgrade to ${planOf(body.planId).name} (${body.cycle.toLowerCase()})`);
       if (err) { Object.assign(s, before); return err; }
       Object.assign(s, { planId: Number(body.planId), cycle: body.cycle, status: 'ACTIVE', scheduled: null, cancelAtEnd: false });
+      KAccess.update(KAccess.tid, { modules: null });
+      if (restart || KAccess.expired()) KAccess.renew(KAccess.tid, body.cycle === 'YEARLY' ? 365 : 30, Number(body.planId)); else KAccess.update(KAccess.tid, { planId: Number(body.planId) });
       return done();
+    }
+    if (path === 'agency/subscription/renew') {
+      const days = s.cycle === 'YEARLY' ? 365 : 30, err = charge(s, estimate(s, s.planId, s.cycle).subtotal, `${planOf(s.planId).name} recharge (${days} days)`);
+      if (err) return err;
+      KAccess.renew(KAccess.tid, days); save(s); return { body: { ok: true } };
     }
     if (path === 'agency/subscription/keep') { s.scheduled = null; s.cancelAtEnd = false; return done(); }
     if (path === 'agency/subscription/cancel') { if (!body.reason) return fail('Choose a reason.', { reason: 'Choose a reason.' }); s.cancelAtEnd = true; s.scheduled = null; s.cancelReason = body.reason; return done(); }

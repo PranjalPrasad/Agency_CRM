@@ -1,11 +1,11 @@
 /* Reports. Real backend: GET/POST /api/reports, /preview, /{id}/pdf, /{id}/send, /{id}/schedule. Demo mode saves in this browser. */
 (async function () {
   if (!KunashApi.guard('AGENCY_ADMIN', 'EXECUTIVE')) return;
-  const $ = (id) => document.getElementById(id), esc = KUI.esc, clients = await KLookup.clients(), f = (n) => new Intl.NumberFormat().format(n ?? 0), day = (d) => (d ? new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d)) : '-');
+  const $ = (id) => document.getElementById(id), esc = KUI.esc, only = window.KAccess?.clientId, clients = (await KLookup.clients()).filter((c) => !only || String(c.value) === String(only)), f = (n) => new Intl.NumberFormat().format(n ?? 0), day = (d) => (d ? new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d)) : '-');
   const SEC = [['organic', 'Organic metrics'], ['campaigns', 'Campaign performance'], ['leads', 'Leads'], ['payments', 'Payments']], ST = { READY: ['Ready', 'ok'], GENERATING: ['Generating', 'info'], FAILED: ['Failed', 'err'] };
   const mailOk = (l) => l.length && l.every((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)), DEMO = !!window.DEMO, KEY = 'kunash.reports.v1';
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
-  const write = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { throw new Error('Browser storage is full. The report was not saved.'); } };
+  const write = (list) => { if (window.KAccess && (KAccess.viewOnly || KAccess.expired() || !KAccess.can('reports', 'edit'))) throw new Error('You cannot change reports right now.'); try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { throw new Error('Browser storage is full. The report was not saved.'); } };
   const patch = (id, v) => write(read().map((r) => (r.id === id ? { ...r, ...v } : r)));
 
   async function demoData({ clientId, from, to }) {
@@ -19,7 +19,7 @@
       payments: (inv.content || []).filter((x) => mine(x) && x.status === 'PAID' && inRange(x.issueDate)).map((x) => ({ number: x.number, date: x.issueDate, amount: x.amount, currency: x.currency || 'INR' })) };
   }
   const preview = (v) => (DEMO ? demoData(v) : KunashApi.post('/api/reports/preview', v));
-  const all = async () => (DEMO ? read() : (await KunashApi.getPage('/api/reports', { size: 500, sort: 'createdAt,desc' })).content || []);
+  const all = async () => (DEMO ? read().filter((r) => !only || String(r.clientId) === String(only)) : (await KunashApi.getPage('/api/reports', { size: 500, sort: 'createdAt,desc' })).content || []);
 
   function reportHtml(d, sections, from, to) {
     const b = d.branding || {}, c = b.colors || {}, st = Object.entries(c).map(([k, v]) => `--brand-${k}:${v}`).join(';'), money = (v, cur) => KUI.money(v || 0, cur);

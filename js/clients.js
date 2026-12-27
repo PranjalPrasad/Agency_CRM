@@ -106,7 +106,7 @@
     if (e.target.id === 'all') { rows.forEach((c) => (e.target.checked ? picked.add(c.id) : picked.delete(c.id))); return table(); }
     const tr = e.target.closest('tr[data-id]'); if (!tr) return; const c = rows.find((x) => x.id === Number(tr.dataset.id));
     if (e.target.classList.contains('pick')) { e.target.checked ? picked.add(c.id) : picked.delete(c.id); return selection(); }
-    const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'view') view(c); if (a === 'edit') KClientForm.open({ ...c, managerId: c.managerId }, refresh); if (a === 'del') remove([c.id]);
+    const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'view' || (!a && !e.target.closest('td:first-child'))) K360({ title: c.name, clientId: c.id }); else if (a === 'edit') KClientForm.open({ ...c, managerId: c.managerId }, refresh); if (a === 'del') remove([c.id]);
   };
   refresh();
 })();

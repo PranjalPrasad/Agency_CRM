@@ -112,7 +112,7 @@
 /* stat cards: same look as the dashboard, 5 in one row */
 .sa .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
 .sa button.kcard{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
-.sa .kcard[aria-pressed="true"]{border-color:var(--brand-500);box-shadow:0 0 0 3px rgba(232,99,10,.14)}
+.sa .kcard[aria-pressed="true"]{border-color:var(--brand-500);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-500) 14%,transparent)}
 .sa .kcard.t-ok .k-tile{background:var(--ok-bg);color:var(--ok-fg)}
 .sa .kcard.t-warn .k-tile{background:var(--warn-bg);color:var(--warn-fg)}
 .sa .kcard.t-err .k-tile{background:var(--fail-bg);color:var(--fail-fg)}

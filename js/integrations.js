@@ -95,5 +95,8 @@
       refresh();
     } catch (err) { b.disabled = false; KunashApi.showError(err); }
   };
+  const sel = $('setup-client');
+  KunashApi.getPage('/api/clients', { size: 100 }).then((r) => { sel.innerHTML = (r.content || []).map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join(''); }, KunashApi.showError);
+  $('setup').onclick = () => { if (sel.value) KSetup.open({ clientId: +sel.value, name: sel.selectedOptions[0].text }); };
   refresh();
 })();

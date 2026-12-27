@@ -47,7 +47,7 @@
       <div class="ap-grid"><div class="ap-cards">${Object.entries(SECTIONS).map(([key, [title, icon, fields]]) => `<section class="card"><div class="dh"><h2 class="card-title ap-title"><span class="ap-ic">${KIcon(icon, 16)}</span>${title}</h2>${canEdit ? `<button class="btn sm" data-edit="${key}">Edit</button>` : ''}</div><dl>${fields.map(([k, l]) => `<div><dt>${l}</dt><dd>${show(k)}</dd></div>`).join('')}${key === 'details' && a.subdomain ? `<div><dt>Workspace address</dt><dd>${esc(a.subdomain)}</dd></div>` : ''}</dl></section>`).join('')}</div>
       <aside class="card ap-side"><h2 class="card-title">Profile strength</h2><div class="donut" style="background:conic-gradient(var(--brand-500) ${score}%,var(--line) 0)"><span><b>${score}%</b><small>complete</small></span></div>
         ${missing.length ? missing.map((c) => (canEdit ? `<button class="ap-todo" data-edit="${c[3]}">+ Add ${c[1].toLowerCase()}</button>` : `<span class="ap-todo">${c[1]} missing</span>`)).join('') : '<p class="ap-done">Your profile is complete.</p>'}
-        ${canEdit ? '<a class="btn" href="branding-settings.html">Open branding</a>' : ''}</aside></div>`;
+        ${canEdit ? '<a class="btn" href="#branding">Open branding</a>' : ''}</aside></div>`;
     if (!a.logoUrl && a.logoPath) KunashApi.blobUrl(a.logoPath).then((u) => { const l = $('lg'); if (l) l.outerHTML = `<img class="ap-logo" id="lg" src="${esc(u)}" alt="Agency logo">`; }).catch(() => {});
   }
 
@@ -61,7 +61,7 @@
     const img = document.querySelector('.k-logo'), foot = document.querySelector('.k-foot');
     if (img) {
       img.alt = a.name;
-      if (a.logoUrl || !a.logoPath) img.src = a.logoUrl || 'assets/logo.png';
+      if (a.logoUrl || !a.logoPath) img.src = a.logoUrl || KLogo();
       else KunashApi.blobUrl(a.logoPath).then((u) => (img.src = u)).catch(() => {});
     }
     if (foot) foot.textContent = `© ${new Date().getFullYear()} ${a.name}`;

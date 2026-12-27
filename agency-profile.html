@@ -5,17 +5,31 @@
   <title>Agency Profile</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=5"><link rel="stylesheet" href="css/agency-profile.css?v=1">
-  <script>window.PAGE = { key: 'agency-profile', title: 'Agency Profile' };</script>
+  <link rel="stylesheet" href="css/app.css?v=3"><link rel="stylesheet" href="css/chatbot.css"><link rel="stylesheet" href="css/dashboard.css?v=5"><link rel="stylesheet" href="css/agency-profile.css?v=1"><link rel="stylesheet" href="css/clients.css"><link rel="stylesheet" href="css/branding.css?v=3">
+  <script>window.PAGE = { key: 'agency-profile', title: 'Brand Studio' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
-  <main id="page" class="dash"><div id="root" class="ap" aria-live="polite"></div></main>
+  <main id="page" class="dash">
+    <nav class="k-tabs" id="hub"><button data-h="profile">Agency Profile</button><button data-h="branding">Branding</button><button data-h="connect">Connections</button></nav>
+    <div data-s="profile"><div id="root" class="ap" aria-live="polite"></div></div>
+    <div data-s="branding">
+    <section class="bk-hero" id="hero" aria-label="Brand kit summary"></section>
+    <div class="bk-grid">
+      <section class="card"><div class="tabs-lite" id="tabs" role="tablist" aria-label="Brand settings"></div><div id="panes"></div></section>
+      <aside class="card bk-prev" aria-label="Live preview"><div class="dh"><h2 class="card-title">Live preview</h2></div><div class="bk-chips" id="views"></div><div id="prev"></div></aside>
+    </div>
+    <div id="bar"></div>
+  </div>
+    <div data-s="connect" id="connect"></div>
+  </main>
   <div id="modal-root"></div>
-  <script src="js/api.js?v=7"></script><script src="js/billing-api.js?v=2"></script><script src="component/icons.js"></script><script src="component/sidebar.js?v=2"></script><script src="component/topbar.js"></script>
-  <script src="component/modals.js"></script><script src="component/chatbot.js"></script>
-  <script src="js/agency-profile.js?v=2"></script>
-  <script src="js/agency-connect.js"></script>
+  <script src="component/access.js?v=30"></script><script src="js/api.js?v=30"></script><script src="js/billing-api.js?v=30"></script><script src="component/icons.js?v=30"></script><script src="component/integration-setup.js?v=1"></script><script src="component/sidebar.js?v=31"></script><script src="component/topbar.js?v=30"></script>
+  <script src="component/modals.js?v=30"></script><script src="component/chatbot.js?v=30"></script>
+  <script src="js/agency-profile.js?v=30"></script>
+  <script src="js/agency-connect.js?v=30"></script>
+  <script src="js/branding-settings.js?v=30"></script>
+  <script src="js/brand-hub.js?v=30"></script>
 </body>
 </html>

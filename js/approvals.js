@@ -37,9 +37,19 @@
         <td><b>${esc(a.title || 'Untitled')}</b><small>${a.type === 'CREATIVE' ? 'Creative' : 'Post'}</small></td><td>${esc(a.clientName || '-')}</td>
         <td><div class="chs">${(a.channels || []).map((c) => `<span class="on" title="${esc(PL[c.platform]?.[2] || c.platform)}">${PL[c.platform]?.[0] || '?'}</span>`).join('')}</div></td>
         <td>${day(a.scheduledAt, a.timeZone)}<small>${time(a.scheduledAt, a.timeZone)}</small></td><td>${chip(a)}${a.status === 'PENDING' && a.lastReminderAt ? `<small>Reminded ${a.reminders > 1 ? a.reminders + ' times, last ' : ''}${day(a.lastReminderAt)}</small>` : ''}</td>
-        <td><div class="ib">${btn('view', 'View')}${canDecide ? btn('ok', 'Approve', !p) + btn('edit', 'Request changes', !p) : ''}${btn('bell', 'Send reminder', !p)}</div></td></tr>`; }).join('')}</tbody></table>` : empty('No approvals found');
+        <td><div class="ib">${btn('view', 'View')}${canDecide ? btn('ok', 'Manual approve', !p) + btn('edit', 'Request changes', !p) : ''}${btn('bell', 'Send reminder', !p)}<button type="button" class="btn sm" data-a="wa" ${p ? '' : 'disabled'}>WhatsApp</button></div></td></tr>`; }).join('')}</tbody></table>` : empty('No approvals found');
       KPager.render($('pg'), { ...r, number: r.page ?? r.number }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; load(); });
     } catch (e) { $('tw').innerHTML = empty(e.message); }
+  }
+  async function whatsapp(id) {
+    const w = window.open('', '_blank'); /* click ke saath hi, warna popup block hota hai */
+    try {
+      const a = await KunashApi.get('/api/approvals/' + id), [c, l] = await Promise.all([KunashApi.get('/api/clients/' + a.clientId), KunashApi.get(`/api/approvals/${id}/link`)]);
+      let n = String(c.phone || '').replace(/\D/g, ''); if (n.length === 10) n = '91' + n;
+      if (!n) throw new Error('Add a phone number for this client first.');
+      const url = `https://wa.me/${n}?text=${encodeURIComponent(`Hello ${c.name}, please review and approve "${a.title}": ${l.url}`)}`;
+      if (w) w.location.href = url; else location.href = url;
+    } catch (e) { w?.close(); KunashApi.showError(e); }
   }
   const decideOne = (id, decision, reason) => KunashApi.post(`/api/approvals/${id}/decision`, { decision, reason });
   async function approve(ids) {
@@ -101,7 +111,7 @@
     if (e.target.id === 'all') $('tw').querySelectorAll('.pick:not(:disabled)').forEach((c) => (c.checked = e.target.checked));
     if (e.target.matches('#all,.pick')) { picked.clear(); $('tw').querySelectorAll('.pick:checked').forEach((c) => picked.add(c.closest('tr').dataset.id)); return bar(); }
     const t = e.target.closest('[data-a]'); if (!t || t.disabled) return; const id = t.closest('tr').dataset.id;
-    ({ view: () => openItem(id), ok: () => approve([id]), edit: () => changes(id), bell: () => remind([+id || id]) })[t.dataset.a]();
+    ({ view: () => openItem(id), ok: () => approve([id]), edit: () => changes(id), bell: () => remind([+id || id]), wa: () => whatsapp(id) })[t.dataset.a]();
   };
   $('bap').onclick = () => approve([...picked]); $('brm').onclick = () => remind([...picked].map((i) => +i || i));
   $('hist').onclick = history; $('exp').onclick = exportCsv;

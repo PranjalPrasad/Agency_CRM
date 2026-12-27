@@ -1,7 +1,7 @@
 /* Agency profile: WhatsApp numbers + Razorpay (Agency Admin only).
    GET/PUT /api/agency/whatsapp-numbers {numbers:[{label,number}]} | GET/PUT /api/agency/razorpay {keyId,keySecret,webhookSecret} -> {keyId,isSet} */
 (function () {
-  const api = KunashApi, host = document.getElementById('page');
+  const api = KunashApi, host = document.getElementById('connect');
   if (!host || !api.can('AGENCY_ADMIN')) return;
   const esc = KUI.esc, W = '/api/agency/whatsapp-numbers', R = '/api/agency/razorpay', KEY = 'demo.connect.' + (api.agency()?.id || '');
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };

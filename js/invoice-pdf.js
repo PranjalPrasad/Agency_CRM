@@ -1,6 +1,6 @@
 /* Direct A4 PDF download (jsPDF + autoTable). KInvoiceDoc.download(inv, agency, branding, logoUrl) */
 (function () {
-  const ORANGE = [232, 99, 10], INK = [31, 36, 48], GREY = [107, 114, 128], TINT = [255, 241, 230];
+  let ORANGE = [232, 99, 10]; const INK = [31, 36, 48], GREY = [107, 114, 128], TINT = [255, 241, 230];
 
   const logoPng = (url) => new Promise((res) => { if (!url) return res(null); const i = new Image(); i.crossOrigin = 'anonymous';
     i.onload = () => { try { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); res({ data: c.toDataURL('image/png'), ratio: c.width / c.height }); } catch (e) { res(null); } };
@@ -8,6 +8,8 @@
 
   async function download(inv, ag, b = {}, logoUrl) {
     if (!window.jspdf) throw new Error('PDF library load nahi hui. Internet check karke page reload karein.');
+    const hex = (b.primary || getComputedStyle(document.documentElement).getPropertyValue('--brand-500')).trim();
+    if (/^#[0-9a-f]{6}$/i.test(hex)) ORANGE = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     const x = KInvoiceDoc.data(inv, ag), { s, india, inter, items, sub, rate, tax, total, tds, paid } = x;
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), L = 14, R = 196;
     /* jsPDF ke default font mein ₹ nahi hota, isliye "Rs." */
@@ -15,6 +17,7 @@
     const text = (t, px, py, { size = 9, bold, color = INK, align } = {}) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...color); doc.text(t, px, py, { align }); };
     const wrap = (t, w) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); return doc.splitTextToSize(String(t || ''), w); };
     let y = 18;
+    doc.setFillColor(...ORANGE); doc.rect(0, 0, 210, 5, 'F');
     const room = (h) => { if (y + h > 278) { doc.addPage(); y = 18; } };
 
     const logo = await logoPng(logoUrl);
@@ -53,6 +56,7 @@
     room(lines.length * 7);
     lines.forEach(([k, v, strong]) => { if (strong) { doc.setFillColor(...TINT); doc.rect(112, y - 4.8, 84, 7, 'F'); } text(k, 115, y, { bold: strong, size: strong ? 11 : 9 }); text(v, R - 2, y, { bold: strong, size: strong ? 11 : 9, align: 'right' }); y += 7; });
 
+    room(18); doc.setFillColor(...ORANGE); doc.roundedRect(112, y, 84, 13, 2, 2, 'F'); text('Amount due', 116, y + 8, { size: 11, color: [255, 255, 255] }); text(M(Math.max(0, total - tds - paid)), R - 4, y + 8.5, { size: 14, bold: true, color: [255, 255, 255], align: 'right' }); y += 19;
     if (inv.currency === 'INR') { const w = wrap('Total in words: ' + x.words(total), 176); room(w.length * 4.5 + 8); y += 2; text(w, L, y); y += w.length * 4.5 + 6; }
     const bank = s.bank ? s.bank.flatMap((t) => wrap(t, 85)) : [], notes = inv.notes ? wrap(inv.notes, 80) : [];
     if (bank.length || notes.length) {

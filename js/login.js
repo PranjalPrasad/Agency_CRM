@@ -34,6 +34,7 @@
     } catch (err) {
       if (err.code === 'WORKSPACE_SUSPENDED') $('suspended').classList.remove('hidden');
       else KAuth.banner(errBox, err.status === 401 ? 'Email or password is not correct.' : err.message);
+      if (err.code === 'EMAIL_NOT_VERIFIED') errBox.insertAdjacentHTML('beforeend', ' <a href="verify-email.html">Get a new link</a>');
     }
     KAuth.busy(go, false, 'Sign in');
   };

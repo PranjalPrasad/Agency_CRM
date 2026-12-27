@@ -5,14 +5,14 @@
   const KEY = 'demo.tasks.v1';
   let list, loading;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
-  const lookups = () => Promise.all([orig.get('/api/clients', { page: 0, size: 100000 }).then((r) => r.content), api.get('/api/users/options')]);
+  const lookups = () => Promise.all([(window.KAccess?.raw || orig).get('/api/clients', { page: 0, size: 100000 }).then((r) => r.content), api.get('/api/users/options')]);
   const named = async (t) => { const [clients, users] = await lookups(); return { ...t, clientName: clients.find((c) => String(c.id) === String(t.clientId))?.name || '', assigneeName: users.find((u) => String(u.id) === String(t.assigneeId))?.name || '' }; };
 
   async function seed() {
     const [clients, users] = await lookups();
     const titles = ['Design festive carousel', 'Write ad copy', 'Monthly SEO report', 'Edit product reel', 'Set up Meta campaign', 'Client review call', 'Keyword research', 'Landing page banner'];
     list = Array.from({ length: 28 }, (_, i) => {
-      const c = clients[i % 8], u = users[i % Math.min(users.length, 6)];
+      const c = clients[i % clients.length], u = users[i % Math.min(users.length, 6)];
       return { id: i + 1, title: titles[i % 8], description: '', clientId: c.id, clientName: c.name, assigneeId: u.id, assigneeName: u.name, priority: ['MEDIUM', 'HIGH', 'LOW', 'URGENT', 'MEDIUM'][i % 5],
         status: ['TODO', 'IN_PROGRESS', 'DONE'][(i + Math.floor(i / 7)) % 3], dueDate: KUI.ymd(new Date(Date.now() + ((i * 3) % 23 - 8) * 864e5)) };
     });

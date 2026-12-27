@@ -161,7 +161,7 @@
   }
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c = document.createElement('div'); c.className = 'k-confetti'; c.setAttribute('aria-hidden', 'true');
-    const cols = ['#E8630A', '#FFD9B3', '#9ADBB3', '#9DB9F5', '#F5A0AD', '#FFE08A'];
+    const cols = [(getComputedStyle(document.documentElement).getPropertyValue('--brand-500').trim() || '#E8630A'), '#FFD9B3', '#9ADBB3', '#9DB9F5', '#F5A0AD', '#FFE08A'];
     for (let n = 0; n < 46; n++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[n % cols.length]; p.style.animationDelay = Math.random() * .5 + 's'; p.style.animationDuration = 1.2 + Math.random() + 's'; c.appendChild(p); }
     document.body.appendChild(c); setTimeout(() => c.remove(), 2800);
   }

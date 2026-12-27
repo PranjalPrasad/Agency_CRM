@@ -40,6 +40,8 @@
 
   function alerts() {
     const out = [], add = (kind, text, button = '') => out.push(`<div class="bl-alert ${kind}" role="status">${KIcon(kind === 'info' ? 'info' : 'alert')}<span>${text}</span>${button}</div>`);
+    if (sub.status === 'EXPIRED') add('err', `Plan expired on <b>${date(sub.renewsAt)}</b>. All work is paused.`, '<button class="btn primary sm" data-renew>Recharge now</button>');
+    else add('info', `Valid till <b>${date(sub.renewsAt)}</b>, 12 midnight.`, '<button class="btn sm" data-renew>Recharge early</button>');
     if (sub.status === 'CANCELLED') add('err', 'Your subscription has ended. Choose a plan to continue.', '<button class="btn primary sm" data-go="plans">Choose a plan</button>');
     if (due.length) add('err', `${due.length} invoice(s) are waiting for payment.`, '<button class="btn primary sm" data-go="invoices">Pay now</button>');
     if (sub.cancelAtEnd && sub.status !== 'CANCELLED') add('warn', `Your subscription ends on <b>${date(sub.renewsAt)}</b>.`, '<button class="btn sm" data-keep>Resume subscription</button>');
@@ -244,10 +246,11 @@
   }
 
   $('page').addEventListener('click', (e) => {
-    const t = e.target.closest('[data-go],[data-cycle],[data-plan],[data-addon],[data-keep],[data-coupon],[data-uncoupon],[data-cancel],[data-method],[data-primary],[data-remove],[data-details],[data-export],[data-history],[data-csv],[data-clear],[data-sort],[data-bulk],[data-row]');
+    const t = e.target.closest('[data-renew],[data-go],[data-cycle],[data-plan],[data-addon],[data-keep],[data-coupon],[data-uncoupon],[data-cancel],[data-method],[data-primary],[data-remove],[data-details],[data-export],[data-history],[data-csv],[data-clear],[data-sort],[data-bulk],[data-row]');
     if (!t || !sub) return;
     const d = t.dataset;
-    if (d.go) { e.preventDefault(); tab = d.go; history.replaceState(null, '', '#' + tab); render(); }
+    if ('renew' in d) KModal.confirm({ title: 'Recharge plan?', message: `${money(sub.estimate.total)} will be charged.`, confirmLabel: 'Pay and recharge' }).then(async (ok) => { if (!ok) return; try { await KunashApi.post('/api/agency/subscription/renew'); location.reload(); } catch (e) { KunashApi.showError(e); } });
+    else if (d.go) { e.preventDefault(); tab = d.go; history.replaceState(null, '', '#' + tab); render(); }
     else if (d.cycle) { cycle = d.cycle; render(); }
     else if (d.plan) changePlan(plans.find((p) => String(p.id) === d.plan));
     else if (d.addon) changeAddon(d.addon, Number(d.change));

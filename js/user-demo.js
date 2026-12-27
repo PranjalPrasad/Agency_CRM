@@ -5,7 +5,7 @@
   const KEY = 'demo.users.v1', LIMIT = 25;
   let list, loading;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
-  const clientMap = async () => (await orig.get('/api/clients', { page: 0, size: 100000 })).content.map((c) => ({ id: c.id, name: c.name }));
+  const clientMap = async () => (await (window.KAccess?.raw || orig).get('/api/clients', { page: 0, size: 100000 })).content.map((c) => ({ id: c.id, name: c.name }));
   const fail = (message, field) => { const e = new Error(message); if (field) e.fields = { [field]: message }; throw e; };
 
   async function seed() {

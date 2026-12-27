@@ -87,6 +87,7 @@
     const h = KModal.open({ variant: 'drawer', title: 'Post details', subtitle: p.clientName || '', icon: 'calendar', body: b, footer: [
       ...(p.status === 'FAILED' ? [{ label: 'Retry', kind: 'primary', onClick: async (m) => { try { await KunashApi.post(`/api/posts/${p.id}/retry`); KModal.toast({ type: 'success', message: 'Retry started' }); m.close(true); load(); } catch (e) { KunashApi.showError(e); } } }] : []),
       { label: 'Delete', kind: 'danger', onClick: async (m) => { if (!(await KModal.confirm({ title: 'Delete this post?', message: 'It will be removed from the calendar and will not be published.', tone: 'danger', confirmLabel: 'Delete' }))) return; try { await KunashApi.del('/api/posts/' + p.id); KModal.toast({ type: 'success', message: 'Post deleted' }); m.close(true); load(); } catch (e) { KunashApi.showError(e); } } },
+      ...(['SCHEDULED', 'APPROVED'].includes(p.status) ? [{ label: 'Mark as posted', onClick: async (m) => { try { await KunashApi.post(`/api/posts/${p.id}/publish`); m.close(true); load(); } catch (e) { KunashApi.showError(e); } } }] : []),
       { label: 'Duplicate', onClick: async (m) => { try { await KunashApi.post(`/api/posts/${p.id}/duplicate`); KModal.toast({ type: 'success', message: 'Post duplicated as a draft' }); m.close(true); load(); } catch (e) { KunashApi.showError(e); } } },
       { label: 'Edit', kind: 'primary', onClick: (m) => { m.close(true); compose({ post: p }); } }] });
   }

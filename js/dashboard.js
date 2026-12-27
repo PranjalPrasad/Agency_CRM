@@ -3,7 +3,7 @@
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN', 'EXECUTIVE', 'DESIGNER')) return;
   const $ = (id) => document.getElementById(id), esc = KUI.esc, canEdit = KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE');
-  const COLORS = ['#E8630A', '#F9A15A', '#6B7280', '#D1D5DB'];
+  const COLORS = ['var(--brand-500)', 'color-mix(in srgb,var(--brand-500) 60%,#fff)', '#6B7280', '#D1D5DB'];
   const kc = (l, v, i, href) => `<a class="card kcard" href="${href}" style="color:inherit;text-decoration:none"><span class="k-tile">${KIcon(i, 20)}</span><div><small>${l}</small><br><b>${esc(String(v ?? 0))}</b></div></a>`;
   const QA = [['New post', 'megaphone', () => KComposer.open({})], ['Add client', 'users', () => KClientForm.open(null, () => (location.href = 'clients.html'))], ['Upload creative', 'upload', () => KCreativeForm.open(() => (location.href = 'creatives.html'))], ['Add lead', 'target', () => KLeadForm.open(null, () => (location.href = 'leads.html'))]];
   $('qa').innerHTML = QA.map(([l, i], n) => `<button class="qa" data-q="${n}"><span class="k-tile">${KIcon(i, 18)}</span>${l}</button>`).join('');

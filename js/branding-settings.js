@@ -1,6 +1,6 @@
 /* API: GET/PUT /api/agency/branding (multipart "data" + "logo" + "favicon"), POST /api/agency/branding/reset, POST /api/agency/domain-request */
 (function () {
-  if (!KunashApi.guard('AGENCY_ADMIN')) return;
+  if (!KunashApi.can('AGENCY_ADMIN')) return;
   const $ = (id) => document.getElementById(id), esc = KUI.esc, DEFAULT = '#E8630A';
   const TEXT = ['name', 'emailFromName', 'emailFrom', 'replyTo', 'reportHeader', 'reportFooter', 'invoiceHeader', 'invoiceFooter'];
   const PRESETS = [['Sunset', DEFAULT], ['Ocean', '#2563EB'], ['Growth', '#15803D'], ['Creator', '#7C3AED'], ['Bold', '#DB2777'], ['Teal', '#0F766E']];
@@ -96,7 +96,7 @@
     const logoUrl = r.logoUrl ?? s?.agency?.logoUrl;
     if (s) { s.agency = { ...s.agency, name: r.name || s.agency.name, colors, logoPath: r.logoPath ?? s.agency.logoPath, logoUrl, faviconUrl: r.faviconUrl ?? s.agency.faviconUrl }; try { localStorage.setItem('kunash.session', JSON.stringify(s)); } catch (e) {} }
     const img = document.querySelector('.k-logo'), foot = document.querySelector('.k-foot');
-    if (img) img.src = logoUrl || 'assets/logo.png';
+    if (img) img.src = logoUrl || KLogo();
     if (foot) foot.textContent = `© ${new Date().getFullYear()} ${r.name}`;
     if (!logoUrl && r.logoPath && img) KunashApi.blobUrl(r.logoPath).then((u) => (img.src = u)).catch(() => {});
   }
@@ -117,7 +117,7 @@
         for (const k of ['logo', 'favicon']) if (files[k]) r[k + 'Url'] = await dataUrl(files[k]);
         localStorage.setItem(demoKey(), JSON.stringify(r));
       } else r = { ...f, colors, ...(await KunashApi.upload('PUT', '/api/agency/branding', body, files)) };
-      paint(r); boot(r); toast('success', demo ? 'Saved in this browser (demo)' : 'Branding saved');
+      paint(r); boot(r); KAccess.log('Branding changed', r.primary); toast('success', demo ? 'Saved in this browser (demo)' : 'Branding saved');
     } catch (e) { btn.disabled = false; KunashApi.showError(e); }
   }
 

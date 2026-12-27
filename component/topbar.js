@@ -17,7 +17,7 @@
         <div class="k-menu-wrap"><button class="k-ibtn" id="k-bell" aria-label="Notifications" aria-haspopup="true">${KIcon('bell')}<span class="k-dot hidden" id="k-bdot"></span></button><div class="k-pop hidden" id="k-bpop" role="menu"></div></div>
         <div class="k-menu-wrap"><button class="k-avatar" id="k-ava" aria-label="Account menu" aria-haspopup="true">${esc(KUI.initials(user.name))}</button>
           <div class="k-pop hidden" id="k-apop" role="menu"><div class="head">${esc(user.name || '')}<div class="caption">${esc(user.email || '')}</div></div>
-            <a href="profile.html">${KIcon('user')}Profile</a><a href="agency-profile.html">${KIcon('building')}Agency Profile</a>
+            <a href="agency-profile.html">${KIcon('building')}Agency Profile</a>
             <button class="item" id="k-logout">${KIcon('logout')}Logout</button></div></div>
       </div>
     </header>`;
@@ -49,8 +49,12 @@
     } catch (err) { p.innerHTML = '<div class="head">Notifications</div><div class="empty">Could not load. Try again later.</div>'; }
   };
   document.addEventListener('click', () => pops.forEach((p) => p.classList.add('hidden')));
-  const ex = $('k-exit'); if (ex) ex.onclick = () => { const adm = localStorage.getItem('kunash.session.admin'); if (adm) localStorage.setItem('kunash.session', adm); localStorage.removeItem('kunash.session.admin'); location.href = 'sa-agencies.html'; };
-  $('k-logout').onclick = () => { localStorage.removeItem('kunash.session'); location.href = 'index.html'; };
+  const ex = $('k-exit'); if (ex) ex.onclick = () => { const adm = localStorage.getItem('kunash.session.admin'); if (adm) localStorage.setItem('kunash.session', adm); localStorage.removeItem('kunash.session.admin'); location.href = 'agencies.html'; };
+  $('k-logout').onclick = async () => {
+    const s = KunashApi.session();
+    try { if (s && s.refreshToken) await KunashApi.post('/api/auth/logout', { refreshToken: s.refreshToken }); } catch (e) {}
+    localStorage.removeItem('kunash.session'); location.href = 'index.html';
+  };
   KunashApi.get('/api/notifications').then((l) => $('k-bdot').classList.toggle('hidden', !(l || []).some((n) => !n.read))).catch(() => {});
 
   // command-style global search (uses the sidebar menu config)

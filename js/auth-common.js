@@ -7,6 +7,25 @@
     ['AU', 'Australia', 'AUD', 'Australia/Sydney', '+61'], ['CA', 'Canada', 'CAD', 'America/Toronto', '+1'], ['DE', 'Germany', 'EUR', 'Europe/Berlin', '+49'],
     ['FR', 'France', 'EUR', 'Europe/Paris', '+33'], ['NL', 'Netherlands', 'EUR', 'Europe/Amsterdam', '+31'], ['ZA', 'South Africa', 'ZAR', 'Africa/Johannesburg', '+27']
   ];
+  /* Public pages par agency ka brand: ?agency=ID, warna pichhla login, warna email se */
+  const fromUrl = new URLSearchParams(location.search).get('agency');
+  let brandId = fromUrl || localStorage.getItem('brandAgency');
+  function paint() {
+    let b = {}; try { if (brandId && brandId !== 'hq') b = JSON.parse(localStorage.getItem('kunash.branding.' + brandId)) || {}; } catch (e) {}
+    const root = document.documentElement.style, c = b.primary ? KUI.tints(b.primary) : null;
+    ['500', '600', '100', '50'].forEach((k) => (c ? root.setProperty('--brand-' + k, c[k]) : root.removeProperty('--brand-' + k)));
+    if (c) root.setProperty('--page-to', c[50]); else root.removeProperty('--page-to');
+    document.querySelectorAll('.au-brand img').forEach((i) => {
+      i.dataset.def ||= i.getAttribute('src'); i.src = b.logoUrl || i.dataset.def;
+      Object.assign(i.style, { height: 'auto', width: 'auto', maxHeight: '96px', maxWidth: '240px', borderRadius: '0', objectFit: 'contain' });
+    });
+  }
+  paint();
+  document.addEventListener('input', (e) => {
+    if (e.target.type !== 'email' || fromUrl) return;
+    const email = e.target.value.trim().toLowerCase(), a = window.KAccess?.db().agencies.find((x) => x.users.some((u) => u.email === email));
+    if (a) { brandId = a.id; paint(); }
+  });
   const A = {
     COUNTRIES, brand: null,
     async init() {
@@ -18,13 +37,14 @@
       const slot = document.querySelector('[data-brand-logo]'); if (slot) { slot.textContent = KUI.initials(b.name); if (b.logoPath) KunashApi.blobUrl(b.logoPath).then((u) => { slot.outerHTML = `<img src="${u}" alt="">`; }).catch(() => {}); }
       document.title = `${window.PAGE?.title || ''} | ${b.name}`;
       const s = document.createElement('script'); s.src = 'component/chatbot.js'; document.body.appendChild(s); // help-only mode (PAGE.public)
+      paint(); /* agency ka logo aur colour */
       return b;
     },
     save(r, remember) {
-      const session = { token: r.token, user: r.user, agency: r.agency, flags: r.flags, expiresAt: Date.now() + (remember ? 30 * 864e5 : 12 * 36e5) };
+      const session = { token: r.token, refreshToken: r.refreshToken, user: r.user, agency: r.agency, flags: r.flags, expiresAt: Date.now() + (remember ? 30 * 864e5 : 12 * 36e5) };
       localStorage.setItem('kunash.session', JSON.stringify(session));
     },
-    home(role) { return role === 'SUPER_ADMIN' ? 'sa-agencies.html' : /^CLIENT_/.test(role) ? 'portal-home.html' : 'dashboard.html'; },
+    home(role) { return 'dashboard.html'; },
     banner(el, msg, kind = 'err') { el.className = 'au-alert ' + kind; el.innerHTML = esc(msg); el.classList.remove('hidden'); },
     pwToggle(btn, input) { btn.innerHTML = KIcon('eye', 18); btn.onclick = () => { const s = input.type === 'password'; input.type = s ? 'text' : 'password'; btn.setAttribute('aria-label', s ? 'Hide password' : 'Show password'); }; },
     strength(p) { let s = 0; if (p.length >= 8) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p) && p.length >= 10) s++; return p ? Math.max(1, s) : 0; },

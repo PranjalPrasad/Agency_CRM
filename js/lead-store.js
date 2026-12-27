@@ -11,11 +11,13 @@
   const now = () => new Date().toISOString();
   const who = () => { try { return JSON.parse(localStorage.getItem('kunash.session')).user.name; } catch (e) { return 'Demo user'; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { db = null; throw new Error('Browser storage is full. This change was not saved.'); } };
+  let seeding = false;
   async function load() {
     if (db) return db;
     try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
     if (!db) {
-      const [seed, clients] = await Promise.all([orig.getPage('/api/leads', { size: 100 }), orig.get('/api/clients/options')]);
+      seeding = true;
+      const [seed, clients] = await Promise.all([(window.KAccess?.raw || orig).getPage('/api/leads', { size: 100 }), orig.get('/api/clients/options')]).finally(() => (seeding = false));
       db = { imports: [], leads: (seed.content || []).map((l, i) => ({ ...l, stage: String(l.stage || 'NEW').toUpperCase(), clientId: clients[i % clients.length].id, clientName: clients[i % clients.length].name, history: [{ at: l.receivedAt, by: 'System', text: 'Lead received' }], noteList: [], followups: [] })) };
       save();
     }
@@ -181,7 +183,7 @@
     return sub === 'notes' ? l.noteList : sub === 'followups' ? l.followups : sub === 'activity' ? l.history : l;
   };
   K.getPage = async (path, opt = {}, signal) => {
-    if (path !== '/api/leads') return orig.getPage(path, opt, signal);
+    if (path !== '/api/leads' || seeding) return orig.getPage(path, opt, signal);
     await load();
     db.leads.forEach(scored);
     if (!opt.stage) window.KLeadStore.lastFilter = opt;

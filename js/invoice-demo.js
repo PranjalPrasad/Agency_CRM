@@ -17,7 +17,7 @@
   const view = (r) => ({ ...r, status: ['SENT', 'PARTIAL'].includes(r.status) && r.dueDate < ymd() ? 'OVERDUE' : r.status, balance: money(r.amount - (r.paid || 0)) });
 
   async function seed() {
-    const clients = (await orig.get('/api/clients', { page: 0, size: 8 })).content;
+    const clients = (await (window.KAccess?.raw || orig).get('/api/clients', { page: 0, size: 8 })).content;
     const services = ['SEO retainer', 'Social media management', 'Meta ads management', 'Google Ads management', 'Creative design pack'];
     list = Array.from({ length: 37 }, (_, i) => {
       const c = clients[i % clients.length], status = ['SENT', 'PAID', 'PAID', 'DRAFT', 'PAID', 'SENT'][i % 6];
