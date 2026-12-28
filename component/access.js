@@ -2,16 +2,16 @@
    HAR page par js/api.js se PEHLE load hota hai. DEMO ONLY: real security backend par bhi lagani hogi. */
 (function () {
   const LS = window.localStorage, KEY = 'kp.platform.v1', DAY = 864e5;
-  const MODULES = { dashboard: 'Dashboard', clients: 'Clients', calendar: 'Content Calendar', composer: 'Composer', approvals: 'Approvals', campaigns: 'Campaigns', leads: 'Leads', analytics: 'Analytics', reports: 'Reports', invoices: 'Invoices', payments: 'Payments', users: 'Users', tasks: 'Tasks', 'team-progress': 'Team Progress', 'roles-permissions': 'Roles & Permissions', integrations: 'Integrations', 'agency-profile': 'Brand Studio', billing: 'Billing & Plan', 'platform-invoices': 'Platform Invoices' };
-  const starter = ['dashboard', 'clients', 'calendar', 'composer', 'approvals', 'leads', 'reports', 'users', 'tasks', 'roles-permissions', 'agency-profile'];
+  const MODULES = { dashboard: 'Dashboard', clients: 'Clients', calendar: 'Content Calendar', composer: 'Composer', /* APPROVAL-SKIP approvals: 'Approvals',  */campaigns: 'Campaigns', leads: 'Leads', analytics: 'Analytics', reports: 'Reports', invoices: 'Invoices', payments: 'Payments', users: 'Users', tasks: 'Tasks', 'team-progress': 'Team Progress', 'roles-permissions': 'Roles & Permissions', integrations: 'Integrations', 'agency-profile': 'Brand Studio', billing: 'Billing & Plan', 'platform-invoices': 'Platform Invoices' };
+  const starter = ['dashboard', 'clients', 'calendar', 'composer', /* APPROVAL-SKIP 'approvals', */ 'leads', 'reports', 'users', 'tasks', 'roles-permissions', 'agency-profile'];
   const PLANS = { 1: { name: 'Starter', modules: starter }, 2: { name: 'Growth', modules: [...starter, 'campaigns', 'analytics', 'invoices', 'payments', 'integrations', 'team-progress'] }, 3: { name: 'Scale', modules: Object.keys(MODULES) } };
   const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve'];
   const give = (acts, mods) => Object.fromEntries(mods.map((m) => [m, Object.fromEntries(acts.map((a) => [a, true]))]));
-  const clientView = give(['view'], ['dashboard', 'clients', 'calendar', 'composer', 'approvals', 'campaigns', 'leads', 'analytics', 'reports', 'invoices', 'payments']);
+  const clientView = give(['view'], ['dashboard', 'clients', 'calendar', 'composer', /* APPROVAL-SKIP 'approvals', */ 'campaigns', 'leads', 'analytics', 'reports', 'invoices', 'payments']);
   const DEFAULTS = {
-    EXECUTIVE: give(['view', 'create', 'edit'], ['dashboard', 'clients', 'calendar', 'composer', 'approvals', 'campaigns', 'leads', 'analytics', 'reports', 'users', 'tasks', 'team-progress', 'agency-profile']),
+    EXECUTIVE: give(['view', 'create', 'edit'], ['dashboard', 'clients', 'calendar', 'composer', /* APPROVAL-SKIP 'approvals', */ 'campaigns', 'leads', 'analytics', 'reports', 'users', 'tasks', 'team-progress', 'agency-profile']),
     DESIGNER: give(['view', 'create', 'edit'], ['dashboard', 'calendar', 'composer', 'tasks']),
-    CLIENT_ADMIN: { ...clientView, approvals: { view: true, approve: true } },
+    CLIENT_ADMIN: { ...clientView /* APPROVAL-SKIP , approvals: { view: true, approve: true } */ },
     CLIENT_VIEWER: give(['view'], ['dashboard', 'calendar', 'campaigns', 'reports'])
   };
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

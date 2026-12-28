@@ -49,10 +49,10 @@
         rows = [].concat(await api().get('/api/posts', { clientId })).filter((p) => ['FACEBOOK', 'INSTAGRAM'].includes(p.platform)).sort((a, b) => String(b.scheduledAt).localeCompare(String(a.scheduledAt)));
         return bar('Posts', btn('post', '+ Add new post', '', 'primary')) + table(['Post', 'Platform', 'Date', 'Status'], rows.map((p) => `<tr><td>${esc(p.title || p.caption)}</td><td>${nice(p.platform)}</td><td>${day(p.scheduledAt)}</td><td>${chip(p.status)}</td></tr>`), 'No posts yet.');
       }],
-      approvals: ['Approvals', async () => {
+      /* APPROVAL-SKIP approvals: ['Approvals', async () => {
         rows = await list('approvals');
         return bar('Approval history and requests') + (rows.map((a) => `<div class="co-item"><b>${esc(a.title)}</b> ${chip(a.status)}<div class="muted">${nice(a.type)}, scheduled ${day(a.scheduledAt)}</div><div class="co-acts"><button type="button" class="btn sm" data-a="view" data-id="${a.id}">View</button>${a.status === 'PENDING' ? btn('APPROVE', 'Manual approve', a.id, 'primary') + btn('CHANGES', 'Request changes', a.id) + btn('REJECT', 'Reject', a.id) + btn('send', 'Send on WhatsApp', a.id) + btn('remind', 'Reminder', a.id) : ''}</div></div>`).join('') || '<p class="muted">No approval requests.</p>');
-      }],
+      }], */
       campaigns: ['Campaigns', async () => {
         rows = await list('campaigns');
         return bar('How this client\'s money is being used') + (rows.map((c) => {

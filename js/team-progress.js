@@ -30,7 +30,7 @@
 
     $('kpis').innerHTML = [
       ['Tasks completed', done, 'tasks'], ['Completion rate', rate + '%', 'trend'],
-      ['Posts created', sum(list, 'postsCreated'), 'pen'], ['Approvals chased', sum(list, 'approvalsChased'), 'approve']
+      ['Posts created', sum(list, 'postsCreated'), 'pen']/* APPROVAL-SKIP , ['Approvals chased', sum(list, 'approvalsChased'), 'approve'] */
     ].map(([l, v, i]) => `<div class="card kcard" style="display:flex"><span class="k-tile">${KIcon(i, 18)}</span><div><small>${l}</small><br><b>${v}</b></div></div>`).join('');
 
     const top = [...list].sort((a, b) => pct(b.tasksDone, b.tasksTotal) - pct(a.tasksDone, a.tasksTotal) || b.tasksDone - a.tasksDone).slice(0, 6);
@@ -48,7 +48,7 @@
       : empty('No tasks yet', 'Assigned tasks will show here.');
   }
 
-  const COLS = [['name', 'Member'], ['tasksDone', 'Tasks done'], ['', 'Completion'], ['postsCreated', 'Posts'], ['approvalsChased', 'Approvals chased'], ['', 'Status']];
+  const COLS = [['name', 'Member'], ['tasksDone', 'Tasks done'], ['', 'Completion'], ['postsCreated', 'Posts'], /* APPROVAL-SKIP ['approvalsChased', 'Approvals chased'],  */['', 'Status']];
   async function table() {
     const my = ++tseq; let r;
     try { r = await KunashApi.getPage(API, { ...st, ...range }); }
@@ -60,7 +60,7 @@
       const p = pct(u.tasksDone, u.tasksTotal), [label, cls] = status(p);
       return `<tr><td><div class="cell2">${KUI.avatar(u.name)}<div><b>${esc(u.name)}</b><small>${role(u.role)}</small></div></div></td>
         <td>${u.tasksDone} / ${u.tasksTotal}</td><td><div class="prog"><span><i style="width:${p}%"></i></span><b>${p}%</b></div></td>
-        <td>${u.postsCreated}</td><td>${u.approvalsChased}</td><td><span class="chip ${cls}">${label}</span></td></tr>`;
+        <td>${u.postsCreated}</td>${/* APPROVAL-SKIP `<td>${u.approvalsChased}</td>` */ ''}<td><span class="chip ${cls}">${label}</span></td></tr>`;
     }).join('')}</tbody></table>` : empty('No team members found', 'Change the search or date range.');
     KPager.render($('pg'), { ...r, number: r.page }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; table(); });
   }

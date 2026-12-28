@@ -10,7 +10,7 @@
   const ICON = (n, s) => KIcon(n, s || 16), TABLE = 'fb-posts';
   const PL = { FACEBOOK: ['FB', '', 'Facebook'], INSTAGRAM: ['IG', 'ig', 'Instagram'] };
   const ACC = { CONNECTED: ['Connected', 'ok'], EXPIRING: ['Expiring', 'warn'], NEEDS_RECONNECT: ['Needs reconnect', 'err'] };
-  const STS = [['SCHEDULED', 'Scheduled'], ['PUBLISHED', 'Published'], ['IN_APPROVAL', 'In approval'], ['APPROVED', 'Approved'], ['DRAFT', 'Draft'], ['FAILED', 'Failed']];
+  const STS = [['SCHEDULED', 'Scheduled'], ['PUBLISHED', 'Published'], /* APPROVAL-SKIP ['IN_APPROVAL', 'In approval'],  */['APPROVED', 'Approved'], ['DRAFT', 'Draft'], ['FAILED', 'Failed']];
   const SL = Object.fromEntries(STS);
   let accounts = [], channel = 'BOTH', acc = null, month = new Date(), posts = [], day = null, sfilter = '', insight, seq = 0, iseq = 0, loaded = false;
   const T = { page: 1, size: KPager.savedSize(TABLE, 10) }; let view = [];
@@ -105,7 +105,7 @@
   function reminders() {
     const R = [], f = count('FAILED'), a = count('IN_APPROVAL'), left = acc && acc.expiresAt ? Math.ceil((new Date(acc.expiresAt) - Date.now()) / 864e5) : null;
     if (f) R.push(['err', 'alert', `${f} post${f > 1 ? 's' : ''} failed to publish`, 'Review', 'FAILED']);
-    if (a) R.push(['warn', 'approve', `${a} post${a > 1 ? 's' : ''} waiting for approval`, 'View', 'IN_APPROVAL']);
+    /* APPROVAL-SKIP if (a) R.push(['warn', 'approve', `${a} post${a > 1 ? 's' : ''} waiting for approval`, 'View', 'IN_APPROVAL']); */
     if (acc && (acc.status === 'NEEDS_RECONNECT' || (left != null && left <= 14))) R.push([acc.status === 'NEEDS_RECONNECT' || left < 0 ? 'err' : 'warn', 'plug', acc.status === 'NEEDS_RECONNECT' || left < 0 ? 'Account needs to be reconnected' : `Token expires in ${left} day${left === 1 ? '' : 's'}`, 'Reconnect', '', 'social-accounts.html']);
     $('rem').innerHTML = R.length ? R.map((r) => `<div class="rm ${r[0]}"><span class="ri">${ICON(r[1], 16)}</span><span class="grow">${esc(r[2])}</span>${r[5] ? `<a href="${r[5]}">${r[3]}</a>` : `<button type="button" data-rs="${r[4]}">${r[3]}</button>`}</div>`).join('') : `<p class="muted" style="font-size:13px">All clear. Nothing needs your attention.</p>`;
   }

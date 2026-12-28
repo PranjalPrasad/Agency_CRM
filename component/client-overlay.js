@@ -46,10 +46,10 @@
         return bar('Connected accounts', btn('connect', 'Connect account', '', 'primary')) + table(['Account', 'Platform', 'Status', 'Valid till'], rows.map((r) => `<tr><td><b>${esc(r.name)}</b><br><span class="muted">${esc(r.handle)}</span></td><td>${nice(r.platform)}</td><td>${chip(r.status)}</td><td>${day(r.expiresAt)}</td></tr>`), 'No account connected yet.');
       }],
       posts: ['Facebook + Instagram', async () => bar('Content calendar', btn('post', '+ Add new post', '', 'primary')) ],
-      approvals: ['Approvals', async () => {
+      /* APPROVAL-SKIP approvals: ['Approvals', async () => {
         rows = await list('approvals');
         return bar('Approval history and requests') + (rows.map((a) => `<div class="co-item"><b>${esc(a.title)}</b> ${chip(a.status)}<div class="muted">${nice(a.type)}, scheduled ${day(a.scheduledAt)}</div><div class="co-acts"><button type="button" class="btn sm" data-a="view" data-id="${a.id}">View</button>${a.status === 'PENDING' ? btn('APPROVE', 'Manual approve', a.id, 'primary') + btn('CHANGES', 'Request changes', a.id) + btn('REJECT', 'Reject', a.id) + btn('send', 'Send on WhatsApp', a.id) + btn('remind', 'Reminder', a.id) : ''}</div></div>`).join('') || '<p class="muted">No approval requests.</p>');
-      }],
+      }], */
       campaigns: ['Campaigns', async () => {
         rows = await list('campaigns');
         return bar('How this client\'s money is being used') + (rows.map((c) => {

@@ -48,7 +48,7 @@
 
   /* ---- menu ---- */
   const MENU = [
-    ['Main Menu', 'dashboard', 'Dashboard'], ['Main Menu', 'users', 'Clients', 'clients'], ['Main Menu', 'calendar', 'Content Calendar', 'calendar'], ['Main Menu', 'pen', 'Composer', 'composer'], ['Main Menu', 'approve', 'Approvals', 'approvals'],
+    ['Main Menu', 'dashboard', 'Dashboard'], ['Main Menu', 'users', 'Clients', 'clients'], ['Main Menu', 'calendar', 'Content Calendar', 'calendar'], ['Main Menu', 'pen', 'Composer', 'composer'], /* APPROVAL-SKIP ['Main Menu', 'approve', 'Approvals', 'approvals'], */
     ['Marketing', 'megaphone', 'Campaigns', 'campaigns'], ['Marketing', 'target', 'Leads', 'leads'], ['Marketing', 'chart', 'Analytics', 'analytics'], ['Marketing', 'file', 'Reports', 'reports'],
     ['Finance', 'receipt', 'Invoices', 'invoices'], ['Finance', 'wallet', 'Payments', 'payments'],
     ['Team', 'user', 'Users', 'users'], ['Team', 'tasks', 'Tasks', 'tasks'], ['Team', 'trend', 'Team Progress', 'team-progress'], ['Team', 'shield', 'Roles & Permissions', 'roles-permissions'],
@@ -80,7 +80,7 @@
   side.addEventListener('scroll', () => sessionStorage.setItem('kunash.nav.scroll', side.scrollTop), { passive: true });
 
   /* ---- styles: tabs, overlay, calendar colours ---- */
-  const COLORS = [['published', 'Posted', '#dc2626'], ['scheduled', 'Scheduled', '#2563eb'], ['draft', 'Draft', '#6b7280'], ['in_approval', 'Waiting approval', '#ca8a04'], ['approved', 'Approved', '#16a34a'], ['publishing', 'Publishing', '#7c3aed'], ['failed', 'Failed', '#111827']];
+  const COLORS = [['published', 'Posted', '#dc2626'], ['scheduled', 'Scheduled', '#2563eb'], ['draft', 'Draft', '#6b7280'], /* APPROVAL-SKIP ['in_approval', 'Waiting approval', '#ca8a04'], */ ['approved', 'Approved', '#16a34a'], ['publishing', 'Publishing', '#7c3aed'], ['failed', 'Failed', '#111827']];
   document.head.appendChild(document.createElement('style')).textContent = `.k-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}.k-tabs a,.k-tabs button{padding:7px 13px;border-radius:10px;border:1px solid var(--brand-500);color:var(--brand-600);background:transparent;cursor:pointer}.k-tabs .on{background:var(--brand-500);color:#fff}
   .k360{position:fixed;inset:0;z-index:999;background:var(--card-solid);color:var(--ink-900);display:flex;flex-direction:column;padding:14px;overflow:auto}.k360 .k-tabs:first-child{border-bottom:1px solid var(--brand-500);padding-bottom:12px}.k360 .k-tabs:first-child b{font-size:19px}.k360 .k-tabs button.on{background:var(--brand-500);color:#fff}.k-brand img.k-logo{width:170px;height:64px;max-width:calc(100% - 40px);max-height:none;object-fit:contain;object-position:left center}.k360[role=dialog]{inset:4vh 4vw;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}.k360 iframe{flex:1;min-height:420px;border:0;width:100%}
   ${COLORS.map(([s, , c]) => `.pill.s-${s},.blk.s-${s}{background:${c}!important;border-color:${c}!important;color:#fff!important}.pill.s-${s} *,.blk.s-${s} *{color:#fff!important}`).join('')}
@@ -88,7 +88,7 @@
   ${embed ? '#sidebar-root,#topbar-root,.k-banner,#chatbot-root{display:none!important}main#page{margin-left:0!important}' : ''}`;
 
   /* ---- 360 overlay (client ya agency) ---- */
-  const CLIENT_TABS = [['client-detail', 'Overview', 'clients'], ['social-accounts', 'Social Accounts', 'clients'], ['fb-ig-manager', 'Facebook + Instagram', 'clients'], ['calendar', 'Calendar'], ['approvals', 'Approvals'], ['campaigns', 'Campaigns'], ['leads', 'Leads'], ['payments', 'Payments']];
+  const CLIENT_TABS = [['client-detail', 'Overview', 'clients'], ['social-accounts', 'Social Accounts', 'clients'], ['fb-ig-manager', 'Facebook + Instagram', 'clients'], ['calendar', 'Calendar'], /* APPROVAL-SKIP ['approvals', 'Approvals'],  */['campaigns', 'Campaigns'], ['leads', 'Leads'], ['payments', 'Payments']];
   window.K360 = ({ title, clientId, agencyId }) => {
     const tabs = agencyId ? MENU.filter((m) => !['agencies', 'billing', 'platform-invoices'].includes(m.key)).map((m) => [m.key, m.label]) : CLIENT_TABS.filter(([k, , m]) => K.can(m || k));
     const el = KUI.el(`<div class="k360" role="dialog" aria-modal="true"><div class="k-tabs"><b>${esc(title)} · 360</b>${clientId && !K.viewOnly ? '<button data-int style="margin-left:auto">Set up integrations</button>' : ''}<button data-x>Close</button></div><div class="k-tabs" data-sum></div><div class="k-tabs">${tabs.map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('')}</div><iframe title="360 data"></iframe></div>`);
@@ -145,7 +145,7 @@
       };
       pick.querySelector('input').onchange = (e) => { const { colors, ...rest } = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...rest, primary: e.target.value })); K.log('Brand colour changed', e.target.value, agencyId); open(tabs[0][0]); };
     }
-    if (clientId) Promise.all([['social-accounts', 'Accounts'], ['campaigns', 'Campaigns'], ['leads', 'Leads'], ['approvals', 'Approvals']].map(([p, l]) => api.getPage('/api/' + p, { clientId, size: 1 }).then((r) => `<span class="chip">${l}: <b>${r.totalElements ?? 0}</b></span>`, () => ''))).then((h) => (el.querySelector('[data-sum]').innerHTML = h.join('')));
+    if (clientId) Promise.all([['social-accounts', 'Accounts'], ['campaigns', 'Campaigns'], ['leads', 'Leads'] /* APPROVAL-SKIP , ['approvals', 'Approvals'] */].map(([p, l]) => api.getPage('/api/' + p, { clientId, size: 1 }).then((r) => `<span class="chip">${l}: <b>${r.totalElements ?? 0}</b></span>`, () => ''))).then((h) => (el.querySelector('[data-sum]').innerHTML = h.join('')));
   };
 
   addEventListener('DOMContentLoaded', () => {

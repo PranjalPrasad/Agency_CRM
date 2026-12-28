@@ -15,7 +15,7 @@
   async function load() {
     try {
       const d = await KunashApi.get('/api/dashboard/summary');
-      $('kpis').innerHTML = kc('Active clients', d.activeClients, 'users', 'clients.html') + kc('Posts this week', d.postsThisWeek, 'calendar', 'calendar.html?view=week') + kc('Pending approvals', d.pendingApprovals, 'approve', 'approvals.html') + kc('Leads this month', d.leadsThisMonth, 'target', 'leads.html') + kc('Published this month', d.publishedThisMonth, 'megaphone', 'calendar.html');
+      $('kpis').innerHTML = kc('Active clients', d.activeClients, 'users', 'clients.html') + kc('Posts this week', d.postsThisWeek, 'calendar', 'calendar.html?view=week') + /* APPROVAL-SKIP kc('Pending approvals', d.pendingApprovals, 'approve', 'approvals.html') +  */kc('Leads this month', d.leadsThisMonth, 'target', 'leads.html') + kc('Published this month', d.publishedThisMonth, 'megaphone', 'calendar.html');
 
       const w = d.weeklyLeads || [], max = Math.max(1, ...w.map((x) => x.value));
       $('bar').innerHTML = w.length ? `<div class="bars">${w.map((x) => `<div><b>${x.value}</b><i style="height:${(x.value / max) * 78}%"></i>${new Date(x.date + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short' })}</div>`).join('')}</div>` : empty;

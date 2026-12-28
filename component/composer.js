@@ -71,7 +71,7 @@
     function stepper() { $('cs').innerHTML = STEPS.map((s, n) => `<div class="k-step ${n === S.step ? 'on' : n < S.step ? 'done' : ''}" ${n === S.step ? 'aria-current="step"' : ''}><b>${n < S.step ? '✓' : n + 1}</b>${s}</div>`).join(''); }
     function foot() {
       const last = S.step === 3; $('cf').innerHTML = (S.step ? '<button class="btn" data-a="back">Back</button>' : (o.close ? '<button class="btn" data-a="cancel">Cancel</button>' : '')) +
-        (last ? `<button class="btn" data-a="DRAFT">Save draft</button><button class="btn" data-a="APPROVAL">Send for approval</button>${KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE') ? `<button class="btn primary" data-a="SCHEDULE">${S.publishNow ? 'Publish now' : 'Schedule'}</button>` : ''}` : '<button class="btn primary" data-a="next">Next</button>');
+        (last ? `<button class="btn" data-a="DRAFT">Save draft</button>${/* APPROVAL-SKIP '<button class="btn" data-a="APPROVAL">Send for approval</button>' */ ''}${KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE') ? `<button class="btn primary" data-a="SCHEDULE">${S.publishNow ? 'Publish now' : 'Schedule'}</button>` : ''}` : '<button class="btn primary" data-a="next">Next</button>');
     }
     $('cf').onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a || S.busy) return; if (a === 'cancel') o.close(); else if (a === 'back') go(S.step - 1); else if (a === 'next') { const bad = validate(S.step); if (!Object.keys(bad).length) go(S.step + 1); } else submit(a); };
     function go(n) { S.step = Math.max(0, Math.min(3, n)); stepper(); pane(); foot(); }
@@ -190,7 +190,7 @@
           <div class="err" data-e="quota" style="color:var(--fail-fg);font-size:11px"></div><div class="field"><div class="err" data-e="media"></div></div>
           <div class="field"><div class="row between"><label for="pn">Publish now</label><span class="switch"><input type="checkbox" id="pn" ${S.publishNow ? 'checked' : ''}><i></i></span></div></div>
           <div class="field ${S.publishNow ? 'hidden' : ''}" id="wf"><label for="when">Date and time <span class="req">*</span></label><input class="input" id="when" type="datetime-local" value="${esc(S.local)}"><div class="help">Time zone: ${esc(tz())} (${esc(KTime.label(tz()))}). This is the client's time zone.</div><div class="err" data-e="when"></div></div>
-          <div class="sec">Team and approval</div><div class="g3">${lab('assigneeId', 'Assigned to', sel('assigneeId', [['', 'Unassigned'], ...S.users.map((u) => [u.id, u.name])]))}${lab('priority', 'Priority', sel('priority', [['LOW', 'Low'], ['MEDIUM', 'Medium'], ['HIGH', 'High']]))}${lab('approvalDue', 'Approval needed by', inp('approvalDue', '', 'date'))}</div>
+          <div class="sec">Team</div><div class="g3">${lab('assigneeId', 'Assigned to', sel('assigneeId', [['', 'Unassigned'], ...S.users.map((u) => [u.id, u.name])]))}${lab('priority', 'Priority', sel('priority', [['LOW', 'Low'], ['MEDIUM', 'Medium'], ['HIGH', 'High']]))}${/* APPROVAL-SKIP lab('approvalDue', 'Approval needed by', inp('approvalDue', '', 'date')) */ ''}</div>
           ${lab('notes', 'Internal notes', area('notes', 'Not visible to the client'))}`;
         $('pn').onchange = (e) => { S.publishNow = e.target.checked; $('wf').classList.toggle('hidden', S.publishNow); touch(); };
         const w = $('when'); w.oninput = () => { S.local = w.value; touch(); err('when', ''); preview(); };
@@ -201,7 +201,7 @@
           <div class="sumrow"><span class="muted">Caption</span><b style="text-align:right;max-width:60%">${esc(S.caption.slice(0, 90) || '-')}${S.caption.length > 90 ? '...' : ''}</b></div><div class="sumrow"><span class="muted">Media</span><b>${S.media.length} file(s)</b></div>
           <div class="sumrow" style="border:0"><span class="muted">When</span><b>${S.publishNow ? 'Right away' : S.local ? esc(KUI.dateTime(KTime.zonedToUtc(S.local, tz()), tz())) + ' ' + esc(KTime.label(tz())) : 'Not set'}</b></div></div>
           ${['title', 'link', 'hashtags', 'approvalDue', 'content'].map((k) => `<div class="field"><div class="err" data-e="${k}"></div></div>`).join('')}<div class="field"><div class="err" data-e="caption"></div></div><div class="field"><div class="err" data-e="channels"></div></div><div class="field"><div class="err" data-e="media"></div></div><div class="field"><div class="err" data-e="quota"></div></div><div class="field"><div class="err" data-e="when"></div></div>
-          <p class="caption">Draft keeps it private. Send for approval shares it with the client. Schedule publishes at the chosen time.</p><div class="k-prog hidden" id="up"><i></i></div>`;
+          <p class="caption">Draft keeps it private. Schedule publishes at the chosen time.</p><div class="k-prog hidden" id="up"><i></i></div>`;
       }
     }
     function list() {

@@ -10,7 +10,7 @@
     [['connect instagram', 'instagram', 'facebook', 'connect account'], 'To connect Instagram:\n1. Open **Social Accounts** and pick the client.\n2. Click **Connect Facebook + Instagram**.\n3. Make sure Instagram is a Business or Creator account linked to a Facebook Page.'],
     [['schedule', 'post', 'composer'], 'To schedule a post:\n1. Open **Content Calendar** and click **Add New Post**.\n2. Add caption and media, pick channels.\n3. Choose date and time, then **Schedule**.'],
     [['import', 'excel', 'csv'], 'Use the **Import** button on Clients, Leads or Content Calendar. Download the template first, fill it in, then upload it.'],
-    [['approval', 'approve'], 'Send a post or the whole month for approval. The client gets a secure link and can approve or request changes. Track it under **Approvals**.'],
+    /* APPROVAL-SKIP [['approval', 'approve'], 'Send a post or the whole month for approval. The client gets a secure link and can approve or request changes. Track it under **Approvals**.'], */
     [['billing', 'plan', 'limit', 'upgrade'], 'Check usage and upgrade under **Billing & Plan**. Limits cover active clients, staff users, social accounts, posts and storage.'],
     [['failed', 'fail', 'error'], 'A failed post shows the reason in its detail panel. Fix the issue (often an expired connection) and press **Retry**.']
   ];
@@ -26,7 +26,7 @@
     const t = text.toLowerCase(); const hit = FAQ.find(([k]) => k.some((w) => t.includes(w)));
     await new Promise((r) => setTimeout(r, 500));
     if (helpOnly) return { reply: /suspend/.test(t) ? 'A suspended workspace is read-only. Please contact your agency admin.' : 'Enter your email and password on the sign-in form. Use **Forgot password** if you need a reset link.', suggestions: [] };
-    return { reply: hit ? hit[1] : 'I can help with clients, social accounts, scheduling, approvals and billing. Try one of the suggestions below.', suggestions: hit ? [] : CHIPS.default };
+    return { reply: hit ? hit[1] : 'I can help with clients, social accounts, scheduling and billing. Try one of the suggestions below.', suggestions: hit ? [] : CHIPS.default };
   }
 
   const md = (s) => '<p>' + esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
