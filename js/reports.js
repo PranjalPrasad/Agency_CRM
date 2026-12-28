@@ -99,7 +99,12 @@
     if (!DEMO) return KunashApi.download(`/api/reports/${r.id}/pdf`, {}, `${r.name}.pdf`);
     const w = window.open('', '_blank'); if (!w) throw new Error('Allow pop-ups to save the PDF.');
     w.document.write(`<title>${esc(r.name)}</title><link rel="stylesheet" href="${new URL('css/app.css', location.href)}"><link rel="stylesheet" href="${new URL('css/reports.css', location.href)}"><body>${await htmlOf(r)}`);
-    w.document.close(); w.onload = () => w.print();
+    w.document.close(); w.onload = () => {
+      const ag = window.KAccess?.agency(), b = JSON.parse((ag && ag.id !== 'hq' && localStorage.getItem('kunash.branding.' + ag.id)) || '{}'), c = b.primary || '#E8630A';
+      w.document.head.insertAdjacentHTML('beforeend', `<style>body{padding:24px}th{background:${c}!important;color:#fff!important}h1,h2,h3{color:${c}}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`);
+      w.document.body.insertAdjacentHTML('afterbegin', `<header style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid ${c};padding-bottom:12px;margin-bottom:18px">${b.logoUrl ? `<img src="${b.logoUrl}" style="max-height:56px">` : `<b style="font-size:20px">${esc(ag?.name || 'Kunash')}</b>`}<span>${esc(r.name)}</span></header>`);
+      w.print();
+    };
   }
   const emails = { name: 'recipients', label: 'Recipients', type: 'tags', required: true, help: 'Type an email and press Enter', validate: (v) => (mailOk(v) ? '' : 'Every recipient must be a valid email.') };
   const send = (r) => KModal.form({ title: 'Send by email', subtitle: r.name, icon: 'mail', submitLabel: DEMO ? 'Mark as sent' : 'Send report', successMessage: DEMO ? 'Demo: marked as sent, no email went out' : 'Report sent', fields: [emails, { name: 'message', label: 'Message (optional)', type: 'textarea' }],

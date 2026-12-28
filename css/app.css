@@ -51,7 +51,7 @@ main#page{margin-left:var(--sidebar-w);padding:24px;display:flex;flex-direction:
 .k-group.closed .k-items{display:none}
 .k-link{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;margin:2px 0;border-radius:var(--r-ctl);color:var(--ink-600);font-weight:600;transition:background .18s ease,color .18s ease}
 .k-link:hover{background:var(--brand-50);text-decoration:none;color:var(--ink-900)}
-.k-link.active{background:var(--brand-100);color:var(--brand-600)}
+.k-link.active,.k-link.active:hover{background:var(--brand-500);color:#fff}
 .k-foot{padding:14px 10px 0;font-size:12.5px;color:var(--ink-400)}
 .k-scrim{display:none}
 
@@ -67,7 +67,7 @@ main#page{margin-left:var(--sidebar-w);padding:24px;display:flex;flex-direction:
 .k-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--brand-100);color:var(--brand-600);display:grid;place-items:center;font-weight:700;border:2px solid var(--card-solid);overflow:hidden}
 .k-menu-wrap{position:relative}
 .k-pop{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:var(--card-solid);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;z-index:60;animation:pop .18s ease}
-.k-pop a,.k-pop button.item{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;color:var(--ink-900);text-align:left}
+.k-pop a,.k-pop button.item{display:flex;gap:10px;justify-content:flex-start;align-items:center;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;color:var(--ink-900);text-align:left}
 .k-pop a:hover,.k-pop button.item:hover{background:var(--brand-50);text-decoration:none}
 .k-pop .head{padding:8px 12px;font-weight:700}
 .k-pop .empty{padding:18px 12px;text-align:center;color:var(--ink-400)}
@@ -158,9 +158,14 @@ table.k-table{width:100%;border-collapse:separate;border-spacing:0;min-width:640
 .k-chips{display:flex;gap:6px;flex-wrap:wrap}.k-chips button,.k-tag{height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card-solid);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .k-chips button[aria-pressed="true"]{background:var(--brand-100);border-color:var(--brand-500);color:var(--brand-600)}
 .k-tags{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card-solid)}.k-tags input{border:0;outline:0;flex:1;min-width:80px;background:none;color:inherit;font:inherit;height:28px}
-.k-toasts{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.k-toasts{position:fixed;right:20px;top:84px;z-index:1100;display:flex;flex-direction:column;gap:10px;pointer-events:none}
 .k-toast{pointer-events:auto;display:flex;gap:10px;align-items:center;min-width:260px;max-width:380px;padding:12px 16px;border-radius:16px;background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--shadow);animation:up .24s ease;font-weight:600}
-.k-toast.success .ic{color:var(--ok-fg)}.k-toast.error .ic{color:var(--fail-fg)}.k-toast.info .ic{color:var(--sched-fg)}
+.k-toast{width:340px;max-width:calc(100vw - 24px);align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;border-left:4px solid var(--sched-fg);font-weight:500;font-size:13px}
+.k-toast.success{border-left-color:var(--ok-fg)}.k-toast.error{border-left-color:var(--fail-fg)}
+.k-toast .ti{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--brand-50);color:var(--sched-fg)}
+.k-toast.success .ti{background:var(--ok-bg);color:var(--ok-fg)}.k-toast.error .ti{background:var(--fail-bg);color:var(--fail-fg)}
+.k-toast .tx{flex:1;min-width:0;display:grid;gap:2px;align-self:center;overflow-wrap:anywhere}.k-toast .tx b{font-size:14px}
+.k-toast .tc{flex:none;border:0;background:none;padding:2px;color:var(--ink-400);cursor:pointer}
 .k-confetti{position:fixed;inset:0;pointer-events:none;z-index:210;overflow:hidden}.k-confetti i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
 .k-success{text-align:center;padding:24px 8px}.k-success .tick{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok-fg);display:grid;place-items:center;margin:0 auto 12px}
 .k-cmd{width:560px;max-width:100%;background:var(--card-solid);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(31,41,55,.22);animation:up .24s ease}

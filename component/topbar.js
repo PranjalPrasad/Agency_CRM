@@ -17,7 +17,6 @@
         <div class="k-menu-wrap"><button class="k-ibtn" id="k-bell" aria-label="Notifications" aria-haspopup="true">${KIcon('bell')}<span class="k-dot hidden" id="k-bdot"></span></button><div class="k-pop hidden" id="k-bpop" role="menu"></div></div>
         <div class="k-menu-wrap"><button class="k-avatar" id="k-ava" aria-label="Account menu" aria-haspopup="true">${esc(KUI.initials(user.name))}</button>
           <div class="k-pop hidden" id="k-apop" role="menu"><div class="head">${esc(user.name || '')}<div class="caption">${esc(user.email || '')}</div></div>
-            <a href="agency-profile.html">${KIcon('building')}Agency Profile</a>
             <button class="item" id="k-logout">${KIcon('logout')}Logout</button></div></div>
       </div>
     </header>`;

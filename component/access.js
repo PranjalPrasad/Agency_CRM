@@ -42,7 +42,12 @@
     viewOnly: isSuper && tid !== 'hq',
     clientId: ctx.clientId || (/^CLIENT_/.test(me.role) ? me.clientId : null),
     agency: (id = tid) => db().agencies.find((a) => a.id === id),
-    update(id, patch) { const d = db(); Object.assign(d.agencies.find((a) => a.id === id), patch); put(d); },
+    update(id, patch) {
+      const d = db(), a = d.agencies.find((x) => x.id === id);
+      if (('planId' in patch && patch.planId !== a.planId) || ('expiresAt' in patch && patch.expiresAt !== a.expiresAt)) /* plan history */
+        a.history = [{ at: new Date().toISOString(), plan: PLANS[patch.planId || a.planId]?.name, till: patch.expiresAt || a.expiresAt }, ...(a.history || [])];
+      Object.assign(a, patch); put(d);
+    },
     modules: (a) => [...new Set([...(a?.modules || PLANS[a?.planId || 3].modules), 'billing', 'platform-invoices'])],
     expired: (a = K.agency()) => !!a && a.id !== 'hq' && (a.status === 'SUSPENDED' || (!!a.expiresAt && Date.now() > endOf(a.expiresAt))),
     perms: (a, role) => a?.roles?.[role] || DEFAULTS[role] || {},

@@ -69,10 +69,14 @@ window.DEMO = true;
     return { id: i + 1, clientId: (g % 6) + 1, clientName: c, name: socLabel(c, platform), handle: socHandle(c), platform, status, connectedBy: PP[by], connectedById: by + 1,
       createdAt: at(-60 + i * 2), expiresAt: status === 'NEEDS_RECONNECT' ? at(-3) : at(status === 'EXPIRING' ? 4 : 30 + i), lastSyncAt: at(0, 6 + (i % 5)) };
   });
-  const socSave = () => { keep('demo.social', soc); D['social-accounts'] = soc; }; D['social-accounts'] = soc;
+  const socSave = () => { keep('demo.social', soc); D['social-accounts'] = soc.filter(platOk); }; D['social-accounts'] = soc;
+  /* band platform ka data totals mein bhi na gine */
+  const platOk = (r) => { const off = ['INSTAGRAM', 'FACEBOOK', 'LINKEDIN'], mine = JSON.parse(localStorage.getItem('demo.platforms') || '{}')[r.clientId] || window.KAccess?.agency()?.platforms; return !mine || !off.includes(r.platform) || mine.includes(r.platform); };
+  D['social-accounts'] = soc.filter(platOk);
+  for (let i = posts.length - 1; i >= 0; i--) if (!platOk(posts[i])) posts.splice(i, 1);
   const socNext = () => soc.reduce((m, r) => Math.max(m, r.id), 0) + 1;
   const socAdd = (c, platform, extra = {}) => { soc.unshift({ id: socNext(), clientId: c.id, clientName: c.name, name: socLabel(c.name, platform), handle: socHandle(c.name), platform, status: 'CONNECTED', connectedBy: PP[0], connectedById: 1, createdAt: at(0), expiresAt: at(60), lastSyncAt: at(0), ...extra }); };
-  const socScope = (q) => { const term = (q.get('q') || '').toLowerCase(); return soc.filter((r) => (!q.get('clientId') || String(r.clientId) === q.get('clientId')) && (!q.get('platform') || r.platform === q.get('platform')) && (!q.get('status') || r.status === q.get('status')) && (!q.get('connectedById') || String(r.connectedById) === q.get('connectedById')) && (!term || [r.name, r.clientName, r.connectedBy, r.handle].join(' ').toLowerCase().includes(term))); };
+  const socScope = (q) => { const term = (q.get('q') || '').toLowerCase(); return soc.filter(platOk).filter((r) => (!q.get('clientId') || String(r.clientId) === q.get('clientId')) && (!q.get('platform') || r.platform === q.get('platform')) && (!q.get('status') || r.status === q.get('status')) && (!q.get('connectedById') || String(r.connectedById) === q.get('connectedById')) && (!term || [r.name, r.clientName, r.connectedBy, r.handle].join(' ').toLowerCase().includes(term))); };
   function socialApi(p, q, method, body) {
     let m;
     if (p === 'social-accounts' && method === 'GET') {
@@ -329,7 +333,7 @@ window.DEMO = true;
     if (/options$/.test(p)) return (p.startsWith('users') ? D.users : p.startsWith('clients') ? D.clients : D.campaigns).map((r) => ({ id: r.id, name: r.name }));
     if (p === 'dashboard/summary' && q.get('clientId')) { const mine = posts.filter((x) => String(x.clientId) === q.get('clientId')); return { activeClients: 1, postsThisWeek: mine.filter((x) => x.scheduledAt >= at(0, 0) && x.scheduledAt < at(7)).length, pendingApprovals: apps.filter((x) => x.status === 'PENDING' && String(x.clientId) === q.get('clientId')).length, leadsThisMonth: D.leads.filter((x) => String(x.clientId) === q.get('clientId')).length, publishedThisMonth: mine.filter((x) => x.status === 'PUBLISHED').length, upcomingPosts: mine.filter((x) => x.scheduledAt > at(0, 0)).slice(0, 6) }; }
     if (p === 'dashboard/summary') return { weeklyLeads: [12, 19, 15, 24, 18, 27, 11].map((v, i) => ({ date: day(i - 6), value: v })), postStatus: [['Scheduled', 18], ['In approval', 7], ['Published', 32], ['Draft', 9]].map(([label, value]) => ({ label, value })), publishedThisMonth: 32, activeClients: 5, postsThisWeek: 18, pendingApprovals: 4, leadsThisMonth: 126, upcomingPosts: posts.filter((x) => x.scheduledAt > at(0, 0)).slice(0, 6), recentActivity: PP.map((u, i) => ({ user: u, text: 'updated ' + CAP[i], at: at(-i) })), campaignSpend: { byCurrency: [{ currency: 'INR', spend: 128000, budget: 200000 }] } };
-    if (p === 'posts') return posts.filter((x) => (!q.get('clientId') || String(x.clientId) === q.get('clientId')) && (!q.get('channel') || x.platform === q.get('channel')) && (!q.get('status') || x.status === q.get('status')));
+    if (p === 'posts') return posts.filter((x) => (!q.get('clientId') || String(x.clientId) === q.get('clientId')) && (!q.get('channel') || x.platform === q.get('channel') || (x.channels || []).some((c) => c.platform === q.get('channel'))) && (!q.get('status') || x.status === q.get('status')));
     if (p === 'posts/days') return posts.map((x) => x.scheduledAt.slice(0, 10));
     if (p === 'calendar/side') return { bestMonth: { label: 'November', posts: 64 }, activeCampaigns: 6, reminders: [{ kind: 'APPROVAL', message: '4 posts are waiting for approval', href: 'approvals.html' }, { kind: 'TOKEN', message: 'Instagram token expires in 3 days', href: 'social-accounts.html' }, { kind: 'FAILED', message: '1 post failed to publish' }] };
     if (p === 'clients/summary') return { total: 6, active: 5, paused: 1, delayed: 1 };

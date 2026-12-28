@@ -22,6 +22,8 @@
 .emoji{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border:1px solid var(--line);border-radius:10px}.emoji button{width:32px;height:32px;border:0;background:none;font-size:18px}
 .count{font-size:12px;color:var(--ink-600)}.count.bad{color:var(--fail-fg);font-weight:700}
 .chrow{display:flex;gap:8px;flex-wrap:wrap}
+.pfcard{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:0;min-width:0}
+.pfcard legend{display:flex;gap:8px;align-items:center;font-weight:700;padding:0 6px}.pfcard .wide{grid-column:1/-1}
 .chbtn{display:flex;gap:8px;align-items:center;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card-solid);font-weight:600}
 .chbtn[aria-pressed="true"]{border-color:var(--brand-500);background:var(--brand-100)}
 .sumrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.sumrow b{text-align:right;overflow-wrap:anywhere;min-width:0}
@@ -38,4 +40,4 @@
 .k-dlg .cmp-main,.k-dlg .cmp-prev{border:0;border-radius:0;box-shadow:none}
 .k-dlg .cmp-main{border-right:1px solid var(--line)}
 .k-dlg .cmp-pane{grid-auto-rows:max-content}
-@media(min-width:901px){.k-dlg .cmp-prev{position:static}}
+@media(min-width:901px){.k-dlg .cmp-prev{position:static}}.pfcard .textarea{min-height:64px}

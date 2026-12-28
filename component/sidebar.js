@@ -1,7 +1,7 @@
 /* component/sidebar.js : ek hi menu sabke liye (super admin, agency, client), role ke hisab se filter */
 (function () {
   const K = KAccess, api = KunashApi, esc = KUI.esc, P = window.PAGE || {}, user = api.user(), ag = K.agency() || { name: 'Agency', id: K.tid };
-  const bare = String(P.key).replace(/^portal-/, ''), key = { creatives: 'composer', media: 'composer', home: 'dashboard' }[bare] || bare;
+  const bare = String(P.key).replace(/^portal-/, ''), key = { creatives: 'composer', media: 'composer', home: 'dashboard', 'social-accounts': 'clients', 'fb-ig-manager': 'clients' }[bare] || bare;
   const embed = !!K.ctx.embed, paused = K.expired();
   if (!embed && user.role) localStorage.setItem('brandAgency', user.role === 'SUPER_ADMIN' ? 'hq' : ag.id); /* login page isi brand mein khulega */
   if (K.viewOnly) { const o = api.agency.bind(api); api.agency = () => ({ ...o(), id: ag.id, name: ag.name, logoUrl: '', logoPath: null, colors: null }); }
@@ -32,7 +32,8 @@
     const path = f === 'upload' ? a[1] : a[0];
     if (path.includes('/api/auth/') || path.endsWith('/preview')) return o(...a);
     const mod = modOf(path), act = f === 'del' || /delete|deactivate/.test(path) ? 'delete' : /decision|\/status$/.test(path) ? 'approve' : f === 'post' && !/\/\d+/.test(path) ? 'create' : 'edit';
-    const why = K.viewOnly ? 'Super admin can only view agency data.' : K.expired() && mod !== 'billing' ? 'Plan expired. Recharge to continue.' : !K.can(mod, act) ? 'Your role does not allow this.' : '';
+    const own = user.role === 'CLIENT_ADMIN' && path.includes('social-accounts/connect/') && a[1]?.clientId === user.clientId && !K.expired(); /* client apna account jode */
+    const why = own ? '' : K.viewOnly ? 'Super admin can only view agency data.' : K.expired() && mod !== 'billing' ? 'Plan expired. Recharge to continue.' : !K.can(mod, act) ? 'Your role does not allow this.' : '';
     if (why) throw new Error(why);
     if (path === '/api/roles/permissions') { K.update(K.tid, { roles: a[1].roles, labels: a[1].labels }); K.log('Roles changed', Object.keys(a[1].roles).join(', ')); return {}; }
     const res = await o(...a), line = `${mod}|${act}|${path}|${Math.floor(Date.now() / 1000)}`;
@@ -66,10 +67,22 @@
   document.getElementById('k-toggle').onclick = () => { if (innerWidth <= 640) return document.body.classList.remove('nav-open'); localStorage.setItem('kunash.nav.mini', document.body.classList.toggle('nav-mini') ? '1' : '0'); };
   root.querySelectorAll('.k-group-btn').forEach((b) => (b.onclick = () => b.parentElement.classList.toggle('closed')));
 
+  /* page badalne par sidebar wahi ruke, aur current module hamesha dikhe */
+  const side = root.querySelector('.k-sidebar'), current = side.querySelector('.k-link.active');
+  current?.setAttribute('aria-current', 'page');
+  const showCurrent = () => {
+    side.scrollTop = +sessionStorage.getItem('kunash.nav.scroll') || 0;
+    if (!current) return;
+    const s = side.getBoundingClientRect(), c = current.getBoundingClientRect();
+    if (s.height && (c.top < s.top || c.bottom > s.bottom)) side.scrollTop += c.top - s.top - (s.height - c.height) / 2;
+  };
+  showCurrent(); addEventListener('load', showCurrent, { once: true });
+  side.addEventListener('scroll', () => sessionStorage.setItem('kunash.nav.scroll', side.scrollTop), { passive: true });
+
   /* ---- styles: tabs, overlay, calendar colours ---- */
   const COLORS = [['published', 'Posted', '#dc2626'], ['scheduled', 'Scheduled', '#2563eb'], ['draft', 'Draft', '#6b7280'], ['in_approval', 'Waiting approval', '#ca8a04'], ['approved', 'Approved', '#16a34a'], ['publishing', 'Publishing', '#7c3aed'], ['failed', 'Failed', '#111827']];
   document.head.appendChild(document.createElement('style')).textContent = `.k-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}.k-tabs a,.k-tabs button{padding:7px 13px;border-radius:10px;border:1px solid var(--brand-500);color:var(--brand-600);background:transparent;cursor:pointer}.k-tabs .on{background:var(--brand-500);color:#fff}
-  .k360{position:fixed;inset:0;z-index:999;background:var(--card-solid);color:var(--ink-900);display:flex;flex-direction:column;padding:14px;overflow:auto}.k360 .k-tabs:first-child{border-bottom:1px solid var(--brand-500);padding-bottom:12px}.k360 .k-tabs:first-child b{font-size:19px}.k360 .k-tabs button.on{background:var(--brand-500);color:#fff}.k-brand img.k-logo{width:100%;max-width:180px;height:auto;max-height:88px;object-fit:contain}.k360[role=dialog]{inset:4vh 4vw;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}.k360 iframe{flex:1;min-height:420px;border:0;width:100%}
+  .k360{position:fixed;inset:0;z-index:999;background:var(--card-solid);color:var(--ink-900);display:flex;flex-direction:column;padding:14px;overflow:auto}.k360 .k-tabs:first-child{border-bottom:1px solid var(--brand-500);padding-bottom:12px}.k360 .k-tabs:first-child b{font-size:19px}.k360 .k-tabs button.on{background:var(--brand-500);color:#fff}.k-brand img.k-logo{width:170px;height:64px;max-width:calc(100% - 40px);max-height:none;object-fit:contain;object-position:left center}.k360[role=dialog]{inset:4vh 4vw;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}.k360 iframe{flex:1;min-height:420px;border:0;width:100%}
   ${COLORS.map(([s, , c]) => `.pill.s-${s},.blk.s-${s}{background:${c}!important;border-color:${c}!important;color:#fff!important}.pill.s-${s} *,.blk.s-${s} *{color:#fff!important}`).join('')}
   .mcell:has(.s-published),.tg-col:has(.s-published){background-color:rgba(220,38,38,.12);box-shadow:inset 0 0 0 2px #dc2626}.mcell:has(.s-published) .n{background:#dc2626;color:#fff}
   ${embed ? '#sidebar-root,#topbar-root,.k-banner,#chatbot-root{display:none!important}main#page{margin-left:0!important}' : ''}`;
@@ -98,6 +111,7 @@
         K.log('Login set', email, agencyId); note.textContent = `Saved. Share: ${new URL('index.html?agency=' + agencyId, location.href).href} | ${email} / ${row.pass}`;
       };
       const key = 'kunash.branding.' + agencyId, old = JSON.parse(localStorage.getItem(key) || '{}');
+      KAgencyExtras(el, agencyId, key, () => open(tabs[0][0]));
       const pick = KUI.el(`<label style="margin-left:auto">Brand colour <input type="color" value="${old.primary || '#e8630a'}"></label>`);
       el.querySelector('[data-x]').before(pick);
       const up = KUI.el('<label>Agency logo <input type="file" accept="image/*" style="max-width:190px"></label>'); pick.after(up);
@@ -123,13 +137,13 @@
           }
           const cut = document.createElement('canvas');
           if (x1 > x0 && y1 > y0) { cut.width = x1 - x0 + 1; cut.height = y1 - y0 + 1; cut.getContext('2d').drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height); }
-          localStorage.setItem(key, JSON.stringify({ name: old.name, primary, logoUrl: (cut.width === x1 - x0 + 1 ? cut : c).toDataURL('image/png') }));
+          localStorage.setItem(key, JSON.stringify({ name: JSON.parse(localStorage.getItem(key) || '{}').name, primary, logoUrl: (cut.width === x1 - x0 + 1 ? cut : c).toDataURL('image/png') }));
           pick.querySelector('input').value = primary; K.log('Logo and brand colour changed', primary, agencyId); open(tabs[0][0]);
           URL.revokeObjectURL(img.src);
         };
         img.src = URL.createObjectURL(file);
       };
-      pick.querySelector('input').onchange = (e) => { const { colors, ...rest } = old; localStorage.setItem(key, JSON.stringify({ ...rest, primary: e.target.value })); K.log('Brand colour changed', e.target.value, agencyId); open(tabs[0][0]); };
+      pick.querySelector('input').onchange = (e) => { const { colors, ...rest } = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...rest, primary: e.target.value })); K.log('Brand colour changed', e.target.value, agencyId); open(tabs[0][0]); };
     }
     if (clientId) Promise.all([['social-accounts', 'Accounts'], ['campaigns', 'Campaigns'], ['leads', 'Leads'], ['approvals', 'Approvals']].map(([p, l]) => api.getPage('/api/' + p, { clientId, size: 1 }).then((r) => `<span class="chip">${l}: <b>${r.totalElements ?? 0}</b></span>`, () => ''))).then((h) => (el.querySelector('[data-sum]').innerHTML = h.join('')));
   };
@@ -137,14 +151,11 @@
   addEventListener('DOMContentLoaded', () => {
     const main = document.querySelector('main'); if (!main) return;
     if (!K.can(key) && P.key !== 'profile') return api.guard();
-    /* branding sirf super admin ke haath mein */
-    if (user.role !== 'SUPER_ADMIN') document.querySelector('[data-h="branding"]')?.remove();
-    if (P.key === 'portal-home' || (P.key === 'dashboard' && K.tid !== 'hq')) document.head.appendChild(document.createElement('style')).textContent = '.kcard{background:linear-gradient(135deg,var(--brand-500),var(--brand-600))!important;border:0!important}.kcard,.kcard *{color:#fff!important}';
-    if (P.key === 'dashboard' && !K.clientId && ['SUPER_ADMIN', 'AGENCY_ADMIN'].includes(user.role)) {
-      const d = K.db(), every = user.role === 'SUPER_ADMIN' && K.tid === 'hq';
-      const rows = d.log.filter((l) => every || l.agencyId === K.tid).slice(0, 50);
-      main.insertAdjacentHTML('beforeend', `<section class="card" style="margin-top:16px"><h2 class="card-title">Activity log</h2><div class="tw" style="max-height:360px;overflow:auto"><table class="tbl"><thead><tr>${['Time', 'Agency', 'Who', 'Role', 'Change', 'Details'].map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((l) => `<tr>${[new Date(l.at).toLocaleString('en-IN'), d.agencies.find((x) => x.id === l.agencyId)?.name, l.who, l.role, l.action, l.detail].map((v) => `<td>${esc(v || '-')}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="6">No activity yet.</td></tr>'}</tbody></table></div></section>`);
+    if (P.key === 'portal-home' && user.role === 'CLIENT_ADMIN') {
+      const c = KUI.el('<button type="button" class="btn primary" style="position:fixed;right:20px;bottom:20px;z-index:50">Connect my social accounts</button>');
+      c.onclick = () => KSetup.open({ clientId: user.clientId, name: user.name }); document.body.append(c);
     }
+    if (P.key === 'portal-home' || (P.key === 'dashboard' && K.tid !== 'hq')) document.head.appendChild(document.createElement('style')).textContent = '.kcard{background:linear-gradient(135deg,var(--brand-500),var(--brand-600))!important;border:0!important}.kcard,.kcard *{color:#fff!important}';
     if (['campaigns', 'analytics'].includes(P.key) && !K.clientId) api.getPage('/api/campaigns', { page: 1, size: 1000 }).then(({ content }) => {
       const by = {};
       content.forEach((c) => { const t = (by[c.clientId] ||= { name: c.clientName, n: 0, active: 0, spend: 0, leads: 0 }); t.n++; t.active += c.status === 'ACTIVE' ? 1 : 0; t.spend += +c.spend || 0; t.leads += +c.leads || 0; });
@@ -159,4 +170,64 @@
     if (paused && !K.viewOnly && !['billing', 'platform-invoices'].includes(key)) document.body.append(KUI.el(`<div class="k360" role="alertdialog" style="justify-content:center;align-items:center;gap:14px;text-align:center"><h2>Your plan has expired</h2><p>Your work is paused and saved. Recharge to continue from where you stopped.</p>${user.role === 'AGENCY_ADMIN' ? '<a class="btn primary" href="billing.html">Recharge now</a>' : '<p>Ask your agency admin to recharge.</p>'}<a href="index.html">Sign in with another account</a></div>`));
   });
   setInterval(() => { if (K.expired() !== paused) location.reload(); }, 30000); /* raat 12 baje apne aap pause */
+})();
+
+/* Agency features: favicon, hex colour, plan history, expiry popup, platforms, company staff */
+(function () {
+  const K = window.KAccess, api = window.KunashApi; if (!K) return;
+  const esc = (s) => KUI.esc(String(s ?? '')), ALL = ['INSTAGRAM', 'FACEBOOK', 'LINKEDIN'];
+  const user = JSON.parse(localStorage.getItem('kunash.session') || 'null')?.user || {};
+
+  window.KAgencyExtras = (el, id, key, reload) => {
+    const a = K.agency(id), brand = () => JSON.parse(localStorage.getItem(key) || '{}'), have = a.platforms || ALL;
+    const box = KUI.el(`<div class="k-tabs" style="flex-wrap:wrap"><label>Hex colour <input class="input" data-hex maxlength="7" placeholder="#145AC8" value="${esc(brand().primary)}" style="width:110px"></label>
+      <b>Platforms</b>${ALL.map((p) => `<label><input type="checkbox" value="${p}" ${have.includes(p) ? 'checked' : ''}> ${p[0] + p.slice(1).toLowerCase()}</label>`).join('')}
+      <details><summary>Plan history</summary>${(a.history || []).map((h) => `<div>${new Date(h.at).toLocaleDateString('en-IN')}: ${esc(h.plan)} till ${esc(h.till)}</div>`).join('') || '<div>No changes yet.</div>'}</details></div>`);
+    el.querySelector('[data-sum]').before(box);
+    box.onchange = (e) => {
+      if (e.target.type === 'checkbox') return K.update(id, { platforms: [...box.querySelectorAll('input:checked')].map((i) => i.value) });
+      const v = e.target.value.trim(); if (!/^#[0-9a-f]{6}$/i.test(v)) return e.target.setCustomValidity('Use a code like #145AC8'), void e.target.reportValidity();
+      const { colors, ...rest } = brand(); localStorage.setItem(key, JSON.stringify({ ...rest, primary: v })); K.log('Brand colour changed', v, id); reload();
+    };
+  };
+
+  /* platforms: client ki choice, warna agency ki */
+  const allowed = () => K.agency()?.platforms || ALL;
+  const ok = (row) => {
+    const mine = JSON.parse(localStorage.getItem('demo.platforms') || '{}')[row?.clientId] || allowed();
+    const p = row?.platform || row?.platforms;
+    return !p || [].concat(p).some((x) => !ALL.includes(x) || mine.includes(x));
+  };
+  const limited = () => !!K.agency()?.platforms || !!localStorage.getItem('demo.platforms');
+  if (api?.getPage) {
+    const prev = api.getPage;
+    api.getPage = async (path, opt = {}, signal) => {
+      if (!limited() || !/\/api\/(social-accounts|posts)/.test(path)) return prev(path, opt, signal);
+      /* poori list filter karke page banao, taaki totals bhi sahi aayein */
+      const all = await prev(path, { ...opt, page: 1, size: 1000 }, signal); if (!all?.content) return all;
+      const rows = all.content.filter(ok), size = opt.size || 10, page = (opt.page || 1) - 1;
+      return { ...all, content: rows.slice(page * size, (page + 1) * size), page, size, totalElements: rows.length, totalPages: Math.ceil(rows.length / size), last: (page + 1) * size >= rows.length };
+    };
+  }
+  const hideOff = () => ALL.filter((p) => !allowed().includes(p)).forEach((p) => document.querySelectorAll(`[data-pt="${p}"], option[value="${p}"]`).forEach((n) => n.remove()));
+
+  document.addEventListener('DOMContentLoaded', () => {
+    hideOff(); new MutationObserver(hideOff).observe(document.body, { childList: true, subtree: true });
+    const ag = K.agency(), main = document.querySelector('main'); if (!ag || !main) return;
+    if (ag.id !== 'hq') {
+      const logo = JSON.parse(localStorage.getItem('kunash.branding.' + ag.id) || '{}').logoUrl;
+      if (logo) { document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove()); document.head.insertAdjacentHTML('beforeend', `<link rel="icon" href="${logo}">`); }
+      const left = ag.expiresAt ? Math.ceil((K.endOf(ag.expiresAt) - Date.now()) / 864e5) : 99;
+      if (user.role !== 'SUPER_ADMIN' && left > 0 && left <= 7) {
+        const msg = `Your plan expires ${left === 1 ? 'today at midnight' : `in ${left} days`}.`, pay = user.role === 'AGENCY_ADMIN' ? '<a class="btn primary" href="billing.html">Pay and renew</a>' : 'Ask your agency admin to renew.';
+        main.insertAdjacentHTML('afterbegin', `<div class="card" role="alert" style="border:2px solid var(--brand-500);margin-bottom:14px"><b>${msg}</b> ${pay}</div>`);
+        const seen = `plan-pop.${ag.id}.${new Date().toDateString()}`;
+        if (!sessionStorage.getItem(seen) && !K.ctx.embed) {
+          sessionStorage.setItem(seen, 1);
+          const pop = KUI.el(`<div role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:1002;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><div class="card" style="background:var(--card-solid);text-align:center;max-width:380px"><h2>${msg}</h2><p>${pay}</p><button class="btn" data-x>Later</button></div></div>`);
+          pop.querySelector('[data-x]').onclick = () => pop.remove(); document.body.append(pop);
+        }
+      }
+    }
+  });
 })();

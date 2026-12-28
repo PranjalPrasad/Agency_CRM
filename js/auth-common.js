@@ -15,6 +15,7 @@
     const root = document.documentElement.style, c = b.primary ? KUI.tints(b.primary) : null;
     ['500', '600', '100', '50'].forEach((k) => (c ? root.setProperty('--brand-' + k, c[k]) : root.removeProperty('--brand-' + k)));
     if (c) root.setProperty('--page-to', c[50]); else root.removeProperty('--page-to');
+    if (b.logoUrl) document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove()), document.head.insertAdjacentHTML('beforeend', `<link rel="icon" href="${b.logoUrl}">`);
     document.querySelectorAll('.au-brand img').forEach((i) => {
       i.dataset.def ||= i.getAttribute('src'); i.src = b.logoUrl || i.dataset.def;
       Object.assign(i.style, { height: 'auto', width: 'auto', maxHeight: '96px', maxWidth: '240px', borderRadius: '0', objectFit: 'contain' });

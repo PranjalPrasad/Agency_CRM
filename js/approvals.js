@@ -7,7 +7,7 @@
   const when = (d, tz) => (d ? KUI.dateTime(d, tz) : '-');
   const st = { page: 1, size: 10, q: '', status: new URLSearchParams(location.search).get('tab') ?? 'PENDING', clientId: '' }; let seq = 0;
   $('fs').value = st.status;
-  const toast = (message) => KModal.toast({ type: 'success', message });
+  const toast = (message, title) => KModal.toast({ type: 'success', title, message });
   const empty = (t) => `<div class="k-state"><h3>${esc(t)}</h3></div>`;
 
   /* word-level diff for edited captions */
@@ -103,9 +103,19 @@
   }
 
   /* ids = [] matlab saare pending */
+  let reminding = false; /* double click se do reminder na jayein */
   const remind = async (ids) => {
-    try { await KunashApi.post('/api/approvals/remind', { ids }); toast(ids.length > 1 ? `Reminder sent for ${ids.length} items` : 'Reminder sent'); await load(); }
-    catch (e) { KunashApi.showError(e); }
+    if (reminding || !ids.length) return;
+    reminding = true; $('brm').disabled = true;
+    const list = rows.filter((r) => ids.some((id) => String(id) === String(r.id)));
+    const clients = [...new Set(list.map((r) => r.clientName).filter(Boolean))].join(', ');
+    try {
+      await KunashApi.post('/api/approvals/remind', { ids });
+      const what = ids.length > 1 ? `${ids.length} items` : list[0] ? `“${list[0].title}”` : '1 item';
+      toast(clients ? `${what} · ${clients}` : what, window.DEMO ? 'Reminder recorded (demo)' : 'Reminder sent');
+      await load();
+    } catch (e) { KunashApi.showError(e); }
+    finally { reminding = false; $('brm').disabled = false; }
   };
   $('tw').onclick = (e) => {
     if (e.target.id === 'all') $('tw').querySelectorAll('.pick:not(:disabled)').forEach((c) => (c.checked = e.target.checked));

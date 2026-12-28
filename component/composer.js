@@ -10,7 +10,15 @@
   const TYPES = { FACEBOOK: ['POST', 'REEL', 'STORY'], INSTAGRAM: IG_TYPES, LINKEDIN: ['POST'] }, IG_TAGS = 5;
   const tagsOf = (s) => String(s || '').split(/[\s,]+/).filter(Boolean).map((t) => '#' + t.replace(/^#+/, ''));
   const validUrl = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } catch (e) { return false; } };
-  const STEPS = ['Content', 'Media', 'Channels and schedule', 'Review'];
+  const STEPS = ['Content and channels', 'Media', 'Schedule', 'Review'];
+  /* har platform ke apne fields: [key, label, type, placeholder, sirf in formats mein] */
+  const COMMON = [['caption', 'Caption', 'area', 'Empty = main caption', ['POST', 'REEL', 'CAROUSEL']], ['hashtags', 'Hashtags', 'text', 'Empty = main hashtags', ['POST', 'REEL', 'CAROUSEL']], ['firstComment', 'First comment', 'area', 'Empty = main first comment', ['POST', 'REEL', 'CAROUSEL']]];
+  const FIELDS = {
+    FACEBOOK: [...COMMON, ['videoTitle', 'Reel title', 'text', 'Title of the reel', ['REEL']], ['location', 'Location', 'text', 'City or place name', ['POST', 'REEL']]],
+    INSTAGRAM: [...COMMON, ['location', 'Location', 'text', 'City or place name', ['POST', 'REEL', 'CAROUSEL']], ['userTags', 'Tag people', 'text', '@username, @username', ['POST', 'REEL', 'CAROUSEL', 'STORY']], ['collaborators', 'Collaborators (max 3)', 'text', '@username, @username', ['POST', 'REEL', 'CAROUSEL']], ['shareToFeed', 'Also show reel in feed', 'check', '', ['REEL']]],
+    LINKEDIN: [...COMMON, ['visibility', 'Who can see it', 'select', ['PUBLIC', 'CONNECTIONS'], ['POST']], ['linkTitle', 'Link title', 'text', 'Heading on the link card', ['POST']]]
+  };
+  const names = (s) => String(s || '').split(/[\s,]+/).filter(Boolean);
 
   /* ---------- time zone helpers (UTC in, client's zone out) ---------- */
   const parts = (ts, tz) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(ts).map((x) => [x.type, x.value]));
@@ -35,7 +43,9 @@
   function mount(el, o = {}) {
     const P = o.post || {}, S = { step: 0, clientId: P.clientId || o.clientId || '', client: null, caption: P.caption || '', campaignId: P.campaignId || '', media: [], accounts: [], selected: new Set((P.accountIds || []).map(String)), igType: P.channelOptions ? Object.fromEntries(Object.entries(P.channelOptions).map(([k, v]) => [k, v.type])) : {}, local: '', publishNow: false, quota: {}, tab: null, id: P.id || null, campaigns: [], users: [], busy: false, dirty: false };
     S.f = { title: '', objective: '', pillar: '', hashtags: '', link: '', cta: '', utmSource: '', utmMedium: 'social', utmCampaign: '', firstComment: '', altText: '', location: '', assigneeId: '', priority: 'MEDIUM', approvalDue: '', notes: '' };
-    Object.keys(S.f).forEach((k) => { if (P[k]) S.f[k] = Array.isArray(P[k]) ? P[k].join(' ') : P[k]; }); S.f.captions = { ...(P.captions || {}) };
+    Object.keys(S.f).forEach((k) => { if (P[k]) S.f[k] = Array.isArray(P[k]) ? P[k].join(' ') : P[k]; });
+    S.f.platformFields = Object.fromEntries(Object.keys(FIELDS).map((p) => [p, { ...(P.platformFields?.[p] || {}) }]));
+    Object.entries(P.captions || {}).forEach(([p, v]) => { if (v && S.f.platformFields[p]) S.f.platformFields[p].caption ||= v; });
     (P.media || []).forEach((m) => { const it = { key: 'l' + m.id, kind: 'lib', id: m.id, path: m.path, name: m.name, type: m.type, url: '' }; S.media.push(it); KunashApi.blobUrl(m.path).then((u) => { it.url = u; preview(); if (S.step === 1) pane(); }).catch(() => {}); });
     el.innerHTML = `<div class="cmp"><div class="cmp-main"><div class="k-stepper" id="cs"></div><div class="cmp-pane" id="cp"></div><div class="cmp-foot" id="cf"></div></div><aside class="cmp-prev" aria-label="Live preview"><div class="k-chips" id="ct" role="tablist"></div><div id="cv" aria-live="polite"></div></aside></div>`;
     const $ = (id) => el.querySelector('#' + id); let lastKey = 0;
@@ -45,14 +55,17 @@
     const touch = () => { S.dirty = true; };
 
     const linkFor = () => { const f = S.f; if (!validUrl(f.link)) return ''; const u = new URL(f.link); ['source', 'medium', 'campaign'].forEach((k) => { const v = f['utm' + k[0].toUpperCase() + k.slice(1)]; if (v) u.searchParams.set('utm_' + k, v); }); return u.toString(); };
-    const textFor = (p) => [S.f.captions[p] || S.caption, p === 'INSTAGRAM' ? '' : linkFor(), tagsOf(S.f.hashtags).join(' ')].filter(Boolean).join('\n\n');
-    const tagCount = (p) => (textFor(p).match(/#[^\s#]+/g) || []).length + (String(S.f.firstComment).match(/#[^\s#]+/g) || []).length;
+    const own = (p, k) => S.f.platformFields[p]?.[k] || S.f[k] || ''; /* platform ka apna, warna common */
+    const textFor = (p) => [S.f.platformFields[p]?.caption || S.caption, p === 'INSTAGRAM' ? '' : linkFor(), tagsOf(own(p, 'hashtags')).join(' ')].filter(Boolean).join('\n\n');
+    const tagCount = (p) => (textFor(p).match(/#[^\s#]+/g) || []).length + (String(own(p, 'firstComment')).match(/#[^\s#]+/g) || []).length;
     const lab = (k, label, control, help = '') => `<div class="field"><label for="f_${k}">${label}</label>${control}${help ? `<div class="help">${help}</div>` : ''}<div class="err" data-e="${k}"></div></div>`;
     const inp = (k, ph = '', type = 'text') => `<input class="input" id="f_${k}" data-k="${k}" type="${type}" placeholder="${ph}" value="${esc(S.f[k])}">`;
     const area = (k, ph) => `<textarea class="textarea" id="f_${k}" data-k="${k}" rows="2" placeholder="${ph}">${esc(S.f[k])}</textarea>`;
     const sel = (k, list) => `<select class="select" id="f_${k}" data-k="${k}">${list.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(S.f[k]) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
     const opts = (s) => [['', 'Select'], ...s.split(',').map((x) => [x, x])];
-    $('cp').addEventListener('input', (e) => { const { k, o: plat } = e.target.dataset; if (!k && !plat) return; if (k) { S.f[k] = e.target.value; err(k, ''); } else S.f.captions[plat] = e.target.value; touch(); counts(); preview(); });
+    $('cp').addEventListener('input', (e) => { const t = e.target, { k, pf, n } = t.dataset; if (!k && !pf) return;
+      if (k) { S.f[k] = t.value; err(k, ''); } else { S.f.platformFields[pf][n] = t.type === 'checkbox' ? t.checked : t.value; S.tab = pf; err(n, ''); }
+      touch(); counts(); preview(); });
 
     /* ----- stepper + footer ----- */
     function stepper() { $('cs').innerHTML = STEPS.map((s, n) => `<div class="k-step ${n === S.step ? 'on' : n < S.step ? 'done' : ''}" ${n === S.step ? 'aria-current="step"' : ''}><b>${n < S.step ? '✓' : n + 1}</b>${s}</div>`).join(''); }
@@ -69,9 +82,10 @@
       const range = upTo === 'all' ? [0, 1, 2, 3] : [upTo];
       if (range.includes(0)) { if (!S.clientId) E.client = 'Choose a client.'; if (!S.f.title.trim()) E.title = 'Enter a post title.'; if (S.f.link && !validUrl(S.f.link)) E.link = 'Enter a full link starting with https://';
         if (ch.some((a) => a.platform === 'INSTAGRAM') && tagCount('INSTAGRAM') > IG_TAGS) E.hashtags = `Instagram allows up to ${IG_TAGS} hashtags.`;
-        ch.forEach((a) => { if (textFor(a.platform).length > LIMITS[a.platform]) E.caption = `${PL[a.platform][2]} allows up to ${LIMITS[a.platform]} characters.`; }); }
+        ch.forEach((a) => { if (textFor(a.platform).length > LIMITS[a.platform]) E.caption = `${PL[a.platform][2]} allows up to ${LIMITS[a.platform]} characters.`; });
+        if (ch.some((a) => a.platform === 'INSTAGRAM') && names(S.f.platformFields.INSTAGRAM.collaborators).length > 3) E.collaborators = 'Add up to 3 collaborators.';
+        if (!ch.length && action !== 'DRAFT') E.channels = 'Pick at least one channel.'; }
       if (range.includes(2)) {
-        if (!ch.length && action !== 'DRAFT') E.channels = 'Pick at least one channel.';
         const type = (a) => S.igType[a.id] || 'POST';
         if (action !== 'DRAFT') { if (ch.some((a) => (a.platform === 'INSTAGRAM' || type(a) !== 'POST') && !S.media.length)) E.media = 'Add at least one image or video.';
           else if (ch.some((a) => type(a) === 'REEL') && !S.media.some((m) => m.type === 'VIDEO')) E.media = 'A reel needs a video.';
@@ -81,8 +95,8 @@
         if ((upTo === 'all' ? action === 'SCHEDULE' : S.step === 2) && !S.publishNow) { if (!S.local) E.when = 'Choose a date and time.'; else if (new Date(KTime.zonedToUtc(S.local, tz())) < new Date() && action === 'SCHEDULE') E.when = 'Pick a time in the future.'; }
       }
       if (upTo === 'all' && !cap && !S.media.length) E.content = 'Add a caption or media first.';
-      ['client', 'title', 'link', 'hashtags', 'caption', 'channels', 'media', 'quota', 'when', 'approvalDue', 'content'].forEach((k) => err(k, E[k]));
-      if (upTo === 'all') { const first = Object.keys(E)[0]; if (first) { const st = { client: 0, title: 0, link: 0, hashtags: 0, caption: 0, approvalDue: 2, media: 2, channels: 2, quota: 2, when: 2, content: 3 }[first]; if (st !== S.step) go(st); setTimeout(() => Object.keys(E).forEach((k) => err(k, E[k])), 80); } }
+      ['client', 'title', 'link', 'hashtags', 'caption', 'collaborators', 'channels', 'media', 'quota', 'when', 'approvalDue', 'content'].forEach((k) => err(k, E[k]));
+      if (upTo === 'all') { const first = Object.keys(E)[0]; if (first) { const st = { client: 0, title: 0, link: 0, hashtags: 0, caption: 0, collaborators: 0, approvalDue: 2, media: 2, channels: 0, quota: 2, when: 2, content: 3 }[first]; if (st !== S.step) go(st); setTimeout(() => Object.keys(E).forEach((k) => err(k, E[k])), 80); } }
       return E;
     }
 
@@ -106,16 +120,36 @@
       catch (e) { KunashApi.showError(e); }
       if (!S.local) { const d = o.date || (P.scheduledAt ? '' : ''); if (P.scheduledAt) S.local = KTime.utcToZoned(P.scheduledAt, P.timeZone || tz()); else if (d) S.local = `${d}T${o.time || '10:00'}`; }
     }
-    async function quota(a) { try { S.quota[a.id] = await KunashApi.get(`/api/social-accounts/${a.id}/quota`); if (S.step === 2) pane(); } catch (e) { S.quota[a.id] = null; } }
+    async function quota(a) { try { S.quota[a.id] = await KunashApi.get(`/api/social-accounts/${a.id}/quota`); if (S.step === 0) platforms(); } catch (e) { S.quota[a.id] = null; } }
 
     /* ----- panes ----- */
     function counts() { const c = $('counts'); if (!c) return; const list = chosen().length ? chosen() : [{ platform: 'FACEBOOK' }, { platform: 'INSTAGRAM' }, { platform: 'LINKEDIN' }];
       c.innerHTML = [...new Set(list.map((a) => a.platform))].map((p) => `<span class="count ${textFor(p).length > LIMITS[p] || (p === 'INSTAGRAM' && tagCount(p) > IG_TAGS) ? 'bad' : ''}">${PL[p][2]} ${textFor(p).length}/${LIMITS[p]}${p === 'INSTAGRAM' ? `, ${tagCount(p)}/${IG_TAGS} hashtags` : ''}</span>`).join(''); }
+    /* ----- chune hue har platform ka alag section ----- */
+    function platforms() {
+      const box = $('pfbox'); if (!box) return;
+      const ch = chosen(), list = [...new Set(ch.map((a) => a.platform))];
+      box.innerHTML = list.map((pf) => {
+        const accounts = ch.filter((a) => a.platform === pf), types = accounts.map((a) => S.igType[a.id] || 'POST'), v = S.f.platformFields[pf];
+        const format = accounts.map((a) => { const q = pf === 'INSTAGRAM' && S.quota[a.id]; return `<div class="field"><label for="ig${esc(a.id)}">Format: ${esc(a.name)}</label><select class="select" id="ig${esc(a.id)}" data-ig="${esc(a.id)}">${TYPES[pf].map((t) => `<option ${(S.igType[a.id] || 'POST') === t ? 'selected' : ''}>${t}</option>`).join('')}</select>${q ? `<small class="count ${q.used >= q.limit ? 'bad' : ''}">${q.used} of ${q.limit} posts used today</small>` : ''}</div>`; }).join('');
+        const fields = FIELDS[pf].filter((f) => f[4].some((t) => types.includes(t))).map(([n, label, type, ph]) => {
+          const id = `p_${pf}_${n}`, at = `id="${id}" data-pf="${pf}" data-n="${n}"`;
+          if (type === 'check') return `<div class="field wide"><label class="row"><input type="checkbox" ${at} ${v[n] === false ? '' : 'checked'}> ${label}</label></div>`;
+          const control = type === 'area' ? `<textarea class="textarea" ${at} rows="2" placeholder="${ph}">${esc(v[n] || '')}</textarea>`
+            : type === 'select' ? `<select class="select" ${at}>${ph.map((o) => `<option value="${o}" ${v[n] === o ? 'selected' : ''}>${o === 'PUBLIC' ? 'Anyone' : 'Connections only'}</option>`).join('')}</select>`
+            : `<input class="input" ${at} type="text" placeholder="${ph}" value="${esc(v[n] || '')}">`;
+          return `<div class="field ${type === 'area' ? 'wide' : ''}"><label for="${id}">${label}</label>${control}<div class="err" data-e="${n}"></div></div>`;
+        }).join('');
+        return `<fieldset class="pfcard"><legend><span class="plat ${PL[pf][1]}">${PL[pf][0]}</span>${PL[pf][2]}</legend><div class="g2">${format}${fields}</div>${types.includes('STORY') ? '<p class="caption">Stories are published without caption text.</p>' : ''}</fieldset>`;
+      }).join('');
+      box.querySelectorAll('[data-ig]').forEach((s) => (s.onchange = () => { S.igType[s.dataset.ig] = s.value; touch(); platforms(); }));
+    }
     async function pane() {
       const p = $('cp'); p.scrollTop = 0;
       if (S.step === 0) {
         const clients = await KLookup.clients();
         p.innerHTML = `<div class="field"><label for="cl">Client <span class="req">*</span></label><select class="select" id="cl"><option value="">Select a client</option>${clients.map((c) => `<option value="${esc(c.value)}" ${String(c.value) === String(S.clientId) ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select><div class="err" data-e="client"></div></div>
+          <div class="field"><span class="lbl">Post to <span class="req">*</span></span>${S.accounts.length ? `<div class="chrow" id="cr">${S.accounts.map((a) => `<button type="button" class="chbtn" data-id="${esc(a.id)}" aria-pressed="${S.selected.has(String(a.id))}"><span class="plat ${PL[a.platform]?.[1] || ''}">${PL[a.platform]?.[0] || '?'}</span>${esc(a.name)}</button>`).join('')}</div>` : `<p class="muted">${S.clientId ? `No connected accounts for this client. <a href="social-accounts.html?clientId=${encodeURIComponent(S.clientId)}">Connect accounts</a>` : 'Choose a client to see their accounts.'}</p>`}<div class="err" data-e="channels"></div></div>
           <div class="g2">${lab('title', 'Post title <span class="req">*</span>', inp('title', 'Internal name, e.g. Diwali offer'), 'Only your team sees this.')}${lab('objective', 'Objective', sel('objective', opts('Awareness,Engagement,Traffic,Lead generation,Sales')))}
           ${lab('pillar', 'Content pillar', sel('pillar', opts('Promotional,Educational,Entertaining,Festive,Testimonial,Announcement')))}<div class="field"><label for="camp">Campaign</label><select class="select" id="camp"><option value="">No campaign</option>${S.campaigns.map((c) => `<option value="${esc(c.id)}" ${String(c.id) === String(S.campaignId) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
           <div class="field"><label for="cap">Caption</label><textarea class="textarea" id="cap" rows="7" placeholder="Write something your audience will love...">${esc(S.caption)}</textarea><div class="row wrap" id="counts" style="gap:12px"></div><div class="err" data-e="caption"></div>
@@ -123,8 +157,12 @@
           ${lab('hashtags', 'Hashtags', inp('hashtags', '#brand #offer'))}<div class="field"><span class="lbl">Suggested hashtags</span><div class="k-chips" id="hs"><span class="caption">Loading...</span></div></div>
           <div class="sec">Link and tracking</div><div class="g2">${lab('link', 'Destination link', inp('link', 'https://', 'url'), 'Instagram captions do not make links clickable.')}${lab('cta', 'Call to action', sel('cta', opts('Learn more,Shop now,Sign up,Book now,Contact us,Download')))}</div>
           <div class="g3">${lab('utmSource', 'UTM source', inp('utmSource', 'facebook'))}${lab('utmMedium', 'UTM medium', inp('utmMedium'))}${lab('utmCampaign', 'UTM campaign', inp('utmCampaign', 'diwali-sale'))}</div>
-          ${lab('firstComment', 'First comment', area('firstComment', 'Posted as the first comment after publishing'))}`;
-        counts(); const cap = $('cap');
+          ${lab('firstComment', 'First comment', area('firstComment', 'Posted as the first comment after publishing'))}
+          <div class="sec">Platform settings</div><p class="caption">Fill only what should be different on a platform. Empty fields use the common content above.</p><div id="pfbox" style="display:grid;gap:12px"></div>`;
+        platforms(); counts(); const cap = $('cap');
+        const cr = $('cr'); if (cr) cr.onclick = (e) => { const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id; S.selected.has(id) ? S.selected.delete(id) : S.selected.add(id);
+          b.setAttribute('aria-pressed', S.selected.has(id)); const a = S.accounts.find((x) => String(x.id) === id); if (S.selected.has(id) && a.platform === 'INSTAGRAM') { S.igType[a.id] ||= 'POST'; quota(a); }
+          touch(); err('channels', ''); platforms(); counts(); preview(); };
         $('cl').onchange = async (e) => { S.clientId = e.target.value; S.selected.clear(); touch(); await loadClient(); err('client', ''); pane(); preview(); };
         cap.oninput = () => { S.caption = cap.value; touch(); counts(); preview(); err('caption', ''); };
         let target = cap; [cap, $('f_firstComment')].forEach((t) => t.addEventListener('focus', () => (target = t)));
@@ -148,23 +186,18 @@
         $('lib').onclick = () => KMedia.pick({ clientId: S.clientId, max: 10 - S.media.length, onSelect: (items) => { items.forEach((m) => { if (S.media.some((x) => x.id === m.id)) return; const it = { key: 'l' + m.id, kind: 'lib', id: m.id, path: m.path, name: m.name, type: m.type, url: '' }; S.media.push(it); KunashApi.blobUrl(m.thumbPath || m.path).then((u) => { it.url = u; list(); preview(); }).catch(() => {}); }); touch(); list(); preview(); } });
         list();
       } else if (S.step === 2) {
-        const ch = chosen();
-        p.innerHTML = `<div class="field"><span class="lbl">Channels <span class="req">*</span></span>${S.accounts.length ? `<div class="chrow" id="cr">${S.accounts.map((a) => `<button type="button" class="chbtn" data-id="${esc(a.id)}" aria-pressed="${S.selected.has(String(a.id))}"><span class="plat ${PL[a.platform]?.[1] || ''}">${PL[a.platform]?.[0] || '?'}</span>${esc(a.name)}</button>`).join('')}</div>` : `<div class="k-state" style="padding:18px"><p>${S.clientId ? 'No connected accounts for this client.' : 'Choose a client first.'}</p>${S.clientId ? `<a class="btn primary" href="social-accounts.html?clientId=${encodeURIComponent(S.clientId)}">Connect accounts</a>` : ''}</div>`}<div class="err" data-e="channels"></div></div>
-          ${ch.length ? `<div class="g2">${ch.map((a) => { const q = a.platform === 'INSTAGRAM' && S.quota[a.id]; return `<div class="field"><label for="ig${esc(a.id)}">${PL[a.platform][2]} format: ${esc(a.name)}</label><select class="select" id="ig${esc(a.id)}" data-ig="${esc(a.id)}">${TYPES[a.platform].map((t) => `<option ${S.igType[a.id] === t ? 'selected' : ''}>${t}</option>`).join('')}</select>${q ? `<small class="count ${q.used >= q.limit ? 'bad' : ''}">${q.used} of ${q.limit} posts used today</small>` : ''}</div>`; }).join('')}</div>
-          ${[...new Set(ch.map((a) => a.platform))].map((pf) => `<div class="field"><label for="o${pf}">${PL[pf][2]} caption (optional)</label><textarea class="textarea" id="o${pf}" data-o="${pf}" rows="2" placeholder="Leave empty to use the main caption">${esc(S.f.captions[pf] || '')}</textarea></div>`).join('')}` : ''}
+        p.innerHTML = `
           <div class="err" data-e="quota" style="color:var(--fail-fg);font-size:11px"></div><div class="field"><div class="err" data-e="media"></div></div>
           <div class="field"><div class="row between"><label for="pn">Publish now</label><span class="switch"><input type="checkbox" id="pn" ${S.publishNow ? 'checked' : ''}><i></i></span></div></div>
           <div class="field ${S.publishNow ? 'hidden' : ''}" id="wf"><label for="when">Date and time <span class="req">*</span></label><input class="input" id="when" type="datetime-local" value="${esc(S.local)}"><div class="help">Time zone: ${esc(tz())} (${esc(KTime.label(tz()))}). This is the client's time zone.</div><div class="err" data-e="when"></div></div>
-          ${lab('location', 'Location', inp('location', 'City or place name'))}<div class="sec">Team and approval</div><div class="g3">${lab('assigneeId', 'Assigned to', sel('assigneeId', [['', 'Unassigned'], ...S.users.map((u) => [u.id, u.name])]))}${lab('priority', 'Priority', sel('priority', [['LOW', 'Low'], ['MEDIUM', 'Medium'], ['HIGH', 'High']]))}${lab('approvalDue', 'Approval needed by', inp('approvalDue', '', 'date'))}</div>
+          <div class="sec">Team and approval</div><div class="g3">${lab('assigneeId', 'Assigned to', sel('assigneeId', [['', 'Unassigned'], ...S.users.map((u) => [u.id, u.name])]))}${lab('priority', 'Priority', sel('priority', [['LOW', 'Low'], ['MEDIUM', 'Medium'], ['HIGH', 'High']]))}${lab('approvalDue', 'Approval needed by', inp('approvalDue', '', 'date'))}</div>
           ${lab('notes', 'Internal notes', area('notes', 'Not visible to the client'))}`;
-        const cr = $('cr'); if (cr) cr.onclick = (e) => { const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id; S.selected.has(id) ? S.selected.delete(id) : S.selected.add(id); const a = S.accounts.find((x) => String(x.id) === id); if (S.selected.has(id) && a.platform === 'INSTAGRAM') { S.igType[a.id] ||= 'POST'; quota(a); } touch(); err('channels', ''); pane(); preview(); };
-        p.querySelectorAll('[data-ig]').forEach((s) => (s.onchange = () => { S.igType[s.dataset.ig] = s.value; touch(); }));
         $('pn').onchange = (e) => { S.publishNow = e.target.checked; $('wf').classList.toggle('hidden', S.publishNow); touch(); };
         const w = $('when'); w.oninput = () => { S.local = w.value; touch(); err('when', ''); preview(); };
       } else {
         const ch = chosen();
         p.innerHTML = `<div class="card" style="background:var(--brand-50);box-shadow:none"><div class="sumrow"><span class="muted">Client</span><b>${esc(S.client?.name || '-')}</b></div><div class="sumrow"><span class="muted">Channels</span><b>${ch.map((a) => esc(a.name + (a.platform === 'INSTAGRAM' ? ` (${S.igType[a.id] || 'POST'})` : ''))).join(', ') || '-'}</b></div>
-          <div class="sumrow"><span class="muted">Title</span><b>${esc(S.f.title || '-')}</b></div><div class="sumrow"><span class="muted">Objective and pillar</span><b>${esc([S.f.objective, S.f.pillar].filter(Boolean).join(', ') || '-')}</b></div><div class="sumrow"><span class="muted">Link</span><b>${esc(linkFor() || '-')}</b></div><div class="sumrow"><span class="muted">Priority</span><b>${esc(S.f.priority)}</b></div>
+          ${ch.map((a) => `<div class="sumrow"><span class="muted">${PL[a.platform][2]} (${esc(S.igType[a.id] || 'POST')})</span><b>${S.igType[a.id] === 'STORY' ? 'Media only' : esc(textFor(a.platform).slice(0, 70) || '-')}</b></div>`).join('')}<div class="sumrow"><span class="muted">Title</span><b>${esc(S.f.title || '-')}</b></div><div class="sumrow"><span class="muted">Objective and pillar</span><b>${esc([S.f.objective, S.f.pillar].filter(Boolean).join(', ') || '-')}</b></div><div class="sumrow"><span class="muted">Link</span><b>${esc(linkFor() || '-')}</b></div><div class="sumrow"><span class="muted">Priority</span><b>${esc(S.f.priority)}</b></div>
           <div class="sumrow"><span class="muted">Caption</span><b style="text-align:right;max-width:60%">${esc(S.caption.slice(0, 90) || '-')}${S.caption.length > 90 ? '...' : ''}</b></div><div class="sumrow"><span class="muted">Media</span><b>${S.media.length} file(s)</b></div>
           <div class="sumrow" style="border:0"><span class="muted">When</span><b>${S.publishNow ? 'Right away' : S.local ? esc(KUI.dateTime(KTime.zonedToUtc(S.local, tz()), tz())) + ' ' + esc(KTime.label(tz())) : 'Not set'}</b></div></div>
           ${['title', 'link', 'hashtags', 'approvalDue', 'content'].map((k) => `<div class="field"><div class="err" data-e="${k}"></div></div>`).join('')}<div class="field"><div class="err" data-e="caption"></div></div><div class="field"><div class="err" data-e="channels"></div></div><div class="field"><div class="err" data-e="media"></div></div><div class="field"><div class="err" data-e="quota"></div></div><div class="field"><div class="err" data-e="when"></div></div>
@@ -184,7 +217,12 @@
       const E = validate('all', action); if (Object.keys(E).length) return;
       S.busy = true; const btns = el.querySelectorAll('#cf .btn'); btns.forEach((b) => (b.disabled = true)); const up = $('up'); up && up.classList.remove('hidden');
       const files = S.media.filter((m) => m.kind === 'file').map((m) => m.file), ch = chosen();
-      const data = { ...S.f, hashtags: tagsOf(S.f.hashtags), linkWithUtm: linkFor() || null, assigneeId: S.f.assigneeId || null, approvalDue: S.f.approvalDue || null, clientId: S.clientId, caption: S.caption, campaignId: S.campaignId || null, accountIds: ch.map((a) => a.id), channelOptions: Object.fromEntries(ch.map((a) => [a.id, { type: S.igType[a.id] || 'POST' }])),
+      const data = { ...S.f, hashtags: tagsOf(S.f.hashtags), linkWithUtm: linkFor() || null, assigneeId: S.f.assigneeId || null, approvalDue: S.f.approvalDue || null, clientId: S.clientId, caption: S.caption, campaignId: S.campaignId || null, accountIds: ch.map((a) => a.id), captions: Object.fromEntries(ch.map((a) => [a.platform, S.f.platformFields[a.platform].caption || ''])),
+        channelOptions: Object.fromEntries(ch.map((a) => { const p = a.platform, type = S.igType[a.id] || 'POST', extra = Object.fromEntries(FIELDS[p].filter((x) => x[4].includes(type)).map(([n]) => [n, S.f.platformFields[p][n] || (n === 'location' ? S.f.location : '')]));
+          if ('shareToFeed' in extra) extra.shareToFeed = S.f.platformFields[p].shareToFeed !== false;
+          if ('visibility' in extra) extra.visibility ||= 'PUBLIC';
+          if (type !== 'STORY') Object.assign(extra, { caption: textFor(p), hashtags: tagsOf(own(p, 'hashtags')), firstComment: own(p, 'firstComment') });
+          return [a.id, { type, platform: p, ...extra }]; })),
         media: S.media.map((m) => (m.kind === 'lib' ? { id: m.id } : { upload: true })), action, publishNow: action === 'SCHEDULE' && S.publishNow, scheduledAt: action !== 'DRAFT' && !S.publishNow && S.local ? KTime.zonedToUtc(S.local, tz()) : (action === 'DRAFT' && S.local ? KTime.zonedToUtc(S.local, tz()) : null), timeZone: tz() };
       try { const r = await KunashApi.upload(S.id ? 'PUT' : 'POST', '/api/posts' + (S.id ? '/' + S.id : ''), data, { media: files }, (x) => { if (up) up.firstElementChild.style.width = Math.round(x * 100) + '%'; });
         S.dirty = false; o.onDone && o.onDone(r); done(action); }

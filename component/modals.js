@@ -154,10 +154,11 @@
   }
 
   /* ---------- toast / confetti / upgrade ---------- */
-  function toast({ type = 'info', message = '', ms = 4200 } = {}) {
+  function toast({ type = 'info', title = '', message = '', ms = 4200 } = {}) {
     let box = document.querySelector('.k-toasts'); if (!box) { box = document.createElement('div'); box.className = 'k-toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
     const t = document.createElement('div'); t.className = 'k-toast ' + type; t.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    t.innerHTML = KIcon(type === 'success' ? 'approve' : type === 'error' ? 'alert' : 'info', 20) + `<span>${esc(message)}</span>`; box.appendChild(t); setTimeout(() => t.remove(), ms); return t;
+    t.innerHTML = `<span class="ti">${KIcon(type === 'success' ? 'check' : type === 'error' ? 'alert' : 'info', 18)}</span><span class="tx">${title ? `<b>${esc(title)}</b>` : ''}<span>${esc(message)}</span></span><button type="button" class="tc" aria-label="Close">${KIcon('x', 14)}</button>`;
+    t.querySelector('.tc').onclick = () => t.remove(); box.appendChild(t); setTimeout(() => t.remove(), ms); return t;
   }
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c = document.createElement('div'); c.className = 'k-confetti'; c.setAttribute('aria-hidden', 'true');
