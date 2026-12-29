@@ -1,6 +1,6 @@
 /* ===== Kunash CRM : css/app.css (shared by every page) ===== */
 :root{
-  --brand-50:#FFF8F1;--brand-100:#FFF1E3;--brand-500:#E8630A;--brand-600:#C2500A;
+  --brand-50:#FFF8F1;--brand-100:#FFF1E3;--brand-500:#F47B20;--brand-600:#C2500A;
   --ink-900:#1F2937;--ink-600:#6B7280;--ink-400:#9CA3AF;--line:#ECEEF2;
   --page-from:#F6F7FB;--page-to:#FFF8F1;
   --card:rgba(255,255,255,.72);--card-solid:#fff;--card-border:rgba(255,255,255,.7);
@@ -282,3 +282,22 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 
 /* ---- overlay ke upar overlay (confirm): DOM order se upar aata hai, backdrop double blur nahi hota ---- */
 #modal-root>.k-ov~.k-ov{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(31,41,55,.18)}
+.plat.li{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%230A66C2%27/%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M5%2010h3v9H5zM6.5%205a1.7%201.7%200%201%201%200%203.4%201.7%201.7%200%200%201%200-3.4M10%2010h3v1.3c1.500-2.300%206-2%206%202V19h-3v-5c0-2-3-2-3%200v5h-3z%27/%3E%3C/svg%3E") center/contain no-repeat!important;color:transparent!important;font-size:0!important;width:22px;height:22px;min-width:22px;display:inline-block;border:0}
+.plat.fb{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2712%27%20fill%3D%27%231877F2%27/%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M13.500%2024v-9h3l.5-3.500h-3.500V9.500c0-1%20.5-1.800%202-1.800H17V4.700S15.800%204.500%2014.600%204.500c-2.600%200-4.100%201.500-4.100%204.300v2.700h-3V15h3v9z%27/%3E%3C/svg%3E") center/contain no-repeat!important;color:transparent!important;font-size:0!important;width:22px;height:22px;min-width:22px;display:inline-block;border:0}
+.plat.ig{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%271%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20stop-color%3D%27%23FEDA75%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23D62976%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%234F5BD5%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%276%27%20fill%3D%27url%28%23g%29%27/%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.800%27%3E%3Crect%20x%3D%275%27%20y%3D%275%27%20width%3D%2714%27%20height%3D%2714%27%20rx%3D%274%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.300%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2716.300%27%20cy%3D%277.700%27%20r%3D%271.100%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E") center/contain no-repeat!important;color:transparent!important;font-size:0!important;width:22px;height:22px;min-width:22px;display:inline-block;border:0}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important}
+body:has(script[src*='agencies.js']) main .card{border-radius:16px;border-top:3px solid var(--brand-500);box-shadow:0 6px 20px rgba(15,23,42,.07)}body:has(script[src*='agencies.js']) main .tbl th{text-transform:uppercase;font-size:11px;letter-spacing:.05em;background:var(--brand-50)}body:has(script[src*='agencies.js']) main .tbl td{padding:12px}
+
+/* ---- CRM theme: poore panel ka naya look (brand colour se) ---- */
+main#page .card{border-radius:16px;border:1px solid var(--brand-100);box-shadow:0 4px 18px rgba(15,23,42,.06)}
+main#page .kcard{border-left:4px solid var(--brand-500);transition:transform .15s,box-shadow .15s}
+main#page .kcard:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(15,23,42,.11)}
+main#page .card-title{font-weight:700;letter-spacing:-.01em}
+main#page .btn{border-radius:10px;font-weight:600}
+main#page .btn.primary{background:linear-gradient(135deg,var(--brand-500),var(--brand-600));border-color:transparent;color:#fff}
+main#page .input,main#page .select,main#page .textarea{border-radius:10px}
+main#page .input:focus,main#page .select:focus,main#page .textarea:focus{outline:2px solid var(--brand-500);outline-offset:1px}
+main#page .tbl th{text-transform:uppercase;font-size:11px;letter-spacing:.05em;background:var(--brand-50)}
+main#page .tbl tbody tr:hover{background:var(--brand-50)}
+.k-link{border-radius:10px}.k-link.active{box-shadow:inset 3px 0 0 var(--brand-500)}
+.in-hub .in-ch{border-radius:16px;border:1px solid var(--brand-100);transition:transform .15s}.in-hub .in-ch:hover{transform:translateY(-2px)}.in-hub .in-ch[aria-pressed=true]{border:2px solid var(--brand-500);background:var(--brand-50)}

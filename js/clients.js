@@ -4,10 +4,10 @@
   if (!KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE', 'DESIGNER')) return KunashApi.guard('AGENCY_ADMIN');
   const $ = (id) => document.getElementById(id), esc = KUI.esc, canEdit = KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE'), isAdmin = KunashApi.can('AGENCY_ADMIN');
   const day = (d) => (d ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(d)) : '-');
-  const COLS = [['name', 'Client'], ['contactName', 'Contact'], ['plan', 'Package'], ['manager', 'Manager'], ['campaigns', 'Campaigns'], ['spend', 'Ad spend'], ['leads', 'Leads'], ['products', 'Products'], ['range', 'Price range'], ['offers', 'Offers'], ['chg', 'Price changes (7d)'], ['out', 'Outdated creatives'], ['channels', 'Channels'], ['status', 'Status']];
-  const SORTABLE = ['name', 'contactName', 'plan', 'manager', 'status'];
+  const COLS = [['name', 'Client'], ['contactName', 'Contact'], ['manager', 'Manager'], ['campaigns', 'Campaigns'], ['spend', 'Ad spend'], ['leads', 'Leads'], ['products', 'Products'], ['range', 'Price range'], ['offers', 'Offers'], ['chg', 'Price changes (7d)'], ['out', 'Outdated creatives'], ['channels', 'Channels'], ['status', 'Status']];
+  const SORTABLE = ['name', 'contactName', 'manager', 'status'];
   const L = (n) => (n >= 100000 ? '₹' + +(n / 100000).toFixed(2) + 'L' : '₹' + Math.round(n || 0).toLocaleString('en-IN'));
-  const CHN = [['meta', 'Meta', 'M'], ['google', 'Google', 'G'], ['wa', 'WhatsApp', 'W'], ['li', 'LinkedIn', 'L'], ['ig', 'Instagram', 'I']];
+  const CHN = [['meta', 'Meta', 'M'], ['li', 'LinkedIn', 'L'], ['ig', 'Instagram', 'I']];
   const chans = (c) => `<div class="chs">${CHN.map(([k, n, l]) => { const on = (c.channels || []).includes(k); return `<span class="${on ? 'on' : ''}" title="${n}: ${on ? 'Connected' : 'Not connected'}">${l}</span>`; }).join('')}</div>`;
   const cell = (c, k) => { const s = c.stats || {}; switch (k) {
     case 'name': return `<b>${esc(c.name)}</b><small>${esc(c.industry || '')}</small>`;
@@ -67,7 +67,7 @@
     const b = document.createElement('div');
     b.innerHTML = `<div class="k-chips" style="margin-bottom:14px"><button type="button" data-t="info">Details</button><button type="button" data-t="hist">History</button></div>
       <div data-p="info" class="kv2">${COLS.slice(1).map(([k, l]) => `<div><small>${l}</small><b>${cell(c, k)}</b></div>`).join('')}</div>
-      <div data-p="hist">${canEdit ? '<div class="note"><select class="select" aria-label="Type of update"><option>Note</option><option>Call</option><option>Meeting</option><option>WhatsApp</option><option>Email</option><option>Work done</option></select><input class="input" placeholder="What was done or discussed?" aria-label="Update"><button type="button" class="btn primary">Add update</button></div>' : ''}<div class="hbox"></div></div>`;
+      <div data-p="hist">${canEdit ? '<div class="note"><select class="select" aria-label="Type of update"><option>Note</option><option>Call</option><option>Meeting</option><option>Email</option><option>Work done</option></select><input class="input" placeholder="What was done or discussed?" aria-label="Update"><button type="button" class="btn primary">Add update</button></div>' : ''}<div class="hbox"></div></div>`;
     const box = b.querySelector('.hbox');
     const show = (t) => { b.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.t === t)); b.querySelectorAll('[data-p]').forEach((x) => x.classList.toggle('hidden', x.dataset.p !== t)); if (t === 'hist') timeline(box, c.id); };
     b.onclick = async (e) => {

@@ -10,7 +10,7 @@
       f('title', 'Creative title', 'text', { required: true, full: true }),
       f('clientId', 'Client', 'select', { required: true, options: clients }), f('campaignId', 'Campaign', 'select', { options: camps.map((c) => ({ value: c.id, label: c.name })) }),
       f('creativeType', 'Creative type', 'select', { required: true, options: list('Image,Carousel,Video,Reel,Story,Banner,PDF') }), f('size', 'Size', 'select', { options: list('1080x1080 (square),1080x1350 (portrait),1080x1920 (story or reel),1200x628 (link ad),1920x1080 (landscape),Custom') }),
-      f('platforms', 'Platforms', 'chips', { multiple: true, options: list('Facebook,Instagram,LinkedIn,YouTube,Google Ads,WhatsApp') }),
+      f('platforms', 'Platforms', 'chips', { multiple: true, options: list('Facebook,Instagram,LinkedIn') }),
       f('objective', 'Objective', 'select', { options: list('Awareness,Engagement,Traffic,Lead generation,Sales') }), f('priority', 'Priority', 'select', { options: list('Low,Medium,High') }),
       f('designerId', 'Designer', 'select', { options: users }), f('dueDate', 'Due date', 'date', { required: true, value: String(v.dueDate || '').slice(0, 10) }),
       { name: 'image', label: r ? 'New image version' : 'Image (up to 5 MB)', type: 'image' }, { name: 'file', label: 'Or video / PDF', type: 'file', accept: '.pdf,video/*' },

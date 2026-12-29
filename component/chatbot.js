@@ -16,10 +16,10 @@
   ];
   const CHIPS = {
     calendar: ['How do I schedule a post?', 'Import calendar from Excel', 'Why did a post fail?'], clients: ['How do I add a client?', 'Import clients from Excel'],
-    'social-accounts': ['How do I connect Instagram?'], billing: ['What counts as an active client?', 'How do I upgrade?'], approvals: ['How do approvals work?'],
+    'social-accounts': ['How do I connect Instagram?'], billing: ['What counts as an active client?', 'How do I upgrade?'],
     default: ['How do I add a client?', 'How do I schedule a post?', 'Where do I see billing limits?']
   };
-  const chips = () => (helpOnly ? ['How do I sign in?', 'Why is my workspace suspended?'] : (CHIPS[P.key] || (/^portal/.test(P.key || '') ? ['How do approvals work?', 'Where are my invoices?'] : CHIPS.default)));
+  const chips = () => (helpOnly ? ['How do I sign in?', 'Why is my workspace suspended?'] : (CHIPS[P.key] || (/^portal/.test(P.key || '') ? ['Where are my invoices?'] : CHIPS.default)));
 
   async function sendMessage(text, context) {
     if (!helpOnly && window.KUNASH_ASSISTANT_API) { const r = await KunashApi.post('/api/assistant/chat', { message: text, page: context.page, role: context.role, agencyId: context.agencyId }); return { reply: r.reply, suggestions: r.suggestions || [] }; }

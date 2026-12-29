@@ -31,7 +31,7 @@
   ['post', 'put', 'patch', 'del', 'upload'].forEach((f) => lock(f, (o) => async (...a) => {
     const path = f === 'upload' ? a[1] : a[0];
     if (path.includes('/api/auth/') || path.endsWith('/preview')) return o(...a);
-    const mod = modOf(path), act = f === 'del' || /delete|deactivate/.test(path) ? 'delete' : /decision|\/status$/.test(path) ? 'approve' : f === 'post' && !/\/\d+/.test(path) ? 'create' : 'edit';
+    const mod = modOf(path), act = f === 'del' || /delete|deactivate/.test(path) ? 'delete' : f === 'post' && !/\/\d+/.test(path) ? 'create' : 'edit';
     const own = user.role === 'CLIENT_ADMIN' && path.includes('social-accounts/connect/') && a[1]?.clientId === user.clientId && !K.expired(); /* client apna account jode */
     const why = own ? '' : K.viewOnly ? 'Super admin can only view agency data.' : K.expired() && mod !== 'billing' ? 'Plan expired. Recharge to continue.' : !K.can(mod, act) ? 'Your role does not allow this.' : '';
     if (why) throw new Error(why);
@@ -41,7 +41,7 @@
     return res; }));
   const mine = (r) => { if (K.clientId && r?.clientId && String(r.clientId) !== String(K.clientId)) throw new Error('You do not have permission to see this.'); return r; };
   lock('get', (o) => async (path, params) => {
-    if (path === '/api/roles/permissions') { const a = K.agency(), mods = K.modules(a).filter((m) => m !== 'roles-permissions');
+    if (path === '/api/roles/permissions') { const a = K.agency(), mods = K.modules(a).filter((m) => !['roles-permissions', 'billing', 'platform-invoices'].includes(m));
       return { modules: mods.map((m) => ({ key: m, label: K.MODULES[m], actions: K.ACTIONS })), roles: { ...K.DEFAULTS, ...a.roles }, labels: a.labels || {} }; }
     return mine(await o(path, K.clientId ? { ...params, clientId: K.clientId } : params)); });
   lock('getPage', (o) => (path, opts, signal) => o(path, K.clientId ? { ...opts, clientId: K.clientId } : opts, signal));
@@ -59,7 +59,7 @@
   window.KMenu = items;
   const root = document.getElementById('sidebar-root');
   root.innerHTML = `<aside class="k-sidebar" aria-label="Main navigation">
-    <div class="k-brand"><img class="k-logo" src="${esc(brand.logoUrl || agency.logoUrl || KLogo())}" alt="${esc(ag.name)}"><button type="button" class="k-toggle" id="k-toggle" aria-label="Collapse or expand sidebar">«</button></div>
+    <div class="k-brand"><img class="k-logo" src="${esc(ag.id === 'hq' ? 'assets/logo.png' : brand.logoUrl || agency.logoUrl || KLogo())}" alt="${esc(ag.name)}"><button type="button" class="k-toggle" id="k-toggle" aria-label="Collapse or expand sidebar">«</button></div>
     <nav class="k-nav">${[...new Set(items.map((i) => i.group))].map((g) => `<div class="k-group"><button class="k-group-btn">${g}${KIcon('down', 14)}</button><div class="k-items">${items.filter((i) => i.group === g).map((i) => `<a class="k-link ${i.key === key ? 'active' : ''}" href="${i.href}" title="${i.label}">${KIcon(i.icon)}<span>${i.label}</span></a>`).join('')}</div></div>`).join('')}</nav>
     <div class="k-foot">&copy; ${new Date().getFullYear()} ${esc(ag.name)}</div></aside>`;
   const scrim = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'k-scrim' })); scrim.onclick = () => document.body.classList.remove('nav-open');
@@ -80,11 +80,11 @@
   side.addEventListener('scroll', () => sessionStorage.setItem('kunash.nav.scroll', side.scrollTop), { passive: true });
 
   /* ---- styles: tabs, overlay, calendar colours ---- */
-  const COLORS = [['published', 'Posted', '#dc2626'], ['scheduled', 'Scheduled', '#2563eb'], ['draft', 'Draft', '#6b7280'], /* APPROVAL-SKIP ['in_approval', 'Waiting approval', '#ca8a04'], */ ['approved', 'Approved', '#16a34a'], ['publishing', 'Publishing', '#7c3aed'], ['failed', 'Failed', '#111827']];
+  const COLORS = [['published', 'Posted', '#dc2626'], ['scheduled', 'Not posted yet', '#eab308'], ['draft', 'Draft', '#6b7280'], ['approved', 'Ready', '#16a34a'], ['publishing', 'Publishing', '#7c3aed'], ['failed', 'Failed', '#111827']];
   document.head.appendChild(document.createElement('style')).textContent = `.k-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}.k-tabs a,.k-tabs button{padding:7px 13px;border-radius:10px;border:1px solid var(--brand-500);color:var(--brand-600);background:transparent;cursor:pointer}.k-tabs .on{background:var(--brand-500);color:#fff}
   .k360{position:fixed;inset:0;z-index:999;background:var(--card-solid);color:var(--ink-900);display:flex;flex-direction:column;padding:14px;overflow:auto}.k360 .k-tabs:first-child{border-bottom:1px solid var(--brand-500);padding-bottom:12px}.k360 .k-tabs:first-child b{font-size:19px}.k360 .k-tabs button.on{background:var(--brand-500);color:#fff}.k-brand img.k-logo{width:170px;height:64px;max-width:calc(100% - 40px);max-height:none;object-fit:contain;object-position:left center}.k360[role=dialog]{inset:4vh 4vw;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}.k360 iframe{flex:1;min-height:420px;border:0;width:100%}
   ${COLORS.map(([s, , c]) => `.pill.s-${s},.blk.s-${s}{background:${c}!important;border-color:${c}!important;color:#fff!important}.pill.s-${s} *,.blk.s-${s} *{color:#fff!important}`).join('')}
-  .mcell:has(.s-published),.tg-col:has(.s-published){background-color:rgba(220,38,38,.12);box-shadow:inset 0 0 0 2px #dc2626}.mcell:has(.s-published) .n{background:#dc2626;color:#fff}
+  .mcell:has(.s-published),.tg-col:has(.s-published){background-color:rgba(220,38,38,.12);box-shadow:inset 0 0 0 2px #dc2626}.mcell:has(.s-published) .n{background:#dc2626;color:#fff}.mcell:has(.s-scheduled):not(:has(.s-published)){background-color:rgba(234,179,8,.16);box-shadow:inset 0 0 0 2px #eab308}
   ${embed ? '#sidebar-root,#topbar-root,.k-banner,#chatbot-root{display:none!important}main#page{margin-left:0!important}' : ''}`;
 
   /* ---- 360 overlay (client ya agency) ---- */
@@ -219,7 +219,7 @@
       if (logo) { document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove()); document.head.insertAdjacentHTML('beforeend', `<link rel="icon" href="${logo}">`); }
       const left = ag.expiresAt ? Math.ceil((K.endOf(ag.expiresAt) - Date.now()) / 864e5) : 99;
       if (user.role !== 'SUPER_ADMIN' && left > 0 && left <= 7) {
-        const msg = `Your plan expires ${left === 1 ? 'today at midnight' : `in ${left} days`}.`, pay = user.role === 'AGENCY_ADMIN' ? '<a class="btn primary" href="billing.html">Pay and renew</a>' : 'Ask your agency admin to renew.';
+        const msg = `Your plan expires ${left === 1 ? 'today at midnight' : `in ${left} days`}.`, pay = user.role === 'AGENCY_ADMIN' ? '<a class="btn primary" href="billing.html?renew=1">Pay and renew</a>' : 'Ask your agency admin to renew.';
         main.insertAdjacentHTML('afterbegin', `<div class="card" role="alert" style="border:2px solid var(--brand-500);margin-bottom:14px"><b>${msg}</b> ${pay}</div>`);
         const seen = `plan-pop.${ag.id}.${new Date().toDateString()}`;
         if (!sessionStorage.getItem(seen) && !K.ctx.embed) {
@@ -231,3 +231,18 @@
     }
   });
 })();
+/* WhatsApp abhi band: links, buttons aur options chhupao */
+document.addEventListener('DOMContentLoaded', () => {
+  const off = () => document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"], button, option, a.btn').forEach((n) => { if (n.matches('[href*="wa.me"], [href*="whatsapp"]') || /whats ?app|for approval|send .*approv/i.test(n.textContent)) n.style.display = 'none'; });
+  off(); new MutationObserver(off).observe(document.body, { childList: true, subtree: true });
+});
+
+/* platform ke naam ke saath uska icon */
+document.addEventListener('DOMContentLoaded', () => {
+  const map = { linkedin: 'li', facebook: 'fb', instagram: 'ig' };
+  const add = () => document.querySelectorAll('.chip, td, label, .tbl th, .k-tabs button').forEach((n) => {
+    const k = map[n.textContent.trim().toLowerCase()];
+    if (k && !n.querySelector('.plat')) n.insertAdjacentHTML('afterbegin', `<span class="plat ${k}" aria-hidden="true" style="vertical-align:middle;margin-right:6px"></span>`);
+  });
+  add(); new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+});

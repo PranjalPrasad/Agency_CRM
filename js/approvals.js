@@ -37,7 +37,7 @@
         <td><b>${esc(a.title || 'Untitled')}</b><small>${a.type === 'CREATIVE' ? 'Creative' : 'Post'}</small></td><td>${esc(a.clientName || '-')}</td>
         <td><div class="chs">${(a.channels || []).map((c) => `<span class="on" title="${esc(PL[c.platform]?.[2] || c.platform)}">${PL[c.platform]?.[0] || '?'}</span>`).join('')}</div></td>
         <td>${day(a.scheduledAt, a.timeZone)}<small>${time(a.scheduledAt, a.timeZone)}</small></td><td>${chip(a)}${a.status === 'PENDING' && a.lastReminderAt ? `<small>Reminded ${a.reminders > 1 ? a.reminders + ' times, last ' : ''}${day(a.lastReminderAt)}</small>` : ''}</td>
-        <td><div class="ib">${btn('view', 'View')}${canDecide ? btn('ok', 'Manual approve', !p) + btn('edit', 'Request changes', !p) : ''}${btn('bell', 'Send reminder', !p)}<button type="button" class="btn sm" data-a="wa" ${p ? '' : 'disabled'}>WhatsApp</button></div></td></tr>`; }).join('')}</tbody></table>` : empty('No approvals found');
+        <td><div class="ib">${btn('view', 'View')}${canDecide ? btn('ok', 'Manual approve', !p) + btn('edit', 'Request changes', !p) : ''}${btn('bell', 'Send reminder', !p)}</div></td></tr>`; }).join('')}</tbody></table>` : empty('No approvals found');
       KPager.render($('pg'), { ...r, number: r.page ?? r.number }, (p) => { st.page = p.size !== st.size ? 1 : p.page; st.size = p.size; load(); });
     } catch (e) { $('tw').innerHTML = empty(e.message); }
   }

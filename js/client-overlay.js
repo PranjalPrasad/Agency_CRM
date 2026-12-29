@@ -51,7 +51,7 @@
       }],
       /* APPROVAL-SKIP approvals: ['Approvals', async () => {
         rows = await list('approvals');
-        return bar('Approval history and requests') + (rows.map((a) => `<div class="co-item"><b>${esc(a.title)}</b> ${chip(a.status)}<div class="muted">${nice(a.type)}, scheduled ${day(a.scheduledAt)}</div><div class="co-acts"><button type="button" class="btn sm" data-a="view" data-id="${a.id}">View</button>${a.status === 'PENDING' ? btn('APPROVE', 'Manual approve', a.id, 'primary') + btn('CHANGES', 'Request changes', a.id) + btn('REJECT', 'Reject', a.id) + btn('send', 'Send on WhatsApp', a.id) + btn('remind', 'Reminder', a.id) : ''}</div></div>`).join('') || '<p class="muted">No approval requests.</p>');
+        return bar('Approval history and requests') + (rows.map((a) => `<div class="co-item"><b>${esc(a.title)}</b> ${chip(a.status)}<div class="muted">${nice(a.type)}, scheduled ${day(a.scheduledAt)}</div><div class="co-acts"><button type="button" class="btn sm" data-a="view" data-id="${a.id}">View</button>${a.status === 'PENDING' ? btn('APPROVE', 'Manual approve', a.id, 'primary') + btn('CHANGES', 'Request changes', a.id) + btn('REJECT', 'Reject', a.id) + btn('remind', 'Reminder', a.id) : ''}</div></div>`).join('') || '<p class="muted">No approval requests.</p>');
       }], */
       campaigns: ['Campaigns', async () => {
         rows = await list('campaigns');
@@ -64,7 +64,7 @@
       leads: ['Leads', async () => {
         rows = await list('leads');
         const stages = [...new Set(rows.map((l) => l.stage))], shown = rows.filter((l) => !stage || l.stage === stage);
-        return bar('Follow-up list', `<select class="select" data-stage aria-label="Stage"><option value="">All stages</option>${stages.map((s) => `<option ${s === stage ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`) + (shown.map((l) => `<div class="co-item"><b>${esc(l.name)}</b> ${chip(l.stage)}<div class="muted">${esc(l.company || '')} ${nice(l.source)}, received ${day(l.receivedAt)}</div><div class="co-acts"><a class="btn sm" href="tel:${esc(l.phone)}">Call</a>${btn('leadwa', 'WhatsApp', l.id)}<a class="btn sm" href="mailto:${esc(l.email)}">Email</a></div></div>`).join('') || '<p class="muted">No leads.</p>');
+        return bar('Follow-up list', `<select class="select" data-stage aria-label="Stage"><option value="">All stages</option>${stages.map((s) => `<option ${s === stage ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`) + (shown.map((l) => `<div class="co-item"><b>${esc(l.name)}</b> ${chip(l.stage)}<div class="muted">${esc(l.company || '')} ${nice(l.source)}, received ${day(l.receivedAt)}</div><div class="co-acts"><a class="btn sm" href="tel:${esc(l.phone)}">Call</a><a class="btn sm" href="mailto:${esc(l.email)}">Email</a></div></div>`).join('') || '<p class="muted">No leads.</p>');
       }],
       payments: ['Payments', async () => {
         const [inv, paid] = await Promise.all([list('invoices'), list('payments')]); rows = inv;
@@ -88,19 +88,13 @@
         const accounts = (await list('social-accounts')).filter((a) => ['FACEBOOK', 'INSTAGRAM'].includes(a.platform));
         sheet('Add new post', field('title', 'Title', 'required') + area('caption', 'Caption')
           + `<div class="field"><label>Post to</label>${accounts.map((a) => `<label style="display:block"><input type="checkbox" name="acc" value="${a.id}"> ${esc(a.name)} (${nice(a.platform)})</label>`).join('') || 'Connect an account first.'}</div>`
-          + field('when', 'Date and time', 'type="datetime-local" required') + '<div class="field"><label>Save as</label><select class="select" name="action"><option value="DRAFT">Draft</option><option value="APPROVAL">Send for approval</option><option value="SCHEDULE">Schedule</option></select></div>', 'Save post', async (v, form) => {
+          + field('when', 'Date and time', 'type="datetime-local" required') + '<div class="field"><label>Save as</label><select class="select" name="action"><option value="DRAFT">Draft</option><option value="SCHEDULE">Schedule</option></select></div>', 'Save post', async (v, form) => {
           const accountIds = form.getAll('acc').map(Number); if (!accountIds.length) throw new Error('Choose at least one account.');
           await api().post('/api/posts', { clientId, title: v.title, caption: v.caption, scheduledAt: new Date(v.when).toISOString(), accountIds, action: v.action }); draw();
         });
       },
       view: (a) => sheet(a.title, `<p>${chip(a.status)}</p><p>${esc(a.caption)}</p><p class="muted">Scheduled ${day(a.scheduledAt)}</p>`),
       remind: (a) => sheet('Send reminder', `<p>Remind the client about "${esc(a.title)}"?</p>`, 'Send reminder', () => api().post('/api/approvals/remind', { ids: [a.id] })),
-      send: async (a) => {
-        const link = await api().get(`/api/approvals/${a.id}/link`);
-        sheet('Send on WhatsApp', area('text', 'Message', `Hello ${title}, please review and approve "${a.title}": ${link.url}`), 'Open WhatsApp', (v) => wa(info.phone, v.text));
-      },
-      leadwa: (l) => sheet('WhatsApp ' + l.name, area('text', 'Message', `Hello ${l.name}, thank you for your enquiry with ${title}.`), 'Open WhatsApp', (v) => wa(l.phone, v.text)),
-      due: (i) => sheet('Payment reminder', area('text', 'Message', `Hello ${title}, invoice ${i.number} of ${money(i.amount)} is due on ${day(i.dueDate)}.`), 'Open WhatsApp', (v) => wa(info.phone, v.text))
     };
     [['APPROVE', 'Manual approve'], ['CHANGES', 'Request changes'], ['REJECT', 'Reject']].forEach(([decision, label]) => {
       acts[decision] = (a) => sheet(label, `<p>${esc(a.title)}</p>` + area('reason', decision === 'APPROVE' ? 'Note (optional)' : 'Reason', '', decision !== 'APPROVE'), label, async (v) => { await api().post(`/api/approvals/${a.id}/decision`, { decision, reason: v.reason }); draw(); });

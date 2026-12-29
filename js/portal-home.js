@@ -22,7 +22,7 @@
   ${box('Leads in the last 7 days', trend, '')}
   ${box('Leads by stage', stages.map(([s, n]) => bar(esc(s), n, (n / leads.length) * 100)).join(''), 'No leads yet.', '<a href="portal-leads.html">See all leads</a>')}
   ${box('Campaign budget used', camps.map((c) => bar(esc(c.name), `${money(+c.spend || 0)} of ${money(+c.budget || 0)}`, c.budget ? (c.spend / c.budget) * 100 : 0)).join(''), 'No campaigns yet.')}
-  ${/* APPROVAL-SKIP box('Waiting for your approval', pending.slice(0, 5).map((a) => `<p><b>${esc(a.title)}</b><br><span class="muted">${a.scheduledAt ? day(a.scheduledAt) : ''}</span></p>`).join(''), 'All done.', '<a href="portal-approvals.html">Open approvals</a>') */ ''}
+  ${/* APPROVAL-SKIP box('Waiting for your approval', pending.slice(0, 5).map((a) => `<p><b>${esc(a.title)}</b><br><span class="muted">${a.scheduledAt ? day(a.scheduledAt) : ''}</span></p>`).join(''), 'All done.', '<a href="portal-calendar.html">Open approvals</a>') */ ''}
   ${box('Upcoming posts', upcoming.map((p) => `<p><b>${esc(p.title || p.caption)}</b><br><span class="muted">${day(p.scheduledAt)}</span></p>`).join(''), 'No posts scheduled.')}
   </div>`;
 })();

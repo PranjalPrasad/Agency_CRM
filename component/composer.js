@@ -225,7 +225,11 @@
           return [a.id, { type, platform: p, ...extra }]; })),
         media: S.media.map((m) => (m.kind === 'lib' ? { id: m.id } : { upload: true })), action, publishNow: action === 'SCHEDULE' && S.publishNow, scheduledAt: action !== 'DRAFT' && !S.publishNow && S.local ? KTime.zonedToUtc(S.local, tz()) : (action === 'DRAFT' && S.local ? KTime.zonedToUtc(S.local, tz()) : null), timeZone: tz() };
       try { const r = await KunashApi.upload(S.id ? 'PUT' : 'POST', '/api/posts' + (S.id ? '/' + S.id : ''), data, { media: files }, (x) => { if (up) up.firstElementChild.style.width = Math.round(x * 100) + '%'; });
-        S.dirty = false; o.onDone && o.onDone(r); done(action); }
+        S.dirty = false; o.onDone && o.onDone(r); done(action);
+        if (action === 'SCHEDULE' && S.publishNow && r?.channels?.length) {
+          const box = KUI.el(`<div role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><div class="card" style="background:var(--card-solid);min-width:300px"><h2 class="card-title">Posting result${window.DEMO ? ' (demo)' : ''}</h2>${r.channels.map((c) => `<p><b>${KUI.esc(c.platform)}</b> ${KUI.esc(c.name || '')}: <b style="color:${c.result === 'FAILED' ? '#b91c1c' : '#15803d'}">${c.result === 'FAILED' ? 'Failed, reconnect account' : 'Posted'}</b></p>`).join('')}<button type="button" class="btn primary">OK</button></div></div>`);
+          box.querySelector('button').onclick = () => box.remove(); document.body.append(box);
+        } }
       catch (e) { S.busy = false; btns.forEach((b) => (b.disabled = false)); up && up.classList.add('hidden'); if (e.fields) Object.entries(e.fields).forEach(([k, m]) => err(k, m)); KunashApi.showError(e); }
     }
     function done(action) {

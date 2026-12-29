@@ -2,7 +2,7 @@
 (function () {
   const $ = (id) => document.getElementById(id), esc = KUI.esc, id = new URLSearchParams(location.search).get('id'), canEdit = KunashApi.can('AGENCY_ADMIN', 'EXECUTIVE'), S = KLeadForm.STAGES, base = '/api/leads/' + encodeURIComponent(id || '');
   if (!id) { $('page').innerHTML = '<div class="card k-state"><h3>No lead selected</h3><a class="btn primary" href="leads.html">Back to leads</a></div>'; return; }
-  const day = (d) => (d ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d)) : '-'), TYPES = [['CALL', 'Call'], ['WHATSAPP', 'WhatsApp'], ['EMAIL', 'Email']]; let l;
+  const day = (d) => (d ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d)) : '-'), TYPES = [['CALL', 'Call'], ['EMAIL', 'Email']]; let l;
   const err = (el, e, retry) => { el.innerHTML = `<div class="k-state"><p>${esc(e.message)}</p><button class="btn primary" data-r>Retry</button></div>`; el.querySelector('[data-r]').onclick = retry; };
 
   function head() {

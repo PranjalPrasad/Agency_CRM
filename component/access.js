@@ -5,7 +5,7 @@
   const MODULES = { dashboard: 'Dashboard', clients: 'Clients', calendar: 'Content Calendar', composer: 'Composer', /* APPROVAL-SKIP approvals: 'Approvals',  */campaigns: 'Campaigns', leads: 'Leads', analytics: 'Analytics', reports: 'Reports', invoices: 'Invoices', payments: 'Payments', users: 'Users', tasks: 'Tasks', 'team-progress': 'Team Progress', 'roles-permissions': 'Roles & Permissions', integrations: 'Integrations', 'agency-profile': 'Brand Studio', billing: 'Billing & Plan', 'platform-invoices': 'Platform Invoices' };
   const starter = ['dashboard', 'clients', 'calendar', 'composer', /* APPROVAL-SKIP 'approvals', */ 'leads', 'reports', 'users', 'tasks', 'roles-permissions', 'agency-profile'];
   const PLANS = { 1: { name: 'Starter', modules: starter }, 2: { name: 'Growth', modules: [...starter, 'campaigns', 'analytics', 'invoices', 'payments', 'integrations', 'team-progress'] }, 3: { name: 'Scale', modules: Object.keys(MODULES) } };
-  const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve'];
+  const ACTIONS = ['view', 'create', 'edit', 'delete'];
   const give = (acts, mods) => Object.fromEntries(mods.map((m) => [m, Object.fromEntries(acts.map((a) => [a, true]))]));
   const clientView = give(['view'], ['dashboard', 'clients', 'calendar', 'composer', /* APPROVAL-SKIP 'approvals', */ 'campaigns', 'leads', 'analytics', 'reports', 'invoices', 'payments']);
   const DEFAULTS = {
@@ -31,7 +31,8 @@
   let ctx = {}; try { if (window.name.startsWith('k360:')) ctx = JSON.parse(window.name.slice(5)); } catch (e) {}
   const me = session?.user || {}, isSuper = me.role === 'SUPER_ADMIN';
   const tid = (isSuper && ctx.agency) || session?.agency?.id || 'hq';
-  if (session && !db().agencies.some((a) => a.id === tid)) { LS.removeItem('kunash.session'); if (!window.PAGE?.public) location.replace('index.html'); }
+  /* real login (token 'demo' nahi) ko demo list se logout mat karo */
+  if (session && session.token === 'demo' && !db().agencies.some((a) => a.id === tid)) { LS.removeItem('kunash.session'); if (!window.PAGE?.public) location.replace('index.html'); }
 
   /* agency A ka data agency B ko na dikhe: har agency ki alag storage */
   const proto = Storage.prototype, scoped = (st, k) => (st === LS && tid !== 'hq' && /^(demo\.|kunash\.(?!session|theme|nav|pagesize|branding))/.test(k) ? `t.${tid}.${k}` : k);
@@ -56,6 +57,7 @@
       if (mod === 'agencies') return (isSuper && tid === 'hq') || (me.role === 'AGENCY_ADMIN' && act === 'view');
       if (K.viewOnly) return act === 'view';
       if (isSuper) return true;
+      if ((mod === 'billing' || mod === 'platform-invoices') && me.role !== 'AGENCY_ADMIN') return false;
       if (!K.modules(a).includes(mod)) return false;
       return me.role === 'AGENCY_ADMIN' || !!K.perms(a, me.role)[mod]?.[act];
     },

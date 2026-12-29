@@ -71,6 +71,8 @@
   document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); } });
 })();
 
+if (!window.DEMO) document.addEventListener('DOMContentLoaded', () => document.body.appendChild(Object.assign(document.createElement('script'), { src: 'js/subscription.js' })));
+
 /* Suspended workspace = read only. Plan limit = Upgrade popup. Loaded on every app page; the server must enforce both too. */
 document.addEventListener('DOMContentLoaded', () => {
   const api = window.KunashApi; if (!api) return;

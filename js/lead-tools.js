@@ -1,4 +1,4 @@
-/* js/lead-tools.js : calendar, lost report, auto-assign, bulk WhatsApp, export, sheet link, rules, activity log, attachments, delete */
+/* js/lead-tools.js : calendar, lost report, auto-assign, export, sheet link, rules, activity log, attachments, delete */
 (function () {
   const S = window.KLeadStore, K = window.KunashApi;
   if (!S) return;
@@ -57,15 +57,6 @@
       const d = box('Pipeline rules', `<label class="field">Unanswered attempts before Lost (0 = no limit)<input class="input" type="number" min="0" value="${c.max}"></label><label class="field">Next follow-up after no answer (days)<input class="input" type="number" min="0" value="${c.days}"></label><button class="btn primary" data-s>Save</button>`);
       $('[data-s]', d).onclick = async () => { const [a, b] = d.querySelectorAll('input'); try { await S.setConfig({ max: +a.value, days: +b.value }); d.close(); toast('Rules saved'); } catch (e) { fail(e); } };
     },
-    async bulk() {
-      const L = (await current()).filter((l) => open(l) && l.phone);
-      const d = box(`Bulk WhatsApp (${L.length})`, `<textarea class="textarea" rows="3" style="height:auto">Hello {name}, can we talk about your enquiry?</textarea><p class="muted">Press Send on each lead. WhatsApp opens with the message ready.</p>${list(L.map((l) => `<div class="grow">${esc(l.name)}<br><small>${esc(l.phone)}</small></div><button class="btn sm" data-id="${l.id}">Send</button>`))}`);
-      d.addEventListener('click', async (e) => {
-        const b = e.target.closest('[data-id]'); if (!b) return;
-        const l = L.find((x) => String(x.id) === b.dataset.id), text = $('textarea', d).value.replace(/\{name\}/g, l.name.split(' ')[0]);
-        window.open(wa(l, text), '_blank'); try { await S.update(l.id, () => {}, 'WhatsApp opened with message: ' + text); b.textContent = 'Opened'; } catch (x) { fail(x); }
-      });
-    },
     async csv() {
       const q = (v) => '"' + String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"', L = await current();
       const keys = ['name', 'phone', 'email', 'company', 'clientName', 'campaignName', 'source', 'stage', 'rating', 'score', 'ownerName', 'receivedAt', 'nextFollowUpAt', 'lostReason', 'notes'];
@@ -97,8 +88,8 @@
         <div class="stg">${KLeadForm.STAGES.map(([k, n]) => `<button data-st="${k}" class="${l.stage === k ? 'cur' : ''}">${n}</button>`).join('')}</div>
         <div class="kv2">${[['Phone', l.phone], ['Email', l.email], ['Client', l.clientName], ['Owner', l.ownerName], ['Campaign', l.campaignName], ['Received', when(l.receivedAt)], ['Next follow-up', when(l.nextFollowUpAt)], ['Lost reason', l.lostReason]].map(([k, v]) => `<div><small>${k}</small>${esc(v || '-')}</div>`).join('')}</div>
         ${l.notes ? `<div><h4>Form answers and notes</h4><p style="white-space:pre-line">${esc(l.notes)}</p></div>` : ''}
-        <div class="acts"><button class="btn" data-d="edit">Edit</button><button class="btn" data-d="fu">Follow-up</button><button class="btn" data-d="note">Add note</button><button class="btn" data-d="att">Attachment</button><a class="btn" href="tel:${esc(l.phone || '')}">Call</a><a class="btn" target="_blank" rel="noopener" href="${wa(l)}">WhatsApp</a><button class="btn" data-d="inv">Invoice</button><button class="btn danger" data-d="del">Delete</button></div>
-        <h4>Log activity</h4><div class="bar"><select class="select" data-at><option>Call</option><option>WhatsApp</option><option>Email</option><option>Meeting</option></select><select class="select" data-ao><option>Connected</option><option>No answer</option><option>Interested</option><option>Not interested</option><option>Call back later</option></select><input class="input" data-an placeholder="Note (optional)"><button class="btn primary" data-d="log">Log</button></div>
+        <div class="acts"><button class="btn" data-d="edit">Edit</button><button class="btn" data-d="fu">Follow-up</button><button class="btn" data-d="note">Add note</button><button class="btn" data-d="att">Attachment</button><a class="btn" href="tel:${esc(l.phone || '')}">Call</a><button class="btn" data-d="inv">Invoice</button><button class="btn danger" data-d="del">Delete</button></div>
+        <h4>Log activity</h4><div class="bar"><select class="select" data-at><option>Call</option><option>Email</option><option>Meeting</option></select><select class="select" data-ao><option>Connected</option><option>No answer</option><option>Interested</option><option>Not interested</option><option>Call back later</option></select><input class="input" data-an placeholder="Note (optional)"><button class="btn primary" data-d="log">Log</button></div>
         ${(l.attach || []).map((a) => `<a target="_blank" rel="noopener" href="${esc(a.link)}">${esc(a.name)}</a>`).join(' ')}
         <h4>History</h4>${list(l.history.map((x) => `<div class="grow">${esc(x.text)}<br><small class="caption">${esc(x.by)}, ${when(x.at)}</small></div>`))}`;
     }

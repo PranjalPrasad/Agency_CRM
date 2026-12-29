@@ -4,6 +4,9 @@
    PUT  /api/agency/billing-details */
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN')) return;
+  if (!window.DEMO) { const p = document.getElementById('page'); p.innerHTML = '<div class="card k-state"><h3>Billing</h3><button class="btn primary">Recharge plan</button></div>'; p.querySelector('button').onclick = () => window.KRecharge?.();
+    Promise.all([KunashApi.get('/api/agency/usage'), KunashApi.get('/api/agency/billing-history')]).then(([u, h]) => p.insertAdjacentHTML('beforeend', `<div class="card"><h3>Usage</h3><p>Clients: ${u.clients} · Staff: ${u.staffUsers} · Social accounts: ${u.socialAccounts} · Posts: ${u.posts}</p></div><div class="card"><h3>Payment history</h3>${h.map((r) => `<p>${KUI.esc(r.date)} · ${KUI.esc(r.plan || 'Plan')} (${KUI.esc(r.cycle)}) · ₹${r.total} (GST ₹${r.tax}) · ${KUI.esc(r.paymentId || '')}</p>`).join('') || '<p>No payments yet.</p>'}</div>`), KunashApi.showError);
+    return; }
   const esc = KUI.esc, $ = (id) => document.getElementById(id);
   const money = (v) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v);
   const date = (d) => (d ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(d)) : '-');

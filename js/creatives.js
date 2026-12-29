@@ -8,7 +8,7 @@
   const due = (c) => (c.approvalStatus !== 'APPROVED' && c.dueDate && new Date(c.dueDate) < new Date(new Date().toDateString()) ? `<span style="color:var(--fail-fg)">${day(c.dueDate)} (overdue)</span>` : day(c.dueDate));
   const ICON = { view: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', send: 'M22 2L11 13M22 2l-7 20-4-9-9-4z', del: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6' };
   const btn = (a, t) => `<button type="button" data-a="${a}" title="${t}" aria-label="${t}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[a]}"/></svg></button>`;
-  const actions = (c) => `<div class="ib">${btn('view', 'View')}${btn('edit', 'Edit')}${c.approvalStatus === 'APPROVED' || c.approvalStatus === 'PENDING' ? '' : btn('send', 'Send for approval')}${lead ? btn('del', 'Delete') : ''}</div>`;
+  const actions = (c) => `<div class="ib">${btn('view', 'View')}${btn('edit', 'Edit')}${lead ? btn('del', 'Delete') : ''}</div>`;
   const st = { view: 'list', page: 1, size: 10, q: '', status: '', creativeType: '', clientId: '', designerId: '' }; let rows = [], seq = 0;
   const empty = (t) => `<div class="k-state"><h3>${esc(t)}</h3></div>`;
   const table = (head, body) => `<table class="tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
@@ -22,7 +22,7 @@
       if (my !== seq) return;
       if (!r.content.length && st.page > 1) { st.page--; return load(); }
       rows = r.content;
-      $('kpis').innerHTML = [['Total creatives', s.total, 'palette'], ['Drafts', s.draft, 'clipboard'], ['In approval', s.pending, 'approve'], ['Approved', s.approved, 'approve'], ['Changes asked', s.changes, 'alert']].map(([l, n, i]) => `<div class="card kcard" style="display:flex"><span class="k-tile">${KIcon(i, 18)}</span><div><small>${l}</small><br><b>${n}</b></div></div>`).join('');
+      $('kpis').innerHTML = [['Total creatives', s.total, 'palette'], ['Drafts', s.draft, 'clipboard'], ['Changes asked', s.changes, 'alert']].map(([l, n, i]) => `<div class="card kcard" style="display:flex"><span class="k-tile">${KIcon(i, 18)}</span><div><small>${l}</small><br><b>${n}</b></div></div>`).join('');
       $('tw').className = view === 'list' ? 'tw' : 'cgrid';
       $('tw').innerHTML = !rows.length ? empty('No creatives found') : view === 'list'
         ? table(['Creative', 'Client', 'Type', 'Platforms', 'Designer', 'Priority', 'Due', 'Version', 'Status', 'Actions'], rows.map((c) => `<tr data-id="${c.id}"><td><div class="cname">${pic(c, 'cth')}<b>${esc(c.title)}</b></div></td><td>${esc(c.clientName || '-')}</td><td>${esc(c.creativeType || 'Image')}</td><td>${esc([].concat(c.platforms || []).join(', ') || '-')}</td><td>${esc(c.designerName || 'Unassigned')}</td><td>${esc(c.priority || '-')}</td><td>${due(c)}</td><td>v${c.version || 1}</td><td>${chip(c.approvalStatus)}</td><td>${actions(c)}</td></tr>`).join(''))
@@ -38,7 +38,7 @@
     b.innerHTML = `${c.videoUrl ? `<video class="cbig" controls playsinline src="${esc(c.videoUrl)}"></video>` : pic(c, 'cbig')}<div class="row" style="margin:12px 0">${chip(c.approvalStatus)}<span class="muted">Version ${c.version || 1}</span></div>${info.filter((x) => x[1]).map(([k, val]) => `<div class="cinfo"><span>${k}</span><b>${esc(val)}</b></div>`).join('')}
       <h3 class="card-title" style="margin-top:16px">Comments</h3><div id="cm">${(c.comments || []).map((m) => `<div class="cinfo"><span>${esc(m.user)}</span><b>${esc(m.text)}</b></div>`).join('') || '<p class="muted">No comments yet.</p>'}</div><textarea class="textarea" id="ci" rows="2" placeholder="Add a comment or change request" aria-label="Comment"></textarea>`;
     const act = (status) => async (m) => { const text = b.querySelector('#ci').value.trim(); if (status === 'CHANGES' && !text) return KModal.toast({ type: 'info', message: 'Write what needs to change first.' }); try { if (text) await KunashApi.post(`/api/creatives/${id}/comments`, { text }); if (status) await KunashApi.post(`/api/creatives/${id}/status`, { status }); m.close(true); load(); } catch (e) { KunashApi.showError(e); } };
-    KModal.open({ variant: 'drawer', title: c.title, subtitle: c.clientName || '', icon: 'palette', body: b, footer: [{ label: 'Save comment', onClick: act('') }, ...(lead && c.approvalStatus === 'PENDING' ? [{ label: 'Ask changes', onClick: act('CHANGES') }, { label: 'Approve', kind: 'primary', onClick: act('APPROVED') }] : [])] });
+    KModal.open({ variant: 'drawer', title: c.title, subtitle: c.clientName || '', icon: 'palette', body: b, footer: [{ label: 'Save comment', onClick: act('') }, ] });
     img(b);
   }
 

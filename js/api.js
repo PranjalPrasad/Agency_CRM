@@ -155,8 +155,8 @@ window.DEMO = true;
     if (act === 'publish' && x) { save({ ...x, status: 'PUBLISHED', publishedAt: new Date().toISOString() }); note('posted', x); return {}; }
     if (act === 'retry' && x) { save({ ...x, status: 'SCHEDULED' }); note('retried', x); return {}; }
     const old = x || { id: newId(), createdBy: me(), createdAt: new Date().toISOString() }, clientId = +(body.clientId || old.clientId);
-    const channels = (body.accountIds || []).map((id) => D['social-accounts'].find((s) => String(s.id) === String(id))).filter(Boolean).map((s) => ({ platform: s.platform }));
-    const status = body.action === 'APPROVAL' ? 'IN_APPROVAL' : body.action === 'SCHEDULE' ? (body.publishNow ? 'PUBLISHED' : 'SCHEDULED') : 'DRAFT';
+    const channels = (body.accountIds || []).map((id) => D['social-accounts'].find((s) => String(s.id) === String(id))).filter(Boolean).map((s) => ({ platform: s.platform, name: s.name, result: s.status === 'NEEDS_RECONNECT' ? 'FAILED' : 'PUBLISHED' }));
+    const status = body.action === 'APPROVAL' ? 'IN_APPROVAL' : body.action === 'SCHEDULE' ? (body.publishNow ? (channels.length && channels.every((c) => c.result === 'FAILED') ? 'FAILED' : 'PUBLISHED') : 'SCHEDULED') : 'DRAFT';
     const item = { ...old, ...body, id: old.id, clientId, clientName: D.clients.find((c) => c.id === clientId)?.name, channels, platform: channels[0]?.platform, status, noDate: !body.scheduledAt && !body.publishNow, scheduledAt: body.scheduledAt || new Date().toISOString(), mediaCount: (body.media || []).length, media: [] };
     delete item.action; save(item); note(x ? 'updated' : 'created', item); return item;
   }
@@ -169,11 +169,11 @@ window.DEMO = true;
     ['Christmas dessert menu', 2, 'Image', 'dessert,cake', 'Instagram', 'PENDING', 'Awareness', 'Plum cake is here', 'Our Christmas menu is live. Reserve your table.'],
     ['Cafe ambience reel', 2, 'Reel', 'cafe,coffee', 'Instagram,Facebook', 'DRAFT', 'Engagement', 'Your evening corner', 'Coffee, music and good company.'],
     ['Weekend site visit', 3, 'Banner', 'apartment,building', 'Facebook,Google Ads', 'APPROVED', 'Lead generation', '2 and 3 BHK homes', 'Book a free site visit this weekend.'],
-    ['Sample flat walkthrough', 3, 'Video', 'livingroom,interior', 'YouTube,Facebook', 'CHANGES', 'Lead generation', 'Step inside', 'Take a tour of the sample flat.'],
+    ['Sample flat walkthrough', 3, 'Video', 'livingroom,interior', 'LinkedIn,Facebook', 'CHANGES', 'Lead generation', 'Step inside', 'Take a tour of the sample flat.'],
     ['Smile check-up camp', 4, 'Image', 'dentist', 'Facebook', 'APPROVED', 'Lead generation', 'Free dental check-up', 'Book your slot for Saturday.'],
     ['Teeth whitening offer', 4, 'Story', 'smile,portrait', 'Instagram', 'DRAFT', 'Sales', 'Brighter in one visit', 'Limited slots this month.'],
-    ['New year fitness challenge', 5, 'Image', 'gym,fitness', 'Instagram,WhatsApp', 'PENDING', 'Lead generation', '30-day challenge', 'Start January strong. Register now.'],
-    ['Trainer success story', 5, 'Video', 'workout', 'Instagram,YouTube', 'APPROVED', 'Engagement', 'Real people, real results', 'Meet our member of the month.'],
+    ['New year fitness challenge', 5, 'Image', 'gym,fitness', 'Instagram,Facebook', 'PENDING', 'Lead generation', '30-day challenge', 'Start January strong. Register now.'],
+    ['Trainer success story', 5, 'Video', 'workout', 'Instagram,LinkedIn', 'APPROVED', 'Engagement', 'Real people, real results', 'Meet our member of the month.'],
     ['Organic vegetable basket', 6, 'Image', 'vegetables,market', 'Facebook,Instagram', 'APPROVED', 'Sales', 'Farm fresh, every Tuesday', 'Order your weekly basket.'],
     ['Cold-pressed oils', 6, 'Carousel', 'olive,oil,bottle', 'LinkedIn,Instagram', 'CHANGES', 'Traffic', 'Pure and unrefined', 'Know what goes into your kitchen.']];
   D.creatives.splice(0, D.creatives.length, ...SEED.map(([title, c, creativeType, kw, pf, approvalStatus, objective, headline, adCopy], i) => {
@@ -273,7 +273,7 @@ window.DEMO = true;
     if (method === 'GET') {
       if (a === 'summary') { const n = (s) => apps.filter((y) => y.status === s).length; return { pending: n('PENDING'), overdue: apps.filter((y) => late(y).overdue).length, changes: n('CHANGES_REQUESTED'), approvedThisMonth: n('APPROVED'), rejected: n('REJECTED') }; }
       if (a === 'history') return page(apps.flatMap((y) => y.history.map((h) => ({ ...h, title: y.title, client: y.clientName }))).sort((m, n) => n.at.localeCompare(m.at)), q);
-      if (act === 'link') return { url: new URL('approve.html?id=' + a, location.href).href };
+      if (act === 'link') return { url: new URL('calendar.html?id=' + a, location.href).href };
       return x ? late(x) : page(apps.map(late), q);
     }
     if (a === 'remind') apps.filter((y) => y.status === 'PENDING' && (!body.ids?.length || body.ids.includes(y.id))).forEach((y) => { y.lastReminderAt = now; y.reminders = (y.reminders || 0) + 1; hist(y, 'Reminder sent'); });
@@ -335,7 +335,7 @@ window.DEMO = true;
     if (p === 'dashboard/summary') return { weeklyLeads: [12, 19, 15, 24, 18, 27, 11].map((v, i) => ({ date: day(i - 6), value: v })), postStatus: [['Scheduled', 18], ['In approval', 7], ['Published', 32], ['Draft', 9]].map(([label, value]) => ({ label, value })), publishedThisMonth: 32, activeClients: 5, postsThisWeek: 18, pendingApprovals: 4, leadsThisMonth: 126, upcomingPosts: posts.filter((x) => x.scheduledAt > at(0, 0)).slice(0, 6), recentActivity: PP.map((u, i) => ({ user: u, text: 'updated ' + CAP[i], at: at(-i) })), campaignSpend: { byCurrency: [{ currency: 'INR', spend: 128000, budget: 200000 }] } };
     if (p === 'posts') return posts.filter((x) => (!q.get('clientId') || String(x.clientId) === q.get('clientId')) && (!q.get('channel') || x.platform === q.get('channel') || (x.channels || []).some((c) => c.platform === q.get('channel'))) && (!q.get('status') || x.status === q.get('status')));
     if (p === 'posts/days') return posts.map((x) => x.scheduledAt.slice(0, 10));
-    if (p === 'calendar/side') return { bestMonth: { label: 'November', posts: 64 }, activeCampaigns: 6, reminders: [{ kind: 'APPROVAL', message: '4 posts are waiting for approval', href: 'approvals.html' }, { kind: 'TOKEN', message: 'Instagram token expires in 3 days', href: 'social-accounts.html' }, { kind: 'FAILED', message: '1 post failed to publish' }] };
+    if (p === 'calendar/side') return { bestMonth: { label: 'November', posts: 64 }, activeCampaigns: 6, reminders: [{ kind: 'APPROVAL', message: '4 posts are waiting for approval', href: 'calendar.html' }, { kind: 'TOKEN', message: 'Instagram token expires in 3 days', href: 'social-accounts.html' }, { kind: 'FAILED', message: '1 post failed to publish' }] };
     if (p === 'clients/summary') return { total: 6, active: 5, paused: 1, delayed: 1 };
     if (p === 'invoices/summary') return { outstanding: money(72000), overdue: money(36000), paidThisMonth: money(154000) };
     if (p === 'approvals/summary') return { pending: 4, overdue: 1, approvedThisMonth: 22 };

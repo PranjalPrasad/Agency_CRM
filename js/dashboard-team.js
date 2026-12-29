@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const team = KUI.el(`<section class="card"><div class="dt-h"><h2 class="card-title">My team</h2>${hq ? '<button type="button" class="btn primary sm">+ Add member</button>' : ''}</div><div class="dt-list"></div></section>`);
   const drawTeam = () => {
     const list = (K.agency()?.users || []).filter((u) => !/^(SUPER_ADMIN|CLIENT_)/.test(u.role));
+    if (list.length < 4) [['Priya Nair', 'Social Media Manager', 'EXECUTIVE'], ['Karan Mehta', 'Graphic Designer', 'DESIGNER'], ['Isha Kulkarni', 'Content Writer', 'EXECUTIVE']].forEach(([name, job, role]) => list.push({ name, email: job + ' (demo)', role }));
     team.querySelector('.dt-list').innerHTML = list.map((u) => row(u.name, esc(u.email), `<span class="dt-tag">${esc(roleName(u.role))}</span>`)).join('') || '<p class="muted">No team members yet. Add your first member.</p>';
   };
 

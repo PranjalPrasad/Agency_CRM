@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Table demo</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=101"><link rel="stylesheet" href="css/chatbot.css?v=101">
+<link rel="stylesheet" href="css/app.css?v=102"><link rel="stylesheet" href="css/chatbot.css?v=102">
 <script>window.PAGE={key:'clients',title:'Table demo'};</script></head>
 <body><div id="sidebar-root"></div><div id="topbar-root"></div>
 <main id="page"><section class="card"><h2 class="card-title" style="margin-bottom:14px">Clients (fake fetch)</h2><div id="t1"></div></section>
 <section class="card"><h2 class="card-title" style="margin-bottom:14px">Invoices (fake fetch, error on page 3)</h2><div id="t2"></div></section></main><div id="modal-root"></div>
-<script src="component/access.js?v=101"></script><script src="js/api.js?v=101"></script><script src="component/icons.js?v=101"></script><script src="component/integration-setup.js?v=101"></script><script src="component/sidebar.js?v=101"></script><script src="component/topbar.js?v=101"></script>
-<script src="component/modals.js?v=101"></script><script src="component/pager.js?v=101"></script><script src="component/data-table.js?v=101"></script><script src="component/chatbot.js?v=101"></script>
+<script src="component/access.js?v=102"></script><script src="js/api.js?v=102"></script><script src="component/icons.js?v=102"></script><script src="component/integration-setup.js?v=102"></script><script src="component/sidebar.js?v=102"></script><script src="component/topbar.js?v=102"></script>
+<script src="component/modals.js?v=102"></script><script src="component/pager.js?v=102"></script><script src="component/data-table.js?v=102"></script><script src="component/chatbot.js?v=102"></script>
 <script>
 /* FAKE DATA lives ONLY in this demo file. Real pages call: KunashApi.getPage('/api/clients', params) */
 const fake=(n,mk)=>async({page,size,q,sort})=>{await new Promise(r=>setTimeout(r,500));

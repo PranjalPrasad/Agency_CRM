@@ -18,7 +18,7 @@
 
   async function seed() {
     const clients = (await (window.KAccess?.raw || orig).get('/api/clients', { page: 0, size: 8 })).content;
-    const services = ['SEO retainer', 'Social media management', 'Meta ads management', 'Google Ads management', 'Creative design pack'];
+    const services = ['SEO retainer', 'Social media management', 'Meta ads management', 'LinkedIn ads management', 'Creative design pack'];
     list = Array.from({ length: 37 }, (_, i) => {
       const c = clients[i % clients.length], status = ['SENT', 'PAID', 'PAID', 'DRAFT', 'PAID', 'SENT'][i % 6];
       const r = totals({ id: i + 1, number: 'INV-2026-' + (101 + i), type: 'TAX', clientId: c.id, clientName: c.name, clientCountry: 'IN', currency: 'INR', gstRate: 18, tdsRate: 0,

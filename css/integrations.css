@@ -18,3 +18,4 @@
 .rp-role b{overflow-wrap:anywhere}
 .dh .acts{align-items:center}.dh .btn[hidden]{display:none}
 .tbl .switch input{z-index:1}.tbl .acts{flex-wrap:nowrap}
+.in-steps ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;list-style:none;padding:0;margin:10px 0 0}.in-steps li{background:var(--brand-50);border:1px solid var(--brand-100);border-radius:12px;padding:14px}.in-steps span{display:block;margin-top:4px;font-size:13px}

@@ -3,7 +3,7 @@
    PUT replaces all roles: a new key creates a role, a missing custom key deletes it. */
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN')) return;
-  const $ = (id) => document.getElementById(id), esc = KUI.esc, ACTIONS = ['view', 'create', 'edit', 'delete', 'approve'];
+  const $ = (id) => document.getElementById(id), esc = KUI.esc, ACTIONS = ['view', 'create', 'edit', 'delete'];
   const BUILT_IN = [['AGENCY_ADMIN', 'Agency Admin', 'shield'], ['EXECUTIVE', 'Executive', 'megaphone'], ['DESIGNER', 'Designer', 'palette'], ['CLIENT_ADMIN', 'Client Admin', 'building'], ['CLIENT_VIEWER', 'Client Viewer', 'eye']];
   const API = '/api/roles/permissions', DEMO = 'kunash.roles.demo';
   let data, work, role = 'EXECUTIVE', dirty = false, sample = false;
@@ -13,7 +13,7 @@
     const modules = ['Clients', 'Leads', 'Campaigns', 'Creatives', 'Calendar', 'Reports', 'Invoices', 'Team'].map((label) => ({ key: label.toLowerCase(), label, actions: ACTIONS }));
     const give = (actions, keys) => Object.fromEntries(keys.map((k) => [k, Object.fromEntries(actions.map((a) => [a, true]))]));
     const all = modules.map((m) => m.key);
-    return { modules, roles: { EXECUTIVE: give(['view', 'create', 'edit'], all.slice(0, 6)), DESIGNER: give(['view', 'create', 'edit'], ['creatives', 'calendar']), CLIENT_ADMIN: give(['view', 'approve'], ['campaigns', 'creatives', 'calendar', 'reports']), CLIENT_VIEWER: give(['view'], ['campaigns', 'calendar', 'reports']) } };
+    return { modules, roles: { EXECUTIVE: give(['view', 'create', 'edit'], all.slice(0, 6)), DESIGNER: give(['view', 'create', 'edit'], ['creatives', 'calendar']), CLIENT_ADMIN: give(['view'], ['campaigns', 'creatives', 'calendar', 'reports']), CLIENT_VIEWER: give(['view'], ['campaigns', 'calendar', 'reports']) } };
   }
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
