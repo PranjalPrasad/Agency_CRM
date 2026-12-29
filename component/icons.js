@@ -81,3 +81,43 @@
     el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
   };
 })();
+
+/* LinkedIn, Facebook, Instagram aur Meta ke icons, har page par */
+(() => {
+  const svg = (body) => `<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">${body}</svg>`;
+  const ICON = {
+    linkedin: svg('<rect width="24" height="24" rx="5" fill="#0A66C2"/><path fill="#fff" d="M5 10h3v9H5zM5 5h3v3H5zM10 10h3v1.300c1.500-2.200 6-2 6 2V19h-3v-5c0-2-3-2-3 0v5h-3z"/>'),
+    facebook: svg('<circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.500 24v-9h3l.5-3.500h-3.500V9.500c0-1 .5-1.800 2-1.800H17V4.700s-1.200-.2-2.400-.2c-2.600 0-4.100 1.500-4.100 4.300v2.700h-3V15h3v9z"/>'),
+    instagram: svg('<defs><linearGradient id="si-ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#FEDA75"/><stop offset=".5" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#si-ig)"/><g fill="none" stroke="#fff" stroke-width="1.800"><rect x="5" y="5" width="14" height="14" rx="4"/><circle cx="12" cy="12" r="3.300"/></g><circle cx="16.300" cy="7.700" r="1.100" fill="#fff"/>'),
+    meta: svg('<path fill="none" stroke="#0866FF" stroke-width="2.600" stroke-linecap="round" d="M2.500 16c0-4 2-9 4.500-9 3.500 0 6.500 10 10 10 2.500 0 4.500-1.500 4.500-4S20 7 17 7c-3.500 0-6.500 10-10 10-2.500 0-4.500 0-4.500-1z"/>')
+  };
+  const SHORT = { li: 'linkedin', in: 'linkedin', fb: 'facebook', f: 'facebook', ig: 'instagram' };
+  const NAME = /linkedin|facebook|instagram|\bMeta\b/i;
+  const make = (key) => { const s = document.createElement('span'); s.className = 'si'; s.innerHTML = ICON[key]; s.style.cssText = 'display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.3em'; return s; };
+  function paint() {
+    document.querySelectorAll('.plat:not([data-si])').forEach((b) => {
+      const key = SHORT[['li', 'fb', 'ig'].find((c) => b.classList.contains(c)) || b.textContent.trim().toLowerCase()];
+      if (!key) return;
+      b.dataset.si = '1'; b.title = b.title || key; b.innerHTML = ICON[key];
+      b.style.cssText += ';display:inline-block;width:22px;height:22px;min-width:22px;padding:0;border:0;background:none;vertical-align:middle';
+    });
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach((node) => {
+      let t = node;
+      for (let m; t && (m = NAME.exec(t.nodeValue));) {
+        if (t.parentElement.closest('script,style,option,textarea,svg,.plat,.si,[contenteditable]')) return;
+        const at = m.index ? t.splitText(m.index) : t;
+        if (!at.previousSibling?.classList?.contains('si') && !at.previousElementSibling?.matches('.plat')) at.before(make(m[0].toLowerCase()));
+        t = at.nodeValue.length > m[0].length ? at.splitText(m[0].length) : null;
+      }
+    });
+  }
+  const start = () => {
+    let queued = false;
+    const watch = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
+    const run = () => { queued = false; watch.disconnect(); paint(); watch.observe(document.body, { childList: true, subtree: true, characterData: true }); };
+    run();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

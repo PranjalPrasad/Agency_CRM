@@ -4,9 +4,34 @@
    PUT  /api/agency/billing-details */
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN')) return;
-  if (!window.DEMO) { const p = document.getElementById('page'); p.innerHTML = '<div class="card k-state"><h3>Billing</h3><button class="btn primary">Recharge plan</button></div>'; p.querySelector('button').onclick = () => window.KRecharge?.();
-    Promise.all([KunashApi.get('/api/agency/usage'), KunashApi.get('/api/agency/billing-history')]).then(([u, h]) => p.insertAdjacentHTML('beforeend', `<div class="card"><h3>Usage</h3><p>Clients: ${u.clients} · Staff: ${u.staffUsers} · Social accounts: ${u.socialAccounts} · Posts: ${u.posts}</p></div><div class="card"><h3>Payment history</h3>${h.map((r) => `<p>${KUI.esc(r.date)} · ${KUI.esc(r.plan || 'Plan')} (${KUI.esc(r.cycle)}) · ₹${r.total} (GST ₹${r.tax}) · ${KUI.esc(r.paymentId || '')}</p>`).join('') || '<p>No payments yet.</p>'}</div>`), KunashApi.showError);
-    return; }
+  if (!window.DEMO) { liveBilling(); return; }
+/* real backend: plans, preview, Razorpay checkout aur invoices */
+  async function liveBilling() {
+    const api = KunashApi, page = document.getElementById('page'), esc = KUI.esc;
+    const inr = (v) => '₹' + Number(v).toLocaleString('en-IN'), day = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '-');
+    try {
+      const [sub, plans] = await Promise.all([api.get('/api/agency/subscription'), api.get('/api/platform/plans')]);
+      // expired plan par invoices band ho sakte hain, tab bhi payment chalna chahiye
+      const inv = await api.get('/api/agency/platform-invoices').catch(() => null);
+      page.innerHTML = `<div class="card"><h2 class="card-title">Your plan</h2><p>${sub.expired ? '<b>Expired.</b> Recharge to continue from where you stopped.' : `Valid till <b>${day(sub.lastDay)}</b> (${Number(sub.daysLeft) || 0} days left)`}</p></div>
+        <div class="card"><h2 class="card-title">Recharge or change plan</h2>${plans.map((p) => `<p><b>${esc(p.name)}</b> ${['MONTHLY', 'YEARLY'].map((c) => `<button type="button" class="btn" data-id="${Number(p.id)}" data-c="${c}">${c === 'YEARLY' ? 'Yearly' : 'Monthly'}</button> `).join('')}</p>`).join('') || '<p>No plans are available.</p>'}</div>
+        <div class="card"><h2 class="card-title">Payments</h2>${inv?.content?.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead><tbody>${inv.content.map((i) => `<tr><td>${day(i.issuedAt)}</td><td>${esc(i.description)}</td><td>${inr(i.total)}</td></tr>`).join('')}</tbody></table>` : '<p>No payments to show.</p>'}</div>`;
+      let busy = false;
+      page.onclick = async (e) => {
+        const b = e.target.closest('[data-id]'); if (!b || busy) return;
+        busy = true;
+        const choice = { planId: Number(b.dataset.id), cycle: b.dataset.c };
+        try {
+          const q = await api.post('/api/agency/subscription/preview', choice);
+          if (!(await KModal.confirm({ title: 'Pay and recharge?', message: `${inr(q.total)} (tax ${inr(q.tax)}). New validity: ${day(q.validTill)}.`, confirmLabel: 'Pay now' }))) return;
+          const o = await api.post('/api/agency/subscription/checkout', choice);
+          if (!window.Razorpay) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => no(new Error('Payment window could not load')); document.head.append(s); });
+          new Razorpay({ key: o.keyId, order_id: o.orderId, amount: o.amount, currency: 'INR', name: 'Plan recharge',
+            handler: async (r) => { try { await api.post('/api/agency/subscription/verify', r); location.replace('billing.html'); } catch (x) { api.showError(x); } } }).open();
+        } catch (x) { api.showError(x); } finally { busy = false; }
+      };
+    } catch (x) { api.showError(x); }
+  }
   const esc = KUI.esc, $ = (id) => document.getElementById(id);
   const money = (v) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v);
   const date = (d) => (d ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(d)) : '-');
@@ -305,3 +330,8 @@
     document.body.appendChild(script);
   } else load();
 })();
+/* popup se aaye (?renew=1) to payment confirm seedha khulta hai */
+if (new URLSearchParams(location.search).get('renew') === '1') {
+  const wait = setInterval(() => { const b = document.querySelector('#page [data-renew]'); if (b) { clearInterval(wait); history.replaceState(null, '', 'billing.html'); b.click(); } }, 200);
+  setTimeout(() => clearInterval(wait), 8000);
+}

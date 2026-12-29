@@ -236,13 +236,3 @@ document.addEventListener('DOMContentLoaded', () => {
   const off = () => document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"], button, option, a.btn').forEach((n) => { if (n.matches('[href*="wa.me"], [href*="whatsapp"]') || /whats ?app|for approval|send .*approv/i.test(n.textContent)) n.style.display = 'none'; });
   off(); new MutationObserver(off).observe(document.body, { childList: true, subtree: true });
 });
-
-/* platform ke naam ke saath uska icon */
-document.addEventListener('DOMContentLoaded', () => {
-  const map = { linkedin: 'li', facebook: 'fb', instagram: 'ig' };
-  const add = () => document.querySelectorAll('.chip, td, label, .tbl th, .k-tabs button').forEach((n) => {
-    const k = map[n.textContent.trim().toLowerCase()];
-    if (k && !n.querySelector('.plat')) n.insertAdjacentHTML('afterbegin', `<span class="plat ${k}" aria-hidden="true" style="vertical-align:middle;margin-right:6px"></span>`);
-  });
-  add(); new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
-});

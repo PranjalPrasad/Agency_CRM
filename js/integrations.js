@@ -100,3 +100,26 @@
   $('setup').onclick = () => { if (sel.value) KSetup.open({ clientId: +sel.value, name: sel.selectedOptions[0].text }); };
   refresh();
 })();
+/* real backend: Meta / LinkedIn sign in */
+if (!window.DEMO) (async () => {
+  const api = KunashApi, q = new URLSearchParams(location.search), base = '/api/social-accounts/oauth/';
+  try {
+    if (q.get('code') && q.get('state')) {
+      await api.post(base + sessionStorage.getItem('oauth.provider') + '/complete', { code: q.get('code'), state: q.get('state') });
+      history.replaceState(null, '', 'integrations.html');
+      location.reload();
+      return;
+    }
+    const clients = await api.get('/api/clients/options');
+    const card = KUI.el(`<section class="card"><h2 class="card-title">Connect a client account</h2><select class="select" aria-label="Client">${clients.map((c) => `<option value="${Number(c.id)}">${KUI.esc(c.name || c.label)}</option>`).join('')}</select> <button type="button" class="btn primary" data-p="meta">Facebook and Instagram</button> <button type="button" class="btn" data-p="linkedin">LinkedIn</button></section>`);
+    card.onclick = async (e) => {
+      const b = e.target.closest('[data-p]'); if (!b) return;
+      try {
+        sessionStorage.setItem('oauth.provider', b.dataset.p);
+        const r = await api.get(base + b.dataset.p + '/start', { clientId: card.querySelector('select').value });
+        location.assign(r.url);
+      } catch (x) { api.showError(x); }
+    };
+    document.getElementById('hub').before(card);
+  } catch (x) { api.showError(x); }
+})();
