@@ -4,7 +4,7 @@
   const get = (key, path, map) => (cache[key] ||= KunashApi.get(path).then((l) => (l || []).map(map)).catch(() => { delete cache[key]; return []; }));
   const KLookup = {
     users: () => get('u', '/api/users/options', (u) => ({ value: u.id, label: u.name })),
-    clients: () => get('c', '/api/clients/options', (c) => ({ value: c.id, label: c.name })),
+    clients: async () => { if (!window.DEMO) await KunashApi.get('/api/leads/own-client').catch(() => {}); return get('c', '/api/clients/options', (c) => ({ value: c.id, label: c.name })); },
     projects: () => get('p', '/api/projects/options', (p) => ({ value: p.id, label: p.name })),
     reset: () => Object.keys(cache).forEach((k) => delete cache[k]),
     /* combo(el, { fetch:(q)=>Promise<[{value,label}]>, onSelect(item|null), placeholder, value:{value,label} }) */

@@ -113,3 +113,40 @@
   window.KLeadView = { open: (i) => view(i).catch(fail) };
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-lead]'); if (a) { e.preventDefault(); window.KLeadView.open(a.dataset.lead); } });
 })();
+/* Real backend ka lead view: details, assign, stage, follow-up aur poori history */
+(() => {
+  const demoView = window.KLeadView.open;
+  const day = (d, time) => (d ? new Date(d).toLocaleString('en-IN', time ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }) : '-');
+  async function open(id) {
+    const api = KunashApi, esc = KUI.esc, base = '/api/leads/' + Number(id);
+    const [d, config, answers, team] = await Promise.all([api.get(base), api.get('/api/leads/pipeline-config'),
+      api.get(base + '/answers').catch(() => []),
+      api.getPage('/api/users', { size: 100 }).then((r) => r.content).catch(() => api.get('/api/users/options')).catch(() => [])]);
+    const l = d.lead, staff = team.filter((u) => !String(u.role || '').startsWith('CLIENT') && !['DISABLED', 'ARCHIVED'].includes(u.status));
+    const pick = (list, chosen, label) => list.map((o) => `<option value="${Number(o.id)}"${o.id === chosen ? ' selected' : ''}>${esc(label(o))}</option>`).join('');
+    const info = [['Business', l.clientName], ['Phone', l.phone], ['Email', l.email], ['City', l.city], ['Source', l.sourceLabel], ['Campaign', l.campaignName], ['Received', day(l.receivedAt, true)], ['Next follow-up', day(l.nextFollowUpDate) + (l.followUpOverdue ? ' (overdue)' : '')], ['Score', l.score], ['Contacts / attempts', `${l.contactCount || 0} / ${l.attempts || 0}`], ['Notes', l.notes], ['Lost reason', l.lostReason]];
+    const grid = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px';
+    const card = (title, inner) => `<section class="card" style="margin-bottom:12px"><h3 class="card-title">${title}</h3>${inner}</section>`;
+    const body = KUI.el(`<div>
+      ${card('Lead details', `<div style="${grid}">${info.filter(([, v]) => v || v === 0).map(([k, v]) => `<div><small>${k}</small><br><b style="overflow-wrap:anywhere">${esc(String(v))}</b></div>`).join('')}</div>`)}
+      ${card('Assigned to and stage', `<div style="${grid}"><label class="field">Team member<select class="select" data-owner><option value="">Unassigned</option>${pick(staff, l.ownerUserId, (u) => u.name + (u.roleLabel || u.role ? ` (${u.roleLabel || u.role})` : ''))}</select></label><label class="field">Stage<select class="select" data-stage>${pick(config.stages || [], l.stageId, (s) => s.name)}</select></label><label class="field">Lost reason (only for lost)<input class="input" data-lost maxlength="200"></label></div><button type="button" class="btn primary" style="margin-top:12px" data-save>Save</button>`)}
+      ${card('Add follow-up', `<div style="${grid}"><label class="field">Type<select class="select" data-type><option value="CALL">Call</option><option value="MEETING">Meeting</option><option value="EMAIL">Email</option><option value="NOTE">Note</option></select></label><label class="field">Result<select class="select" data-outcome><option value="">No result</option><option value="CONNECTED">Connected</option><option value="NO_ANSWER">No answer</option><option value="NOT_REACHABLE">Not reachable</option><option value="INTERESTED">Interested</option><option value="NOT_INTERESTED">Not interested</option><option value="CALL_BACK_LATER">Call back later</option></select></label><label class="field">Next follow-up<input class="input" type="date" data-next min="${new Date().toLocaleDateString('en-CA')}"></label></div><label class="field">Remark<textarea class="input" rows="2" maxlength="500" data-note></textarea></label><button type="button" class="btn primary" style="margin-top:12px" data-add>Add follow-up</button>`)}
+      ${card('Follow-up history', (d.activities || []).map((a) => `<div style="border-left:3px solid var(--brand-500);padding:2px 0 2px 12px;margin-bottom:10px"><b>${esc(a.typeLabel || a.type)}${a.outcomeLabel ? ' · ' + esc(a.outcomeLabel) : ''}</b><br>${esc(a.note || '')}<br><small>${day(a.createdAt, true)} · ${esc(a.createdByName || 'System')}${a.nextFollowUpDate ? ' · next: ' + day(a.nextFollowUpDate) : ''}</small></div>`).join('') || '<p>No follow-ups yet.</p>')}
+      ${answers.length ? card('Form answers', answers.map((a) => `<p><small>${esc(String(a.question).replace(/_/g, ' '))}</small><br><b>${esc(String(a.answer).replace(/_/g, ' '))}</b></p>`).join('')) : ''}
+    </div>`);
+    const modal = KModal.open({ title: l.name || l.phone || 'Lead', icon: 'user', size: 'lg', body, footer: [{ label: 'Close' }] });
+    const v = (k) => body.querySelector(`[data-${k}]`).value;
+    let busy = false;
+    const run = async (work) => {
+      if (busy) return; busy = true;
+      try { await work(); (modal?.close || (() => {})).call(modal, true); window.leadsRefresh?.(); await open(id); }
+      catch (e) { api.showError(e); } finally { busy = false; }
+    };
+    body.querySelector('[data-save]').onclick = () => run(async () => {
+      if (v('owner') !== String(l.ownerUserId || '')) await api.patch(base + '/owner', { ownerUserId: v('owner') ? Number(v('owner')) : null });
+      if (v('stage') !== String(l.stageId)) await api.patch(base + '/status', { stageId: Number(v('stage')), lostReason: v('lost') || null });
+    });
+    body.querySelector('[data-add]').onclick = () => run(() => api.post(base + '/activities', { type: v('type'), outcome: v('outcome') || null, note: v('note'), nextFollowUpDate: v('next') || null }));
+  }
+  window.KLeadView.open = (id) => (window.DEMO ? demoView(id) : open(id).catch((e) => KunashApi.showError(e)));
+})();

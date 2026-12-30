@@ -10,13 +10,13 @@
     async open(l, onDone) {
       const [users, clients] = await Promise.all([KLookup.users(), KLookup.clients()]);
       KModal.form({ variant: 'drawer', title: l ? 'Edit lead' : 'Add lead', subtitle: l ? l.name : 'Capture a new enquiry', icon: 'target', submitLabel: l ? 'Save changes' : 'Add lead', successMessage: l ? 'Lead updated' : 'Lead added', fields: [
-        { name: 'clientId', label: 'Client', type: 'select', required: true, options: clients, value: l?.clientId }, { name: 'name', label: 'Name', required: true, value: l?.name }, { name: 'company', label: 'Company', value: l?.company }, { name: 'designation', label: 'Designation', value: l?.designation },
+        { name: 'clientId', label: 'Client', type: 'select', required: true, options: clients, value: l?.clientId || window.leadClient }, { name: 'name', label: 'Name', required: true, value: l?.name }, { name: 'company', label: 'Company', value: l?.company }, { name: 'designation', label: 'Designation', value: l?.designation },
         { name: 'companySize', label: 'Company size', type: 'select', options: ['1-10', '11-50', '51-200', '201-1000', '1000+'], value: l?.companySize }, { name: 'website', label: 'Website', type: 'url', value: l?.website },
         { name: 'country', label: 'Country', type: 'select', options: KUI.COUNTRIES.map((c) => ({ value: c[0], label: c[1] })), value: l?.countryCode || l?.country }, { name: 'industry', label: 'Industry', value: l?.industry },
         { name: 'phone', label: 'Phone', type: 'phone', value: l?.phone }, { name: 'email', label: 'Email', type: 'email', value: l?.email },
         { name: 'source', label: 'Source', type: 'select', required: true, options: SOURCES.map((s) => ({ value: s[0], label: s[1] })), value: l?.source || 'MANUAL' }, { name: 'campaignId', label: 'Campaign', type: 'search', valueLabel: l?.campaignName, value: l?.campaignId, fetch: async (q) => ((await KunashApi.getPage('/api/campaigns', { q, size: 10 })).content || []).map((c) => ({ value: c.id, label: c.name })) },
         { name: 'stage', label: 'Stage', type: 'select', required: true, options: STAGES.map((s) => ({ value: s[0], label: s[1] })), value: l?.stage || 'NEW' }, { name: 'ownerId', label: 'Owner', type: 'select', options: users, value: l?.ownerId }, { name: 'notes', label: 'Notes', type: 'textarea', value: l?.notes }],
-        onSubmit: async (v) => { if (!v.phone && !v.email) { const e = new Error('Add a phone or an email'); e.fields = { email: 'Add a phone number or an email.' }; throw e; } const r = await KunashApi[l ? 'put' : 'post'](l ? '/api/leads/' + l.id : '/api/leads', v); onDone && onDone(r); } });
+        onSubmit: async (v) => { if (!v.phone && !v.email) { const e = new Error('Add a phone or an email'); e.fields = { email: 'Add a phone number or an email.' }; throw e; } v.ownerUserId = v.ownerId || null; const r = await KunashApi[l ? 'put' : 'post'](l ? '/api/leads/' + l.id : '/api/leads', v); onDone && onDone(r); } });
     }
   };
 })();

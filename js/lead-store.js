@@ -3,6 +3,14 @@
 (function () {
   const K = window.KunashApi;
   if (!window.DEMO || !K) return;
+  // demo: agency khud bhi dropdown mein, taaki uski leads add/import ho sakein
+  const rawGet = K.get;
+  K.get = async (path, ...rest) => {
+    const out = await rawGet(path, ...rest);
+    if (path !== '/api/clients/options') return out;
+    localStorage.setItem('kunash.ownClient', '900000');
+    return [{ id: 900000, name: window.KAccess?.agency?.()?.name || 'Agency' }, ...out.filter((c) => String(c.id) !== '900000')];
+  };
   const orig = { get: K.get, post: K.post, put: K.put, patch: K.patch, getPage: K.getPage, upload: K.upload, download: K.download };
   const KEY = 'kunash.leads.v1';
   const STAGE = { NEW: 'New', CONTACTED: 'Contacted', QUALIFIED: 'Qualified', PROPOSAL: 'Proposal', WON: 'Won', LOST: 'Lost' };
@@ -187,8 +195,9 @@
     await load();
     db.leads.forEach(scored);
     if (!opt.stage) window.KLeadStore.lastFilter = opt;
-    const { show, page = 1, size = 10, sort = 'receivedAt,desc', q, from, to, ...f } = opt, term = String(q || '').toLowerCase();
-    const list = db.leads.filter((l) => (!show || (show === 'due' ? due(l) : show === 'unassigned' ? !l.ownerName : l.score >= 60)) && Object.entries(f).every(([k, v]) => !v || String(l[k === 'country' ? 'country' : k]) === String(v)) && (!from || l.receivedAt.slice(0, 10) >= from) && (!to || l.receivedAt.slice(0, 10) <= to) && (!term || [l.name, l.company, l.phone, l.email].join(' ').toLowerCase().includes(term)));
+    const { view, show, page = 1, size = 10, sort = 'receivedAt,desc', q, from, to, ...f } = opt, term = String(q || '').toLowerCase();
+    const own = view === 'CLIENTS' ? localStorage.getItem('kunash.ownClient') : null;
+    const list = db.leads.filter((l) => !own || String(l.clientId) !== own).filter((l) => (!show || (show === 'due' ? due(l) : show === 'unassigned' ? !l.ownerName : l.score >= 60)) && Object.entries(f).every(([k, v]) => !v || String(l[k === 'country' ? 'country' : k]) === String(v)) && (!from || l.receivedAt.slice(0, 10) >= from) && (!to || l.receivedAt.slice(0, 10) <= to) && (!term || [l.name, l.company, l.phone, l.email].join(' ').toLowerCase().includes(term)));
     const [key, dir] = sort.split(',');
     list.sort((a, b) => String(a[key] || '').localeCompare(String(b[key] || '')) * (dir === 'desc' ? -1 : 1));
     return { content: list.slice((page - 1) * size, page * size), totalElements: list.length, totalPages: Math.ceil(list.length / size), number: page - 1, size };

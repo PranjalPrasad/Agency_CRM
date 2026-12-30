@@ -29,3 +29,14 @@
   async function load() { try { l = await KunashApi.get(base); head(); followups(); notes(); activity(); } catch (e) { $('head').innerHTML = `<div class="k-state"><h3>We could not load this lead</h3><p>${esc(e.message)}</p><button class="btn primary" id="rl">Retry</button></div>`; $('rl').onclick = load; } }
   load();
 })();
+
+/* Meta form ke sawaal-jawab: jitne bhi hon, apne aap dikhte hain */
+(async () => {
+  const id = new URLSearchParams(location.search).get('id');
+  try {
+    const rows = await KunashApi.get('/api/leads/' + Number(id) + '/answers');
+    if (!Array.isArray(rows) || !rows.length) return;
+    const card = KUI.el(`<section class="card"><h2 class="card-title">Form answers</h2>${rows.map((r) => `<p><span style="opacity:.7">${KUI.esc(String(r.question).replace(/_/g, ' '))}</span><br><b>${KUI.esc(String(r.answer).replace(/_/g, ' '))}</b></p>`).join('')}</section>`);
+    document.getElementById('head').after(card);
+  } catch (e) { /* answers na hon toh baaki page chalta rahe */ }
+})();
