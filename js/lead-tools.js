@@ -127,13 +127,18 @@
     const info = [['Business', l.clientName], ['Phone', l.phone], ['Email', l.email], ['City', l.city], ['Source', l.sourceLabel], ['Campaign', l.campaignName], ['Received', day(l.receivedAt, true)], ['Next follow-up', day(l.nextFollowUpDate) + (l.followUpOverdue ? ' (overdue)' : '')], ['Score', l.score], ['Contacts / attempts', `${l.contactCount || 0} / ${l.attempts || 0}`], ['Notes', l.notes], ['Lost reason', l.lostReason]];
     const grid = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px';
     const card = (title, inner) => `<section class="card" style="margin-bottom:12px"><h3 class="card-title">${title}</h3>${inner}</section>`;
-    const body = KUI.el(`<div>
+    const body = KUI.el(`<div class="lv">
+      <header class="lv-head"><span class="lv-av">${esc((l.name || '?').trim().charAt(0).toUpperCase())}</span><div><h3>${esc(l.name || l.phone || 'Lead')}</h3><p><span>${esc(l.stageName || 'New')}</span><span>${esc(l.sourceLabel || 'Manual')}</span><span>Score ${Number(l.score) || 0}</span></p></div><nav>${l.phone ? `<a class="btn primary" href="tel:${esc(l.phone)}">Call</a>` : ''}${l.email ? `<a class="btn" href="mailto:${esc(l.email)}">Email</a>` : ''}</nav></header>
       ${card('Lead details', `<div style="${grid}">${info.filter(([, v]) => v || v === 0).map(([k, v]) => `<div><small>${k}</small><br><b style="overflow-wrap:anywhere">${esc(String(v))}</b></div>`).join('')}</div>`)}
       ${card('Assigned to and stage', `<div style="${grid}"><label class="field">Team member<select class="select" data-owner><option value="">Unassigned</option>${pick(staff, l.ownerUserId, (u) => u.name + (u.roleLabel || u.role ? ` (${u.roleLabel || u.role})` : ''))}</select></label><label class="field">Stage<select class="select" data-stage>${pick(config.stages || [], l.stageId, (s) => s.name)}</select></label><label class="field">Lost reason (only for lost)<input class="input" data-lost maxlength="200"></label></div><button type="button" class="btn primary" style="margin-top:12px" data-save>Save</button>`)}
       ${card('Add follow-up', `<div style="${grid}"><label class="field">Type<select class="select" data-type><option value="CALL">Call</option><option value="MEETING">Meeting</option><option value="EMAIL">Email</option><option value="NOTE">Note</option></select></label><label class="field">Result<select class="select" data-outcome><option value="">No result</option><option value="CONNECTED">Connected</option><option value="NO_ANSWER">No answer</option><option value="NOT_REACHABLE">Not reachable</option><option value="INTERESTED">Interested</option><option value="NOT_INTERESTED">Not interested</option><option value="CALL_BACK_LATER">Call back later</option></select></label><label class="field">Next follow-up<input class="input" type="date" data-next min="${new Date().toLocaleDateString('en-CA')}"></label></div><label class="field">Remark<textarea class="input" rows="2" maxlength="500" data-note></textarea></label><button type="button" class="btn primary" style="margin-top:12px" data-add>Add follow-up</button>`)}
       ${card('Follow-up history', (d.activities || []).map((a) => `<div style="border-left:3px solid var(--brand-500);padding:2px 0 2px 12px;margin-bottom:10px"><b>${esc(a.typeLabel || a.type)}${a.outcomeLabel ? ' · ' + esc(a.outcomeLabel) : ''}</b><br>${esc(a.note || '')}<br><small>${day(a.createdAt, true)} · ${esc(a.createdByName || 'System')}${a.nextFollowUpDate ? ' · next: ' + day(a.nextFollowUpDate) : ''}</small></div>`).join('') || '<p>No follow-ups yet.</p>')}
       ${answers.length ? card('Form answers', answers.map((a) => `<p><small>${esc(String(a.question).replace(/_/g, ' '))}</small><br><b>${esc(String(a.answer).replace(/_/g, ' '))}</b></p>`).join('')) : ''}
     </div>`);
+    // left: kaam (follow-up, history); right: assign aur details
+    const cards = [...body.querySelectorAll(':scope > section')], cols = KUI.el('<div class="lv-cols"><div></div><div></div></div>');
+    cards.forEach((c, i) => cols.children[i === 2 || i === 3 ? 0 : 1].append(c));
+    body.append(cols);
     const modal = KModal.open({ title: l.name || l.phone || 'Lead', icon: 'user', size: 'lg', body, footer: [{ label: 'Close' }] });
     const v = (k) => body.querySelector(`[data-${k}]`).value;
     let busy = false;
@@ -150,3 +155,21 @@
   }
   window.KLeadView.open = (id) => (window.DEMO ? demoView(id) : open(id).catch((e) => KunashApi.showError(e)));
 })();
+
+/* lead view ka look (demo drawer aur real overlay dono) */
+document.head.insertAdjacentHTML('beforeend', `<style>
+#modal-root [role=dialog]:has(.lv){max-width:min(1040px,96vw);width:96vw}
+.lv-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:16px;border-radius:14px;background:var(--brand-50);margin-bottom:14px}
+.lv-head h3{font-size:20px;font-weight:700;margin:0}.lv-head p{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.lv-head p span{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--brand-100);background:var(--card-solid)}
+.lv-head nav{margin-left:auto;display:flex;gap:8px}
+.lv-av,.lbody .avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--brand-500),var(--brand-600))}
+.lv-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+@media (max-width:760px){.lv-cols{grid-template-columns:1fr}}
+.lv .card,.lbody .kv2{border:1px solid var(--brand-100);border-radius:14px;box-shadow:none;padding:14px}
+.lv .card-title,.lbody h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin:0 0 10px}
+.lv small,.lbody .caption{opacity:.65}
+.lbody .stg{display:flex;gap:4px;flex-wrap:wrap}.lbody .stg button{flex:1;border-radius:999px;padding:8px;border:1px solid var(--brand-100)}
+.lbody .stg button.cur{background:var(--brand-500);color:#fff;font-weight:700}
+.lbody .acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>`);

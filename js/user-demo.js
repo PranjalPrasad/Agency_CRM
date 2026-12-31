@@ -8,8 +8,18 @@
   const clientMap = async () => (await (window.KAccess?.raw || orig).get('/api/clients', { page: 0, size: 100000 })).content.map((c) => ({ id: c.id, name: c.name }));
   const fail = (message, field) => { const e = new Error(message); if (field) e.fields = { [field]: message }; throw e; };
 
+  /* login banane ke liye: agency ke users KAccess db mein */
+  const addLogin = (u) => { const K = window.KAccess, d = K.db(), mail = u.email.toLowerCase();
+    if (d.agencies.some((a) => a.users.some((x) => x.email === mail))) return;
+    d.agencies.find((a) => a.id === K.tid)?.users.push({ name: u.name, email: mail, role: u.role, clientId: u.clientId, pass: 'Demo@123' }); K.put(d); };
+
   async function seed() {
     const clients = await clientMap();
+    const mine = window.KAccess?.agency();
+    if (mine?.blank) { /* nayi agency: sirf uske apne log, doosri agency ka demo data nahi */
+      list = mine.users.map((u, i) => ({ id: i + 1, name: u.name, email: u.email, role: u.role, status: 'ACTIVE', clients: clients.filter((c) => c.id === u.clientId), projectIds: [], lastLoginAt: null }));
+      return save();
+    }
     const names = ['Priya Kulkarni', 'Rohan Patil', 'Sneha Joshi', 'Amit Deshmukh', 'Kiran Pawar', 'Neha Shinde', 'Sagar More', 'Pooja Nair', 'Aditya Rao', 'Farah Khan', 'Manish Gupta', 'Ritu Sharma', 'Omkar Jadhav', 'Divya Iyer'];
     list = names.map((name, i) => {
       const status = i === 12 || i === 8 ? 'INVITED' : i === 13 ? 'INACTIVE' : 'ACTIVE';
@@ -48,6 +58,7 @@
       if (list.some((u) => u.email.toLowerCase() === body.email.trim().toLowerCase())) fail('Is email ka user pehle se hai.', 'email');
       if (used() >= LIMIT) fail('Seat limit poori ho gayi hai.');
       list.push({ id: list.reduce((m, u) => Math.max(m, u.id), 0) + 1, name: body.name.trim(), email: body.email.trim(), role: body.role, status: 'INVITED', clients: await picked(body.clientIds), projectIds: body.projectIds || [], lastLoginAt: null });
+      addLogin({ name: body.name.trim(), email: body.email.trim(), role: body.role, clientId: Number(body.clientIds?.[0]) || undefined });
     } else {
       const [, , , id, act] = path.split('/'), u = find(id);
       if (act === 'deactivate') { if (lastAdmin(u)) fail('Aakhri active admin ko deactivate nahi kar sakte.'); u.status = 'INACTIVE'; u.clients = []; }

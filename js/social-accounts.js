@@ -230,11 +230,12 @@
         <li><div><b>Come back here</b><p class="muted">Start Connect account and approve access.</p></div></li></ol>` });
   }
 
-  /* after the redirect link comes back (or in demo mode, where there is no real sign-in page) */
-  function afterConnect(r) {
-    if (r && r.authUrl) { location.href = r.authUrl; return; }
-    if (window.DEMO) { KModal.toast({ type: 'success', message: 'Demo mode: account added without a sign-in window.' }); refreshAll(); return; }
-    throw new Error('No sign-in link was returned. Please try again.');
+  /* real Meta / LinkedIn sign in; integrations.html finishes it when the browser comes back */
+  async function signIn(provider, clientId) {
+    if (window.DEMO) { KModal.toast({ type: 'info', message: 'Sign in is not available in demo mode.' }); return; }
+    sessionStorage.setItem('oauth.provider', provider);
+    const r = await KunashApi.get(`${API}/oauth/${provider}/start`, { clientId, from: location.origin });
+    location.assign(r.url);
   }
 
   /* 3-step overlay: Choose client + platform -> Safety check -> Sign in */
@@ -270,13 +271,13 @@
             const m = META[s.platform];
             el.innerHTML = `<div class="k-success"><div class="tick" style="background:var(--brand-100);color:var(--brand-600)">${KIcon('plug', 28)}</div><h3>Ready to connect ${esc(m.title)}</h3><p class="muted" style="margin-top:6px">You will be taken to ${m.to} to approve access for <b>${esc(s.client.label)}</b>. You will come back here when it is done.</p></div>`;
           } }],
-      onFinish: async (s) => afterConnect(await KunashApi.post(`${API}/connect/${s.platform}`, { clientId: s.client.value })) });
+      onFinish: (s) => signIn(s.platform, s.client.value) });
   }
 
   async function reconnect(r) {
     const to = r.platform === 'LINKEDIN' ? 'LinkedIn' : 'Facebook';
     if (!(await KModal.confirm({ title: `Reconnect ${r.name}?`, message: `You will be taken to ${to} to approve access again. Scheduled posts resume once the account is connected.`, tone: 'info', confirmLabel: 'Continue' }))) return;
-    try { afterConnect(await KunashApi.post(`${API}/connect/${connectKey(r.platform)}`, { clientId: r.clientId, accountId: r.id })); } catch (e) { KunashApi.showError(e); }
+    try { await signIn(connectKey(r.platform), r.clientId); } catch (e) { KunashApi.showError(e); }
   }
 
   async function remove(list) {

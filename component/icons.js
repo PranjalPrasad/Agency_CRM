@@ -93,7 +93,7 @@
   };
   const SHORT = { li: 'linkedin', in: 'linkedin', fb: 'facebook', f: 'facebook', ig: 'instagram' };
   const NAME = /linkedin|facebook|instagram|\bMeta\b/i;
-  const make = (key) => { const s = document.createElement('span'); s.className = 'si'; s.innerHTML = ICON[key]; s.style.cssText = 'display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.3em'; return s; };
+  const make = (key) => { const s = document.createElement('span'); s.className = 'si'; s.dataset.k = key; s.innerHTML = ICON[key]; s.style.cssText = 'display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.3em'; return s; };
   function paint() {
     document.querySelectorAll('.plat:not([data-si])').forEach((b) => {
       const key = SHORT[['li', 'fb', 'ig'].find((c) => b.classList.contains(c)) || b.textContent.trim().toLowerCase()];
@@ -106,7 +106,9 @@
     nodes.forEach((node) => {
       let t = node;
       for (let m; t && (m = NAME.exec(t.nodeValue));) {
-        if (t.parentElement.closest('script,style,option,textarea,svg,.plat,.si,[contenteditable]')) return;
+        if (t.parentElement.closest('script,style,option,textarea,svg,.plat,.si,[contenteditable],[data-noicon]')) return;
+        const row = t.parentElement.closest('tr'), logo = m[0].toLowerCase();
+        if (row && row.querySelector(`.si[data-k="${logo}"], .plat`)) return;
         const at = m.index ? t.splitText(m.index) : t;
         if (!at.previousSibling?.classList?.contains('si') && !at.previousElementSibling?.matches('.plat')) at.before(make(m[0].toLowerCase()));
         t = at.nodeValue.length > m[0].length ? at.splitText(m[0].length) : null;

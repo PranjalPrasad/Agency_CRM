@@ -15,7 +15,7 @@
     const root = document.documentElement.style, c = b.primary ? KUI.tints(b.primary) : null;
     ['500', '600', '100', '50'].forEach((k) => (c ? root.setProperty('--brand-' + k, c[k]) : root.removeProperty('--brand-' + k)));
     if (c) root.setProperty('--page-to', c[50]); else root.removeProperty('--page-to');
-    if (b.logoUrl) document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove()), document.head.insertAdjacentHTML('beforeend', `<link rel="icon" href="${b.logoUrl}">`);
+    if (b.faviconUrl || b.logoUrl) document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove()), document.head.insertAdjacentHTML('beforeend', `<link rel="icon" href="${b.faviconUrl || b.logoUrl}">`);
     document.querySelectorAll('.au-brand img').forEach((i) => {
       i.dataset.def ||= i.getAttribute('src'); i.src = b.logoUrl || i.dataset.def;
       Object.assign(i.style, { height: 'auto', width: 'auto', maxHeight: '96px', maxWidth: '240px', borderRadius: '0', objectFit: 'contain' });
@@ -23,7 +23,7 @@
   }
   paint();
   document.addEventListener('input', (e) => {
-    if (e.target.type !== 'email' || fromUrl) return;
+    if (!window.DEMO || e.target.type !== 'email' || fromUrl) return;
     const email = e.target.value.trim().toLowerCase(), a = window.KAccess?.db().agencies.find((x) => x.users.some((u) => u.email === email));
     if (a) { brandId = a.id; paint(); }
   });
@@ -32,6 +32,13 @@
     async init() {
       try { A.brand = await KunashApi.get('/api/public/agency-by-host'); } catch (e) { A.brand = null; }
       const b = A.brand || { name: 'Your workspace' }; window.__brand = b;
+      if (!window.DEMO) { /* brand address se: agency ka domain ho to Kunash ka logo nahi dikhna chahiye */
+        try {
+          const h = await KunashApi.get('/api/public/agency-branding', { host: location.hostname });
+          localStorage.setItem('kunash.branding.host', JSON.stringify({ ...h, logoUrl: h.logoUrl || 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="18" fill="${h.primary || '#64748b'}"/><text x="32" y="41" font-family="sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">${esc(KUI.initials(h.name))}</text></svg>`) }));
+          brandId = 'host';
+        } catch (e) { brandId = null; }
+      }
       KunashApi.agency = () => ({ id: b.id, name: b.name, logoPath: b.logoPath, status: b.status });
       if (b.colors) Object.entries(b.colors).forEach(([k, v]) => document.documentElement.style.setProperty('--brand-' + k, v));
       document.querySelectorAll('[data-brand-name]').forEach((n) => (n.textContent = b.name));

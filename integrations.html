@@ -5,29 +5,30 @@
   <title>Integrations</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/app.css?v=102"><link rel="stylesheet" href="css/chatbot.css?v=102"><link rel="stylesheet" href="css/social.css?v=102"><link rel="stylesheet" href="css/dashboard.css?v=102"><link rel="stylesheet" href="css/clients.css?v=102"><link rel="stylesheet" href="css/integrations.css?v=102">
+  <link rel="stylesheet" href="css/app.css?v=102"><link rel="stylesheet" href="css/chatbot.css?v=102"><link rel="stylesheet" href="css/social.css?v=102"><link rel="stylesheet" href="css/dashboard.css?v=102"><link rel="stylesheet" href="css/clients.css?v=102"><link rel="stylesheet" href="css/integrations.css?v=111">
   <script>window.PAGE = { key: 'integrations', title: 'Integrations' };</script>
 </head>
 <body>
   <div id="sidebar-root"></div>
   <div id="topbar-root"></div>
   <main id="page" class="dash">
-    <div id="warn"></div>
-    <section id="kpis" class="kpis" aria-label="Connection summary" aria-live="polite"></section>
-    <section class="card in-steps" aria-label="How to connect"><h2 class="card-title">Connect in 3 steps</h2><ol><li><b>1. Choose client</b><span>Pick the client next to “Connect account”.</span></li><li><b>2. Sign in</b><span>Facebook and Instagram connect through Meta; LinkedIn has its own sign in.</span></li><li><b>3. Check status</b><span>Use Reconnect if an account shows as needing attention.</span></li></ol></section>
-    <section class="in-hub" id="hub" aria-label="Channels"></section>
     <section class="card">
-      <div class="dh wrap"><h2 class="card-title">Connections</h2><div class="acts"><select class="select" id="setup-client" aria-label="Client for setup"></select><button type="button" class="btn primary" id="setup">+ Connect account</button></div></div>
-      <div class="bar"><input class="input" id="q" type="search" placeholder="Search connections" aria-label="Search connections">
+      <div class="dh wrap">
+        <div><h2 class="card-title">Social connections</h2><p class="muted" data-noicon>Facebook, Instagram and LinkedIn accounts of your agency and clients.</p></div>
+        <button type="button" class="btn primary" id="connect">+ Connect account</button>
+      </div>
+      <div class="bar">
+        <input class="input" id="q" type="search" placeholder="Search client or account" aria-label="Search">
+        <select class="select" id="client" aria-label="Client"></select>
         <select class="select" id="platform" aria-label="Platform"><option value="">All platforms</option><option value="FACEBOOK">Facebook</option><option value="INSTAGRAM">Instagram</option><option value="LINKEDIN">LinkedIn</option></select>
-        <select class="select" id="status" aria-label="Status"><option value="">All statuses</option><option value="CONNECTED">Connected</option><option value="EXPIRING">Expiring</option><option value="NEEDS_RECONNECT">Needs reconnect</option></select>
-        <button class="btn" id="clr">Clear</button></div>
+        <select class="select" id="status" aria-label="Connection status"><option value="">All statuses</option><option value="CONNECTED">Connected</option><option value="EXPIRING">Expiring</option><option value="NEEDS_RECONNECT">Needs reconnect</option><option value="NONE">Not connected</option></select>
+      </div>
       <div class="tw" id="tw"></div><div id="pg"></div>
     </section>
   </main>
   <div id="modal-root"></div>
-  <script src="component/access.js?v=102"></script><script src="js/api.js?v=102"></script><script src="component/icons.js?v=102"></script><script src="component/sidebar.js?v=102"></script><script src="component/topbar.js?v=102"></script>
+  <script src="component/access.js?v=107"></script><script src="js/api.js?v=113"></script><script src="component/icons.js?v=111"></script><script src="component/sidebar.js?v=105"></script><script src="component/topbar.js?v=102"></script>
   <script src="component/modals.js?v=102"></script><script src="component/pager.js?v=102"></script><script src="component/chatbot.js?v=102"></script>
-  <script src="component/integration-setup.js?v=102"></script><script src="js/integrations.js?v=102"></script>
+  <script src="js/integrations.js?v=111"></script>
 </body>
 </html>

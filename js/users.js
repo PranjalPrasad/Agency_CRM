@@ -24,7 +24,7 @@
   }
 
   async function form(u) {
-    const [clients, projects] = await Promise.all([KLookup.clients(), KLookup.projects()]);
+    const [clients, projects] = await Promise.all([KLookup.clients(), KLookup.projects().catch(() => [])]);
     KModal.form({ variant: 'drawer', title: u ? 'Edit user' : 'Invite user', subtitle: u ? u.email : 'We will email an invite link', icon: 'users', submitLabel: u ? 'Save changes' : 'Send invite', successMessage: u ? 'User updated' : 'Invite sent', fields: [
       { name: 'name', label: 'Full name', required: true, value: u?.name }, { name: 'email', label: 'Email', type: 'email', required: true, value: u?.email, disabled: !!u },
       { name: 'role', label: 'Role', type: 'select', required: true, options: ROLES, value: u?.role },

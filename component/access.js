@@ -30,7 +30,8 @@
   /* 360 overlay ka context iframe ke naam mein rehta hai, page badalne par bhi bana rehta hai */
   let ctx = {}; try { if (window.name.startsWith('k360:')) ctx = JSON.parse(window.name.slice(5)); } catch (e) {}
   const me = session?.user || {}, isSuper = me.role === 'SUPER_ADMIN';
-  const tid = (isSuper && ctx.agency) || session?.agency?.id || 'hq';
+  /* a real Super Admin is on the platform itself ('hq') unless the overlay is viewing an agency */
+  const tid = (isSuper && (ctx.agency || (session.token !== 'demo' && 'hq'))) || session?.agency?.id || 'hq';
   /* real login (token 'demo' nahi) ko demo list se logout mat karo */
   if (session && session.token === 'demo' && !db().agencies.some((a) => a.id === tid)) { LS.removeItem('kunash.session'); if (!window.PAGE?.public) location.replace('index.html'); }
 

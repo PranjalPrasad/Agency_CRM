@@ -1,5 +1,5 @@
 /* Agency profile: Razorpay (Agency Admin only).
-   GET/PUT /api/agency/whatsapp-numbers {numbers:[{label,number}]} | GET/PUT /api/agency/razorpay {keyId,keySecret,webhookSecret} -> {keyId,isSet} */
+   GET/PUT /api/agency/razorpay {keyId,keySecret,webhookSecret} -> {keyId,isSet} */
 (function () {
   const api = KunashApi, host = document.getElementById('connect');
   if (!host || !api.can('AGENCY_ADMIN')) return;

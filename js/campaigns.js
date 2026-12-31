@@ -38,8 +38,24 @@
       onFinish: async (s) => { await KunashApi.post('/api/campaigns', { clientId: s.clientId, adAccountId: s.adAccountId, name: s.name.trim(), objective: s.objective, currency: s.currency, budgetType: s.budgetType, budget: Number(s.budget), startDate: s.startDate, endDate: s.endDate || null }); load(); } });
   }
   /* ---------- detail drawer ---------- */
+  function enquiry(r) {
+    const field = (name, label, attrs = '') => `<label class="field">${label}<input class="input" name="${name}" ${attrs}></label>`;
+    const form = KUI.el(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">${field('name', 'Full name *', 'maxlength="150"')}${field('phone', 'Mobile number *', 'type="tel" maxlength="15"')}${field('email', 'Email', 'type="email" maxlength="190"')}${field('city', 'City', 'maxlength="100"')}<label class="field" style="grid-column:1/-1">Requirement<textarea class="input" name="notes" rows="3" maxlength="500"></textarea></label></div>`);
+    let busy = false;
+    KModal.open({ title: 'New enquiry', icon: 'user', body: form, footer: [{ label: 'Cancel' }, { label: 'Save enquiry', kind: 'primary', onClick: async (m) => {
+      const v = Object.fromEntries([...form.querySelectorAll('[name]')].map((i) => [i.name, i.value.trim()]));
+      if (busy) return;
+      if (!v.name || !/^\+?[0-9 ]{10,15}$/.test(v.phone)) return KunashApi.showError(new Error('Enter the name and a valid mobile number.'));
+      busy = true;
+      try { await KunashApi.post('/api/leads', { ...v, email: v.email || null, clientId: r.clientId, campaignId: r.id }); m.close(true); }
+      catch (e) { KunashApi.showError(e); } finally { busy = false; }
+    } }] });
+  }
+
   async function detail(r) {
     const b = document.createElement('div'); b.className = 'grid'; b.style.gap = '16px'; b.innerHTML = '<div class="skel" style="height:240px"></div>';
+    // Lead forms ke andar se naya enquiry, isi campaign aur client ke naam
+    b.addEventListener('click', (e) => { if (e.target.closest('[data-enq]')) enquiry(r); });
     KModal.open({ variant: 'drawer', size: 'lg', title: r.name, subtitle: `${r.clientName || ''} · ${OL[r.objective] || r.objective}`, icon: 'megaphone', body: b, footer: [{ label: 'Close' }] });
     try { const d = await KunashApi.get(`/api/campaigns/${r.id}/insights`), cur = d.currency || r.currency; let metric = 'spend';
       const fm = (m) => (v) => (m === 'spend' ? KUI.money(v, cur) : f(v));
@@ -47,7 +63,7 @@
         <div class="mx">${[['Budget', KUI.money(r.budget || 0, cur)], ['Spent', KUI.money(r.spend || 0, cur)], ['Impressions', f(r.impressions)], ['Clicks', f(r.clicks)], ['CTR', r.impressions ? ((r.clicks / r.impressions) * 100).toFixed(2) + '%' : '-'], ['CPC', r.clicks ? KUI.money(r.spend / r.clicks, cur) : '-'], ['CPM', r.impressions ? KUI.money((r.spend / r.impressions) * 1000, cur) : '-'], ['Cost per lead', r.results ? KUI.money(r.spend / r.results, cur) : '-']].map(([k, v]) => `<div><small>${k}</small><b>${esc(String(v))}</b></div>`).join('')}</div>
         <div class="seg" id="mt" role="group" aria-label="Metric"><button data-m="spend" aria-pressed="true">Spend</button><button data-m="clicks" aria-pressed="false">Clicks</button><button data-m="leads" aria-pressed="false">Leads</button></div><div id="ch"></div>
         <div class="card" style="box-shadow:none;background:var(--brand-50)"><div class="row between"><div><small class="muted">Leads from this campaign</small><br><b style="font-size:22px">${d.leadsCount ?? 0}</b></div><a class="btn primary" href="leads.html?campaignId=${encodeURIComponent(r.id)}">View leads</a></div></div>
-        <div><h4 class="card-title" style="margin-bottom:6px">Lead forms</h4>${(d.leadForms || []).length ? d.leadForms.map((x) => `<div class="listrow">${KIcon('file', 18)}<b>${esc(x.name)}</b></div>`).join('') : '<p class="muted">No lead forms linked.</p>'}</div>`;
+        <div><h4 class="card-title" style="margin-bottom:6px">Lead forms</h4><button type="button" class="btn primary" data-enq style="margin-bottom:8px">Add enquiry</button>${(d.leadForms || []).length ? d.leadForms.map((x) => `<div class="listrow">${KIcon('file', 18)}<b>${esc(x.name)}</b></div>`).join('') : '<p class="muted">No lead forms linked.</p>'}</div>`;
       const paint = () => { b.querySelector('#ch').innerHTML = KChart.line((d.daily || []).map((x) => ({ label: String(x.date).slice(5), value: x[metric] || 0 })), { format: fm(metric) }); }; paint();
       b.querySelector('#mt').onclick = (e) => { const x = e.target.closest('[data-m]'); if (!x) return; metric = x.dataset.m; b.querySelectorAll('#mt button').forEach((y) => y.setAttribute('aria-pressed', y === x)); paint(); };
     } catch (e) { b.innerHTML = `<div class="k-state"><p>${esc(e.message)}</p></div>`; }

@@ -97,7 +97,7 @@
     const open = (k) => { frame.src = `${k}.html${clientId ? `?id=${clientId}&clientId=${clientId}` : ''}`; el.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); };
     el.onclick = (e) => { if (e.target.closest('[data-x]')) el.remove(); const k = e.target.dataset.k; if (k) open(k); if (e.target.closest('[data-int]')) KSetup.open({ clientId, name: title }); };
     document.body.append(el); open(tabs[0][0]);
-    if (agencyId && user.role === 'SUPER_ADMIN') {
+    if (window.DEMO && agencyId && user.role === 'SUPER_ADMIN') { /* demo only */
       const login = KUI.el('<form class="k-tabs"><b>Agency admin login</b><input class="input" type="email" name="email" placeholder="Email" required autocomplete="off" style="width:220px"><input class="input" name="pass" placeholder="Password (min 8)" minlength="8" required autocomplete="off" style="width:180px"><button>Save login</button><span role="status"></span></form>');
       const current = K.agency(agencyId).users.find((u) => u.role === 'AGENCY_ADMIN');
       login.email.value = current?.email || ''; el.querySelector('[data-sum]').before(login);
@@ -151,7 +151,7 @@
   addEventListener('DOMContentLoaded', () => {
     const main = document.querySelector('main'); if (!main) return;
     if (!K.can(key) && P.key !== 'profile') return api.guard();
-    if (P.key === 'portal-home' && user.role === 'CLIENT_ADMIN') {
+    if (window.DEMO && P.key === 'portal-home' && user.role === 'CLIENT_ADMIN') {
       const c = KUI.el('<button type="button" class="btn primary" style="position:fixed;right:20px;bottom:20px;z-index:50">Connect my social accounts</button>');
       c.onclick = () => KSetup.open({ clientId: user.clientId, name: user.name }); document.body.append(c);
     }
@@ -233,6 +233,25 @@
 })();
 /* WhatsApp abhi band: links, buttons aur options chhupao */
 document.addEventListener('DOMContentLoaded', () => {
-  const off = () => document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"], button, option, a.btn').forEach((n) => { if (n.matches('[href*="wa.me"], [href*="whatsapp"]') || /whats ?app|for approval|send .*approv/i.test(n.textContent)) n.style.display = 'none'; });
+  const off = () => document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"], button, option, a.btn').forEach((n) => { if (n.matches('[href*="wa.me"], [href*="whatsapp"]') || (location.pathname.includes('creatives') ? /whats ?app|approv|request changes|reject/i : /whats ?app|for approval|send .*approv/i).test(n.textContent)) n.style.display = 'none'; });
   off(); new MutationObserver(off).observe(document.body, { childList: true, subtree: true });
 });
+
+/* Agency branding server se: agency panel aur uske client panel, dono mein har device par same */
+(function () {
+  const K = window.KAccess, api = window.KunashApi;
+  if (!K || window.DEMO || !api?.session()?.token || !document.getElementById('sidebar-root')) return;
+  api.get('/api/agency/branding').then((b) => {
+    const colors = b.colors || (b.primary ? KUI.tints(b.primary) : null);
+    const brand = { name: b.name, primary: b.primary, colors, logoUrl: b.logoUrl || '', faviconUrl: b.faviconUrl || '' };
+    try { localStorage.setItem('kunash.branding.' + K.tid, JSON.stringify(brand)); } catch (e) {}
+    const show = () => {
+      if (colors) KUI.applyBrand(colors); else document.getElementById('brand-vars')?.remove();
+      const logo = document.querySelector('.k-logo'); if (logo && brand.logoUrl) logo.src = brand.logoUrl;
+      const icon = brand.faviconUrl || brand.logoUrl; if (!icon) return;
+      document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove());
+      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon', href: icon }));
+    };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', show) : show();
+  }).catch(() => {});
+})();

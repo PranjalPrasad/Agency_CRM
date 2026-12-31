@@ -1,6 +1,10 @@
-/* DEMO MODE: dummy data, no backend. Backend jodne ke liye window.DEMO = false karein. */
+/* false = real backend. true = offline demo with dummy data. */
 window.DEMO = true;
 (function () {
+  if (!window.DEMO) { /* real backend: no fake answers, and a saved demo login is not valid here */
+    try { if (JSON.parse(localStorage.getItem('kunash.session'))?.token === 'demo') { localStorage.removeItem('kunash.session'); if (!window.PAGE?.public) location.replace('index.html'); } } catch (e) {}
+    return;
+  }
   const real = window.fetch.bind(window), DAY = 864e5, now = Date.now();
   const at = (d, h = 11) => { const x = new Date(now + d * DAY); x.setHours(h, 0, 0, 0); return x.toISOString(); };
   const day = (d) => at(d).slice(0, 10), pick = (a, i) => a[i % a.length], tz = 'Asia/Kolkata';
@@ -97,7 +101,7 @@ window.DEMO = true;
     if ((m = p.match(/^social-accounts\/connect\/(meta|linkedin)$/)) && method === 'POST') {
       const old = body.accountId != null && soc.find((r) => r.id === body.accountId);
       if (old) Object.assign(old, { status: 'CONNECTED', expiresAt: at(60), lastSyncAt: at(0) });
-      else { const c = D.clients.find((x) => x.id === +body.clientId) || { id: body.clientId, name: 'Client' }; (m[1] === 'meta' ? ['FACEBOOK', 'INSTAGRAM'] : ['LINKEDIN']).forEach((pf) => socAdd(c, pf)); }
+      else { const c = D.clients.find((x) => x.id === +body.clientId) || { id: +body.clientId, name: +body.clientId === 999999 ? (window.KAccess?.agency()?.name || 'Kunash') : 'Client' }; (m[1] === 'meta' ? ['FACEBOOK', 'INSTAGRAM'] : ['LINKEDIN']).forEach((pf) => socAdd(c, pf)); }
       socSave(); return {};
     }
     if ((m = p.match(/^social-accounts\/(\d+)\/quota$/))) return { used: (+m[1] * 7) % 40, limit: 100 };
@@ -361,7 +365,8 @@ window.DEMO = true;
 /* js/api.js : MINIMAL KunashApi so the shared components run.
    Replace the body with your real auth/session code later. Keep the same method names. */
 (function () {
-  const BASE = window.KUNASH_API_BASE || '';
+  /* local run: frontend (5510 etc.) and backend (8120) are on different ports. Live server: same domain, or set window.KUNASH_API_BASE */
+  const BASE = window.KUNASH_API_BASE || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !['8120', '8080'].includes(location.port) ? `http://${location.hostname}:8120` : '');
   const S = () => { try { const s = JSON.parse(localStorage.getItem('kunash.session')) || null; if (s && s.expiresAt && Date.now() > s.expiresAt) { localStorage.removeItem('kunash.session'); return null; } return s; } catch (e) { return null; } };
   const blobCache = new Map();
 
@@ -447,4 +452,116 @@ window.DEMO = true;
     },
     showError(err) { const m = (err && err.message) || 'Something went wrong. Please try again.'; window.KModal ? KModal.toast({ type: 'error', message: m }) : alert(m); }
   };
+})();
+/* DEMO only: data for Billing & Plan, Plans/Subscriptions and Platform Invoices. Saved in this browser (KAccess db). */
+(function () {
+  if (!window.DEMO || !window.KAccess) return;
+  const next = window.fetch, K = window.KAccess, DAY = 864e5;
+  const seedPlans = () => Object.entries(K.PLANS).map(([id, p]) => ({ id: +id, name: p.name, status: 'ACTIVE', prices: { INR: [4999, 9999, 19999][id - 1] || 4999 }, yearlyDiscount: 0, modules: p.modules }));
+  const data = () => { const d = K.db(); d.plans = d.plans || seedPlans(); d.payments = d.payments || []; return d; };
+  const slug = (id) => 'kunash.branding.' + id;
+  const price = (d, a) => {
+    const p = d.plans.find((x) => x.id === +a.planId) || d.plans[0], yearly = a.cycle === 'YEARLY';
+    const base = yearly ? Math.round(p.prices.INR * 12 * (1 - (p.yearlyDiscount || 0) / 100)) : p.prices.INR;
+    const discount = Math.min(base, a.discountType === 'PERCENT' ? Math.round(base * (a.discountValue || 0) / 100) : +(a.discountValue || 0));
+    return { p, base, discount, total: base - discount, tax: 0, days: yearly ? 365 : 30 };
+  };
+  const till = (a, days) => K.plus(days, a.expiresAt && !K.expired(a) ? new Date(a.expiresAt + 'T12:00') : new Date());
+
+  function handle(path, method, body, form) {
+    const d = data(), me = d.agencies.find((a) => a.id === K.tid) || d.agencies[0];
+    const save = () => K.put(d), others = d.agencies.filter((a) => a.id !== 'hq');
+    let m;
+    if (path.startsWith('admin/') && window.KunashApi.user().role !== 'SUPER_ADMIN') return [403, { message: 'Only Super Admin can do this.' }];
+    if (path === 'agency/subscription' && method === 'GET') {
+      const p = me.planId ? price(d, me).p : null;
+      return { planId: me.planId, planName: p?.name, cycle: me.cycle || 'MONTHLY', expired: K.expired(me), lastDay: me.expiresAt, daysLeft: me.expiresAt ? Math.max(0, Math.ceil((K.endOf(me.expiresAt) - Date.now()) / DAY)) : null };
+    }
+    if (path === 'agency/subscription/payments') return d.payments.filter((x) => x.agencyId === me.id);
+    if (path === 'agency/subscription/preview') { const q = price(d, me); return { base: q.base, discount: q.discount, total: q.total, tax: q.tax, validTill: till(me, q.days) }; }
+    if (path === 'agency/subscription/demo-pay') {
+      const q = price(d, me);
+      d.payments.unshift({ orderId: 'demo_' + Date.now(), agencyId: me.id, agencyName: me.name, planName: q.p.name, createdAt: new Date().toISOString(), amount: q.base, total: q.total, discount: q.discount, tax: q.tax, method: 'demo', status: body.status, failureReason: body.status === 'FAILED' ? 'Demo failure' : '' });
+      if (body.status === 'PAID') me.expiresAt = till(me, q.days);
+      save(); return {};
+    }
+    if (path === 'agency/billing-details') { if (method === 'PUT') { me.gst = body; save(); } return me.gst || {}; }
+    if (path === 'agency/platform-invoices') {
+      const all = d.payments.filter((x) => x.agencyId === me.id && x.status === 'PAID').map((x, i) => ({ id: x.orderId, number: 'PI-' + (1000 + i), description: x.planName + ' plan', issuedAt: x.createdAt, dueAt: x.createdAt, periodStart: x.createdAt, periodEnd: me.expiresAt, amount: x.total - x.tax, tax: x.tax, status: 'PAID' }));
+      return { content: all, page: 0, size: 100, totalElements: all.length, totalPages: 1, last: true };
+    }
+    if (path === 'admin/plans' && method === 'GET') return d.plans;
+    if (path === 'admin/plans' && method === 'POST') { d.plans.push({ ...body, id: Math.max(0, ...d.plans.map((p) => p.id)) + 1 }); save(); return {}; }
+    if ((m = path.match(/^admin\/plans\/(\d+)$/))) {
+      const p = d.plans.find((x) => x.id === +m[1]); Object.assign(p, body);
+      others.filter((a) => +a.planId === p.id).forEach((a) => { a.modules = [...new Set([...p.modules, ...(a.extra || [])])]; });
+      save(); return {};
+    }
+    if (path === 'admin/subscriptions') return others.map((a) => {
+      const pays = d.payments.filter((x) => x.agencyId === a.id);
+      return { agencyId: a.id, agencyName: a.name, status: a.status || 'ACTIVE', planId: a.planId, planName: d.plans.find((p) => p.id === +a.planId)?.name, cycle: a.cycle || 'MONTHLY', discountType: a.discountType, discountValue: a.discountValue || 0, extraModules: (a.extra || []).join(', '),
+        validTill: a.expiresAt ? new Date(new Date(a.expiresAt + 'T12:00').getTime() + DAY).toISOString() : null, expired: K.expired(a) && a.status !== 'SUSPENDED' ? 1 : 0, lastPaymentStatus: pays[0]?.status, paidCount: pays.filter((x) => x.status === 'PAID').length };
+    });
+    if (path === 'admin/subscription-payments') return d.payments.map((x) => ({ ...x, amount: x.total }));
+    if (path === 'admin/agencies' && method === 'POST') {
+      const email = body.admin.email.toLowerCase();
+      if (d.agencies.some((a) => a.users.some((u) => u.email === email))) return [409, { message: 'This email is already used.' }];
+      d.agencies.push({ id: 'a' + Date.now(), name: body.agency.name, subdomain: body.agency.subdomain, planId: 1, expiresAt: K.plus(14), blank: true, clients: [], users: [{ name: body.admin.name, email, role: 'AGENCY_ADMIN', pass: body.admin.password }] });
+      save(); return {};
+    }
+    if ((m = path.match(/^admin\/agencies\/([^/]+)\/(subscription|branding|domain|suspend|activate)$/))) {
+      const a = others.find((x) => x.id === m[1]); if (!a) return [404, { message: 'Agency not found.' }];
+      if (m[2] === 'subscription') {
+        const p = d.plans.find((x) => x.id === body.planId) || d.plans[0];
+        Object.assign(a, { planId: p.id, cycle: body.cycle, discountType: body.discountType, discountValue: body.discountValue, extra: body.extraModules || [], modules: [...new Set([...p.modules, ...(body.extraModules || [])])] });
+        if (body.validTill) a.expiresAt = body.validTill;
+      } else if (m[2] === 'domain') { if (method === 'PUT') a.domain = body.domain; else return { domain: a.domain || '' }; }
+      else if (m[2] === 'branding') {
+        const old = JSON.parse(localStorage.getItem(slug(a.id)) || '{}');
+        if (method === 'GET') return old;
+        const primary = body.primary || old.primary;
+        return Promise.all(['logo', 'favicon'].map((k) => { const f = form?.get(k); return f && f.size ? new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); }) : null; })).then(([logo, icon]) => {
+          localStorage.setItem(slug(a.id), JSON.stringify({ ...old, name: body.name || old.name, primary, colors: body.primary ? window.KUI?.tints(primary) : old.colors, ...(logo ? { logoUrl: logo } : {}), ...(icon ? { faviconUrl: icon } : {}) }));
+          return {};
+        });
+      } else a.status = m[2] === 'suspend' ? 'SUSPENDED' : 'ACTIVE';
+      save(); return {};
+    }
+    return undefined;
+  }
+
+  window.fetch = async (input, opt = {}) => {
+    const url = new URL(input, location.href), i = url.pathname.indexOf('/api/');
+    if (i < 0) return next(input, opt);
+    const form = opt.body instanceof FormData ? opt.body : null;
+    let body = {}; try { body = JSON.parse(form ? await form.get('data').text() : opt.body); } catch (e) {}
+    const r = await handle(url.pathname.slice(i + 5), opt.method || 'GET', body, form);
+    const path = url.pathname.slice(i + 5), OWN = 999999;
+    if (path === 'leads/own-client') return new Response(JSON.stringify({ clientId: OWN }), { headers: { 'Content-Type': 'application/json' } });
+    if (r === undefined) {
+      const res = await next(input, opt);
+      if (path === 'clients/options') { /* agency ke apne social accounts ke liye */
+        const mine = { id: OWN, name: K.agency()?.name || 'Kunash' };
+        return new Response(JSON.stringify([mine, ...(await res.json())]), { headers: { 'Content-Type': 'application/json' } });
+      }
+      if (path === 'clients' && opt.method === 'POST' && body.email && res.ok) { /* client ko portal login */
+        const made = await res.clone().json(), d = K.db(), mail = body.email.toLowerCase();
+        const all = await (await next('/api/clients/options')).json();
+        const id = made.id || all.find((c) => c.name === body.name)?.id;
+        if (id && !d.agencies.some((a) => a.users.some((u) => u.email === mail))) {
+          d.agencies.find((a) => a.id === K.tid)?.users.push({ name: body.name, email: mail, role: 'CLIENT_ADMIN', clientId: id, pass: 'Demo@123' }); K.put(d);
+          window.KModal?.toast({ type: 'success', message: `Client login: ${mail} / Demo@123` });
+        }
+      }
+      return res;
+    }
+    const failed = Array.isArray(r) && typeof r[0] === 'number';
+    return new Response(JSON.stringify(failed ? r[1] : r), { status: failed ? r[0] : 200, headers: { 'Content-Type': 'application/json' } });
+  };
+
+  /* Super Admin ke Agency Control page se Plans & Payments */
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!/agencies\.html$/.test(location.pathname) || window.KunashApi.user().role !== 'SUPER_ADMIN') return;
+    document.querySelector('main')?.insertAdjacentHTML('afterbegin', '<p style="margin-bottom:10px"><a class="btn primary" href="subscriptions.html">Plans, agency subscriptions &amp; payments</a></p>');
+  });
 })();

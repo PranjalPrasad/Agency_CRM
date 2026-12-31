@@ -3,6 +3,14 @@
   const K = KAccess, esc = KUI.esc, $ = (id) => document.getElementById(id);
   if (!KunashApi.guard()) return;
   const sa = K.can('agencies', 'edit');
+  if (!window.DEMO && KunashApi.can('SUPER_ADMIN')) { location.replace('subscriptions.html'); return; }
+  if (!window.DEMO) { /* agency admin: real activity log */
+    $('tabs').innerHTML = '<button class="on">Activity log</button>';
+    KunashApi.getPage('/api/activity', { page: 1, size: 100 }).then(({ content }) => {
+      $('view').innerHTML = `<table class="tbl"><thead><tr><th>When</th><th>Who</th><th>Role</th><th>Action</th></tr></thead><tbody>${content.map((a) => `<tr><td>${esc(new Date(a.createdAt).toLocaleString('en-IN'))}</td><td>${esc(a.userName || '-')}</td><td>${esc(a.role || '-')}</td><td>${esc(a.action || '')}</td></tr>`).join('') || '<tr><td colspan="4">Nothing yet.</td></tr>'}</tbody></table>`;
+    }).catch(KunashApi.showError);
+    return;
+  }
   let tab = sa ? 'list' : 'log';
   const ROLES = ['AGENCY_ADMIN', 'EXECUTIVE', 'DESIGNER', 'CLIENT_ADMIN', 'CLIENT_VIEWER'];
   const agencies = () => K.db().agencies.filter((a) => a.id !== 'hq');

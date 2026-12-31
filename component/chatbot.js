@@ -21,6 +21,8 @@
   };
   const chips = () => (helpOnly ? ['How do I sign in?', 'Why is my workspace suspended?'] : (CHIPS[P.key] || (/^portal/.test(P.key || '') ? ['Where are my invoices?'] : CHIPS.default)));
 
+  // real backend ho toh jawab CRM ke data se aaye
+  if (window.DEMO === false) window.KUNASH_ASSISTANT_API = true;
   async function sendMessage(text, context) {
     if (!helpOnly && window.KUNASH_ASSISTANT_API) { const r = await KunashApi.post('/api/assistant/chat', { message: text, page: context.page, role: context.role, agencyId: context.agencyId }); return { reply: r.reply, suggestions: r.suggestions || [] }; }
     const t = text.toLowerCase(); const hit = FAQ.find(([k]) => k.some((w) => t.includes(w)));

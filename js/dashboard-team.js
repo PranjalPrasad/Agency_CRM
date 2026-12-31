@@ -1,5 +1,6 @@
 /* Dashboard: Team aur Activity log */
 document.addEventListener('DOMContentLoaded', () => {
+  if (!window.DEMO) return; /* demo data: real team Users page par hai */
   const K = window.KAccess, main = document.querySelector('main');
   const user = JSON.parse(localStorage.getItem('kunash.session') || 'null')?.user || {};
   if (!K || !main || K.ctx.embed || K.clientId || !['SUPER_ADMIN', 'AGENCY_ADMIN'].includes(user.role)) return;

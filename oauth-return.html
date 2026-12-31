@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Signing in</title>
+<script>window.PAGE = { public: true, key: 'oauth-return', title: 'Signing in' };</script></head>
+<body><p>Completing sign in…</p>
+<script src="component/access.js?v=107"></script><script src="js/api.js?v=113"></script>
+<script>
+(async function () {
+  const state = new URLSearchParams(location.search).get('state');
+  let origin = '';
+  try { if (state) origin = (await KunashApi.get('/api/public/oauth-return', { state })).origin; } catch (e) {}
+  const page = location.pathname.replace(/[^/]*$/, 'integrations.html');
+  location.replace((origin || location.origin) + page + location.search);
+})();
+</script>
+</body>
+</html>

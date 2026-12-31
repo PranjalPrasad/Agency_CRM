@@ -1,13 +1,7 @@
-/* Har client ka third-party setup. KSetup.open({clientId,name}) | KSetup.sheet(el, clientId)
-   Token/secret browser mein SAVE NAHI hote; sirf connect request ke saath backend ko jaate hain. */
+/* KSetup.open({clientId}) | KSetup.sheet(el, clientId) | KSetup.leads(main) */
 (function () {
   const KEY = 'demo.integrations', esc = (s) => KUI.esc(String(s ?? ''));
   const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  /* [key, label, required, secret, help] */
-  const F = {
-    meta: ['Facebook + Instagram', [['appId', 'Meta App ID', 1], ['pageId', 'Facebook Page ID', 1], ['igId', 'Instagram business account ID'], ['adId', 'Ad account ID'], ['token', 'Long-lived access token', 1, 1]]],
-    linkedin: ['LinkedIn', [['appId', 'App client ID', 1], ['orgId', 'Company page (organization) ID', 1], ['adId', 'Ad account ID'], ['token', 'Access token', 1, 1]]]
-  };
   function csvUrl(u) {
     const url = new URL(u);
     if (url.hostname !== 'docs.google.com') throw new Error('Paste a Google Sheets link.');
@@ -42,39 +36,8 @@
       box.lastElementChild.innerHTML = `<table class="tbl"><thead><tr>${h.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     } catch (e) { box.lastElementChild.textContent = e.message; }
   }
-  function open({ clientId, name }) {
-    let tab = 'meta';
-    const el = KUI.el(`<div role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px"><div class="card" style="width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--card-solid)"></div></div>`);
-    const draw = () => {
-      const saved = all()[clientId]?.[tab] || {};
-      const P = ['INSTAGRAM', 'FACEBOOK', 'LINKEDIN'], mine = JSON.parse(localStorage.getItem('demo.platforms') || '{}')[clientId] || window.KAccess?.agency()?.platforms || P;
-      el.firstElementChild.innerHTML = `<h2 class="card-title">Integrations: ${esc(name)}</h2><div class="k-tabs" style="margin-top:12px">${Object.entries(F).map(([k, [l]]) => `<button type="button" data-t="${k}" class="${k === tab ? 'on' : ''}">${l}${all()[clientId]?.[k] ? ' ✓' : ''}</button>`).join('')}</div>
-        <div data-plat style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0"><b>This client uses:</b>${P.map((p) => `<label><input type="checkbox" value="${p}" ${mine.includes(p) ? 'checked' : ''}> ${p[0] + p.slice(1).toLowerCase()}</label>`).join('')}</div>
-        <form>${F[tab][1].map(([k, l, req, secret, help]) => `<div class="field"><label>${l}${req ? ' *' : ''}</label><input class="input" name="${k}" type="${secret ? 'password' : 'text'}" autocomplete="off" value="${esc(saved[k])}" ${req ? 'required' : ''}>${help ? `<small class="muted">${help}</small>` : ''}</div>`).join('')}
-        <p data-msg role="alert" class="muted"></p><div class="row" style="gap:8px;justify-content:flex-end"><button type="button" class="btn" data-x>Close</button><button class="btn primary">Save and connect</button></div></form>`;
-      el.querySelector('form').onsubmit = async (e) => {
-        e.preventDefault();
-        const v = Object.fromEntries(new FormData(e.target)), msg = el.querySelector('[data-msg]');
-        msg.textContent = 'Connecting…';
-        try {
-          {
-            const x = await KunashApi.post('/api/social-accounts/connect/' + tab, { clientId, ...v });
-            if (x?.authUrl) { location.href = x.authUrl; return; }
-          }
-          delete v.token;
-          const d = all(); d[clientId] = { ...d[clientId], [tab]: v }; localStorage.setItem(KEY, JSON.stringify(d));
-          draw(); el.querySelector('[data-msg]').textContent = 'Saved.';
-        } catch (err) { msg.textContent = err.message || 'Could not connect.'; }
-      };
-    };
-    el.onchange = (e) => {
-      if (!e.target.closest('[data-plat]')) return;
-      const d = JSON.parse(localStorage.getItem('demo.platforms') || '{}');
-      d[clientId] = [...el.querySelectorAll('[data-plat] input:checked')].map((i) => i.value); localStorage.setItem('demo.platforms', JSON.stringify(d));
-    };
-    el.onclick = (e) => { if (e.target.closest('[data-x]')) return el.remove(); const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; draw(); } };
-    draw(); document.body.append(el);
-  }
+  /* accounts are connected by signing in on the Integrations page, never by pasting tokens */
+  function open({ clientId }) { location.href = 'integrations.html?client=' + encodeURIComponent(clientId); }
   /* Leads page par: client chuno, sheet link do */
   async function leads(main) {
     const { content = [] } = await KunashApi.getPage('/api/clients', { page: 1, size: 100 });
