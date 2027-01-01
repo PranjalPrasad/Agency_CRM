@@ -1,9 +1,12 @@
 /* API: GET /api/users (page,size,sort,q,role,status,clientId) | GET /api/users/seats | POST /api/users/invite | PUT /api/users/{id}
    POST /api/users/{id}/deactivate | /transfer-clients | /reset-password */
-(function () {
+(async function () {
   if (!KunashApi.guard('AGENCY_ADMIN', 'EXECUTIVE')) return;
   const esc = KUI.esc, $ = (id) => document.getElementById(id), isAdmin = KunashApi.can('AGENCY_ADMIN');
-  const ROLES = [{ value: 'AGENCY_ADMIN', label: 'Agency Admin' }, { value: 'EXECUTIVE', label: 'Executive' }, { value: 'DESIGNER', label: 'Designer' }];
+  const ROLES = [{ value: 'AGENCY_ADMIN', label: 'Agency Admin' }, { value: 'EXECUTIVE', label: 'Executive' }, { value: 'DESIGNER', label: 'Designer' }, { value: 'ACCOUNTANT', label: 'Accountant' }];
+  /* Roles & Permissions mein banaye gaye roles bhi */
+  const saved = await KunashApi.get('/api/roles/permissions').catch(() => null);
+  Object.keys(saved?.roles || {}).filter((k) => !/^(CLIENT_|SUPER_ADMIN)/.test(k) && !ROLES.some((r) => r.value === k)).forEach((k) => ROLES.push({ value: k, label: saved.labels?.[k] || k.replace(/_/g, ' ') }));
   const RL = Object.fromEntries(ROLES.map((r) => [r.value, r.label])), SC = { ACTIVE: 'ok', INVITED: 'info', INACTIVE: 'draft' };
   const title = (s) => s.charAt(0) + s.slice(1).toLowerCase();
   const st = { page: 1, size: 10, sort: 'name,asc', q: '', role: '', status: '', clientId: '', userId: '', login: '' };

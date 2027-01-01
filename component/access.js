@@ -7,29 +7,29 @@
   const PLANS = { 1: { name: 'Starter', modules: starter }, 2: { name: 'Growth', modules: [...starter, 'campaigns', 'analytics', 'invoices', 'payments', 'integrations', 'team-progress'] }, 3: { name: 'Scale', modules: Object.keys(MODULES) } };
   const ACTIONS = ['view', 'create', 'edit', 'delete'];
   const give = (acts, mods) => Object.fromEntries(mods.map((m) => [m, Object.fromEntries(acts.map((a) => [a, true]))]));
-  const clientView = give(['view'], ['dashboard', 'clients', 'calendar', 'composer', /* APPROVAL-SKIP 'approvals', */ 'campaigns', 'leads', 'analytics', 'reports', 'invoices', 'payments']);
   const DEFAULTS = {
     EXECUTIVE: give(['view', 'create', 'edit'], ['dashboard', 'clients', 'calendar', 'composer', /* APPROVAL-SKIP 'approvals', */ 'campaigns', 'leads', 'analytics', 'reports', 'users', 'tasks', 'team-progress', 'agency-profile']),
     DESIGNER: give(['view', 'create', 'edit'], ['dashboard', 'calendar', 'composer', 'tasks']),
-    CLIENT_ADMIN: { ...clientView /* APPROVAL-SKIP , approvals: { view: true, approve: true } */ },
-    CLIENT_VIEWER: give(['view'], ['dashboard', 'calendar', 'campaigns', 'reports'])
+    ACCOUNTANT: give(['view', 'create', 'edit'], ['dashboard', 'invoices', 'payments', 'reports'])
   };
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const plus = (n, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() + n); return ymd(d); };
   const endOf = (s) => new Date(s + 'T23:59:59.999'); /* raat 12 baje tak chalta hai */
   const user = (name, email, role, clientId) => ({ name, email, role, clientId });
-  const team = (d, owner) => [user(owner, `admin@${d}.demo`, 'AGENCY_ADMIN'), user('Rohan Patil', `exec@${d}.demo`, 'EXECUTIVE'), user('Sneha Joshi', `designer@${d}.demo`, 'DESIGNER'), user('Client Owner', `client@${d}.demo`, 'CLIENT_ADMIN', 1)];
+  const team = (d, owner) => [user(owner, `admin@${d}.demo`, 'AGENCY_ADMIN'), user('Rohan Patil', `exec@${d}.demo`, 'EXECUTIVE'), user('Sneha Joshi', `designer@${d}.demo`, 'DESIGNER')];
   const seed = () => ({ log: [], agencies: [
     { id: 'hq', name: 'Kunash', planId: 3, expiresAt: null, users: [user('Platform Owner', 'super@kunash.demo', 'SUPER_ADMIN')] },
     { id: 'a1', name: 'Pixel Agency', planId: 2, expiresAt: plus(30), clients: ['Urban Threads', 'Cafe Mocha', 'Skyline Homes', 'Bright Smile', 'FitZone', 'Farm Basket'], users: team('pixel', 'Amit Deshmukh') },
     { id: 'a2', name: 'BrightAds', planId: 1, expiresAt: plus(30), clients: ['Metro Motors', 'Spice Villa', 'Lake View Estates', 'CarePlus Clinic', 'Iron House Gym', 'Nature Basket'], users: team('brightads', 'Neha Shah') }
   ] });
-  const db = () => { try { const d = JSON.parse(LS.getItem(KEY)); if (d) return d; } catch (e) {} const d = seed(); LS.setItem(KEY, JSON.stringify(d)); return d; };
+  const db = () => { try { const d = JSON.parse(LS.getItem(KEY)); if (d) { d.agencies.forEach((a) => (a.users = a.users.filter((u) => !/^CLIENT_/.test(u.role)))); return d; } } catch (e) {} const d = seed(); LS.setItem(KEY, JSON.stringify(d)); return d; };
   const put = (d) => LS.setItem(KEY, JSON.stringify(d));
   let session = null; try { session = JSON.parse(LS.getItem('kunash.session')); } catch (e) {}
   /* 360 overlay ka context iframe ke naam mein rehta hai, page badalne par bhi bana rehta hai */
   let ctx = {}; try { if (window.name.startsWith('k360:')) ctx = JSON.parse(window.name.slice(5)); } catch (e) {}
   const me = session?.user || {}, isSuper = me.role === 'SUPER_ADMIN';
+  /* purana client login: bahar karo */
+  if (/^CLIENT_/.test(me.role)) { LS.removeItem('kunash.session'); session = null; if (!window.PAGE?.public) location.replace('index.html'); }
   /* a real Super Admin is on the platform itself ('hq') unless the overlay is viewing an agency */
   const tid = (isSuper && (ctx.agency || (session.token !== 'demo' && 'hq'))) || session?.agency?.id || 'hq';
   /* real login (token 'demo' nahi) ko demo list se logout mat karo */
@@ -42,7 +42,7 @@
   const K = window.KAccess = {
     MODULES, PLANS, ACTIONS, DEFAULTS, plus, endOf, db, put, tid, ctx,
     viewOnly: isSuper && tid !== 'hq',
-    clientId: ctx.clientId || (/^CLIENT_/.test(me.role) ? me.clientId : null),
+    clientId: ctx.clientId || null,
     agency: (id = tid) => db().agencies.find((a) => a.id === id),
     update(id, patch) {
       const d = db(), a = d.agencies.find((x) => x.id === id);
@@ -52,7 +52,7 @@
     },
     modules: (a) => [...new Set([...(a?.modules || PLANS[a?.planId || 3].modules), 'billing', 'platform-invoices'])],
     expired: (a = K.agency()) => !!a && a.id !== 'hq' && (a.status === 'SUSPENDED' || (!!a.expiresAt && Date.now() > endOf(a.expiresAt))),
-    perms: (a, role) => a?.roles?.[role] || DEFAULTS[role] || {},
+    perms: (a, role) => (role === me.role && session?.permissions) || a?.roles?.[role] || DEFAULTS[role] || {},
     can(mod, act = 'view') {
       const a = K.agency();
       if (mod === 'agencies') return (isSuper && tid === 'hq') || (me.role === 'AGENCY_ADMIN' && act === 'view');

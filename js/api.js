@@ -101,7 +101,7 @@ window.DEMO = true;
     if ((m = p.match(/^social-accounts\/connect\/(meta|linkedin)$/)) && method === 'POST') {
       const old = body.accountId != null && soc.find((r) => r.id === body.accountId);
       if (old) Object.assign(old, { status: 'CONNECTED', expiresAt: at(60), lastSyncAt: at(0) });
-      else { const c = D.clients.find((x) => x.id === +body.clientId) || { id: +body.clientId, name: +body.clientId === 999999 ? (window.KAccess?.agency()?.name || 'Kunash') : 'Client' }; (m[1] === 'meta' ? ['FACEBOOK', 'INSTAGRAM'] : ['LINKEDIN']).forEach((pf) => socAdd(c, pf)); }
+      else { const c = D.clients.find((x) => x.id === +body.clientId) || { id: +body.clientId, name: +body.clientId === 900000 ? (window.KAccess?.agency()?.name || 'Kunash') : 'Client' }; (m[1] === 'meta' ? ['FACEBOOK', 'INSTAGRAM'] : ['LINKEDIN']).forEach((pf) => socAdd(c, pf)); }
       socSave(); return {};
     }
     if ((m = p.match(/^social-accounts\/(\d+)\/quota$/))) return { used: (+m[1] * 7) % 40, limit: 100 };
@@ -133,7 +133,7 @@ window.DEMO = true;
     Object.assign(agency, next);
     return next;
   }
-  const USERS = { 'admin@kunash.demo': ['AGENCY_ADMIN', 'Priya Kulkarni'], 'super@kunash.demo': ['SUPER_ADMIN', 'Platform Owner'], 'client@kunash.demo': ['CLIENT_ADMIN', 'Rakesh Sharma'] };
+  const USERS = { 'admin@kunash.demo': ['AGENCY_ADMIN', 'Priya Kulkarni'], 'super@kunash.demo': ['SUPER_ADMIN', 'Platform Owner'] };
   const page = (l, q) => { const s = +q.get('size') || 10, p = +q.get('page') || 0, term = (q.get('q') || '').toLowerCase();
     const f = l.filter((r) => (!term || JSON.stringify(r).toLowerCase().includes(term)) && ['status', 'clientId', 'stage', 'platform'].every((k) => !q.get(k) || r[k] === undefined || String(r[k]) === q.get(k)));
     return { content: f.slice(p * s, p * s + s), page: p, size: s, totalElements: f.length, totalPages: Math.ceil(f.length / s), last: (p + 1) * s >= f.length }; };
@@ -298,7 +298,7 @@ window.DEMO = true;
     if (p === 'ad-accounts') return [{ id: 'act1', name: 'Meta Ads account', currency: 'INR' }];
     const [, a, act] = p.split('/'), x = camps.find((y) => String(y.id) === a);
     const note = (action, c) => campLog.unshift({ action, name: c.name, by: me(), at: new Date().toISOString() });
-    const named = (v) => ({ ...v, clientId: +v.clientId, clientName: D.clients.find((c) => c.id === +v.clientId)?.name });
+    const named = (v) => ({ ...v, clientId: +v.clientId, clientName: D.clients.find((c) => c.id === +v.clientId)?.name || (+v.clientId === 900000 ? window.KAccess?.agency()?.name || 'Kunash' : undefined) });
     if (method === 'GET') {
       if (a === 'history') return page(campLog, q);
       if (a === 'stats') { const camps0 = camps; { const camps = camps0.filter((c) => !q.get('clientId') || String(c.clientId) === q.get('clientId')); const sum = (k) => camps.reduce((t, c) => t + (c[k] || 0), 0); const statusCounts = camps.reduce((o, c) => ({ ...o, [c.status]: (o[c.status] || 0) + 1 }), { ALL: camps.length });
@@ -536,22 +536,13 @@ window.DEMO = true;
     const form = opt.body instanceof FormData ? opt.body : null;
     let body = {}; try { body = JSON.parse(form ? await form.get('data').text() : opt.body); } catch (e) {}
     const r = await handle(url.pathname.slice(i + 5), opt.method || 'GET', body, form);
-    const path = url.pathname.slice(i + 5), OWN = 999999;
+    const path = url.pathname.slice(i + 5), OWN = 900000;
     if (path === 'leads/own-client') return new Response(JSON.stringify({ clientId: OWN }), { headers: { 'Content-Type': 'application/json' } });
     if (r === undefined) {
       const res = await next(input, opt);
       if (path === 'clients/options') { /* agency ke apne social accounts ke liye */
         const mine = { id: OWN, name: K.agency()?.name || 'Kunash' };
         return new Response(JSON.stringify([mine, ...(await res.json())]), { headers: { 'Content-Type': 'application/json' } });
-      }
-      if (path === 'clients' && opt.method === 'POST' && body.email && res.ok) { /* client ko portal login */
-        const made = await res.clone().json(), d = K.db(), mail = body.email.toLowerCase();
-        const all = await (await next('/api/clients/options')).json();
-        const id = made.id || all.find((c) => c.name === body.name)?.id;
-        if (id && !d.agencies.some((a) => a.users.some((u) => u.email === mail))) {
-          d.agencies.find((a) => a.id === K.tid)?.users.push({ name: body.name, email: mail, role: 'CLIENT_ADMIN', clientId: id, pass: 'Demo@123' }); K.put(d);
-          window.KModal?.toast({ type: 'success', message: `Client login: ${mail} / Demo@123` });
-        }
       }
       return res;
     }

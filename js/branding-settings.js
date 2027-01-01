@@ -6,7 +6,7 @@
   const PRESETS = [['Sunset', DEFAULT], ['Ocean', '#2563EB'], ['Growth', '#15803D'], ['Creator', '#7C3AED'], ['Bold', '#DB2777'], ['Teal', '#0F766E']];
   const TABS = [['identity', 'Identity'], ['colours', 'Colours'], ['email', 'Email'], ['docs', 'Reports & invoices'], ['domain', 'Domain']];
   const VIEWS = [['app', 'Workspace'], ['login', 'Login'], ['mail', 'Email'], ['report', 'Report'], ['invoice', 'Invoice']];
-  let saved, f, files = {}, urls = {}, dirty = false, demo = false, tab = 'identity', view = 'app';
+  let saved, f, files = {}, urls = {}, dirty = false, demo = false, tab = KunashApi.user().role === 'SUPER_ADMIN' ? 'identity' : 'email', view = KunashApi.user().role === 'SUPER_ADMIN' ? 'app' : 'mail';
   const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v), isMail = (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   const demoKey = () => 'kunash.branding.' + (KunashApi.agency().id || 'demo');
   const toast = (type, message) => KModal.toast({ type, message });
@@ -42,6 +42,7 @@
     $('hex').oninput = () => { const v = $('hex').value.trim(), field = $('hex').closest('.field'); field.classList.toggle('invalid', !isHex(v)); field.querySelector('.err').textContent = isHex(v) ? '' : 'Use a 6-digit colour like #E8630A.'; f.primary = v; touch(); if (isHex(v)) { $('pick').value = v; render(); } };
     $('copy').onclick = async () => { try { await navigator.clipboard.writeText(f.subdomain); toast('success', 'Address copied'); } catch (e) { $('sub').select(); toast('error', 'Press Ctrl+C to copy the selected address.'); } };
     $('cd').onclick = domain; $('reset').onclick = reset;
+    if (KunashApi.user().role !== 'SUPER_ADMIN') $('reset').style.display = 'none';
     show();
   }
 
@@ -55,7 +56,7 @@
   function colour(v) { f.primary = v; $('pick').value = v; $('hex').value = v; $('hex').closest('.field').classList.remove('invalid'); $('hex').closest('.field').querySelector('.err').textContent = ''; touch(); render(); }
 
   function show() {
-    $('tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${l}</button>`).join('');
+    $('tabs').innerHTML = TABS.filter(([k]) => KunashApi.user().role === 'SUPER_ADMIN' || ['email', 'docs'].includes(k)).map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${l}</button>`).join('');
     document.querySelectorAll('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== tab));
   }
 

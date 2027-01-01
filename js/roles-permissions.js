@@ -4,7 +4,7 @@
 (function () {
   if (!KunashApi.guard('AGENCY_ADMIN')) return;
   const $ = (id) => document.getElementById(id), esc = KUI.esc, ACTIONS = ['view', 'create', 'edit', 'delete'];
-  const BUILT_IN = [['AGENCY_ADMIN', 'Agency Admin', 'shield'], ['EXECUTIVE', 'Executive', 'megaphone'], ['DESIGNER', 'Designer', 'palette'], ['CLIENT_ADMIN', 'Client Admin', 'building'], ['CLIENT_VIEWER', 'Client Viewer', 'eye']];
+  const BUILT_IN = [['AGENCY_ADMIN', 'Agency Admin', 'shield'], ['EXECUTIVE', 'Executive', 'megaphone'], ['DESIGNER', 'Designer', 'palette'], ['ACCOUNTANT', 'Accountant', 'wallet']];
   const API = '/api/roles/permissions', DEMO = 'kunash.roles.demo';
   let data, work, role = 'EXECUTIVE', dirty = false, sample = false;
 
@@ -13,7 +13,7 @@
     const modules = ['Clients', 'Leads', 'Campaigns', 'Creatives', 'Calendar', 'Reports', 'Invoices', 'Team'].map((label) => ({ key: label.toLowerCase(), label, actions: ACTIONS }));
     const give = (actions, keys) => Object.fromEntries(keys.map((k) => [k, Object.fromEntries(actions.map((a) => [a, true]))]));
     const all = modules.map((m) => m.key);
-    return { modules, roles: { EXECUTIVE: give(['view', 'create', 'edit'], all.slice(0, 6)), DESIGNER: give(['view', 'create', 'edit'], ['creatives', 'calendar']), CLIENT_ADMIN: give(['view'], ['campaigns', 'creatives', 'calendar', 'reports']), CLIENT_VIEWER: give(['view'], ['campaigns', 'calendar', 'reports']) } };
+    return { modules, roles: { EXECUTIVE: give(['view', 'create', 'edit'], all.slice(0, 6)), DESIGNER: give(['view', 'create', 'edit'], ['creatives', 'calendar']) } };
   }
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -123,6 +123,7 @@
       sample = !res?.modules?.length;
       let saved; try { saved = JSON.parse(localStorage.getItem(DEMO)); } catch (e) {}
       data = sample ? { ...sampleData(), ...saved } : { ...res, roles: res.roles || {} };
+      Object.keys(data.roles).filter((k) => /^CLIENT_/.test(k)).forEach((k) => delete data.roles[k]);
       work = clone(data); render();
     } catch (e) {
       $('matrix').innerHTML = `<div class="k-state"><h3>We could not load permissions</h3><p>${esc(e.message)}</p><button class="btn primary" id="rt">Retry</button></div>`;

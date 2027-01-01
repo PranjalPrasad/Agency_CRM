@@ -2,6 +2,7 @@
    GET /api/agency/subscription, /api/agency/subscription/payments, /api/agency/billing-details
    POST /api/agency/subscription/{preview,checkout,verify,cancelled} */
 (function () {
+  if (KunashApi.user().role === 'SUPER_ADMIN') { location.replace('subscriptions.html'); return; }
   if (!KunashApi.guard('AGENCY_ADMIN')) return;
   const api = KunashApi, page = document.getElementById('page'), esc = KUI.esc, API = '/api/agency/subscription';
   const inr = (v) => '₹' + Number(v).toLocaleString('en-IN');

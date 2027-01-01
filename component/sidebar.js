@@ -32,16 +32,15 @@
     const path = f === 'upload' ? a[1] : a[0];
     if (path.includes('/api/auth/') || path.endsWith('/preview')) return o(...a);
     const mod = modOf(path), act = f === 'del' || /delete|deactivate/.test(path) ? 'delete' : f === 'post' && !/\/\d+/.test(path) ? 'create' : 'edit';
-    const own = user.role === 'CLIENT_ADMIN' && path.includes('social-accounts/connect/') && a[1]?.clientId === user.clientId && !K.expired(); /* client apna account jode */
-    const why = own ? '' : K.viewOnly ? 'Super admin can only view agency data.' : K.expired() && mod !== 'billing' ? 'Plan expired. Recharge to continue.' : !K.can(mod, act) ? 'Your role does not allow this.' : '';
+    const why = K.viewOnly ? 'Super admin can only view agency data.' : K.expired() && mod !== 'billing' ? 'Plan expired. Recharge to continue.' : !K.can(mod, act) ? 'Your role does not allow this.' : '';
     if (why) throw new Error(why);
-    if (path === '/api/roles/permissions') { K.update(K.tid, { roles: a[1].roles, labels: a[1].labels }); K.log('Roles changed', Object.keys(a[1].roles).join(', ')); return {}; }
+    if (path === '/api/roles/permissions' && K.agency()) { K.update(K.tid, { roles: a[1].roles, labels: a[1].labels }); K.log('Roles changed', Object.keys(a[1].roles).join(', ')); return {}; }
     const res = await o(...a), line = `${mod}|${act}|${path}|${Math.floor(Date.now() / 1000)}`;
     if (line !== last) { last = line; K.log(`${K.MODULES[mod] || mod}: ${act}`, path.replace('/api/', '')); }
     return res; }));
   const mine = (r) => { if (K.clientId && r?.clientId && String(r.clientId) !== String(K.clientId)) throw new Error('You do not have permission to see this.'); return r; };
   lock('get', (o) => async (path, params) => {
-    if (path === '/api/roles/permissions') { const a = K.agency(), mods = K.modules(a).filter((m) => !['roles-permissions', 'billing', 'platform-invoices'].includes(m));
+    if (path === '/api/roles/permissions' && K.agency()) { const a = K.agency(), mods = K.modules(a).filter((m) => !['roles-permissions', 'billing', 'platform-invoices'].includes(m));
       return { modules: mods.map((m) => ({ key: m, label: K.MODULES[m], actions: K.ACTIONS })), roles: { ...K.DEFAULTS, ...a.roles }, labels: a.labels || {} }; }
     return mine(await o(path, K.clientId ? { ...params, clientId: K.clientId } : params)); });
   lock('getPage', (o) => (path, opts, signal) => o(path, K.clientId ? { ...opts, clientId: K.clientId } : opts, signal));
@@ -55,13 +54,28 @@
     ['Others', 'plug', 'Integrations', 'integrations'], ['Others', 'building', 'Brand Studio', 'agency-profile'], ['Others', 'card', 'Billing & Plan', 'billing'], ['Others', 'receipt', 'Platform Invoices', 'platform-invoices'],
     ['Platform', 'layers', user.role === 'SUPER_ADMIN' ? 'Agency Control' : 'Activity Log', 'agencies']
   ].map(([group, icon, label, k = 'dashboard']) => ({ group, icon, label, key: k, href: k + '.html' }));
-  const items = MENU.filter((m) => K.can(m.key));
+  /* real backend: apne role ki permissions server se, badli ho to menu dobara banao */
+  const ses = JSON.parse(localStorage.getItem('kunash.session') || 'null');
+  if (ses && ses.token !== 'demo' && !['SUPER_ADMIN', 'AGENCY_ADMIN'].includes(user.role)) KunashApi.get('/api/me/permissions').then((r) => {
+    const now = JSON.parse(localStorage.getItem('kunash.session'));
+    if (!now || JSON.stringify([now.user.role, now.permissions]) === JSON.stringify([r.role, r.permissions])) return;
+    now.permissions = r.permissions; now.user.role = r.role; localStorage.setItem('kunash.session', JSON.stringify(now)); location.reload();
+  }).catch(() => {});
+  let items = MENU.filter((m) => K.can(m.key));
+  if (user.role === 'SUPER_ADMIN') { /* Kunash bill bharta nahi, sabke plans aur payments dekhta hai */
+    items = items.filter((m) => !['billing', 'platform-invoices'].includes(m.key));
+    items.push({ group: 'Platform', icon: 'card', label: 'Billing & Plans', key: 'agencies', href: 'subscriptions.html' });
+  }
   window.KMenu = items;
   const root = document.getElementById('sidebar-root');
   root.innerHTML = `<aside class="k-sidebar" aria-label="Main navigation">
     <div class="k-brand"><img class="k-logo" src="${esc(ag.id === 'hq' ? 'assets/logo.png' : brand.logoUrl || agency.logoUrl || KLogo())}" alt="${esc(ag.name)}"><button type="button" class="k-toggle" id="k-toggle" aria-label="Collapse or expand sidebar">«</button></div>
     <nav class="k-nav">${[...new Set(items.map((i) => i.group))].map((g) => `<div class="k-group"><button class="k-group-btn">${g}${KIcon('down', 14)}</button><div class="k-items">${items.filter((i) => i.group === g).map((i) => `<a class="k-link ${i.key === key ? 'active' : ''}" href="${i.href}" title="${i.label}">${KIcon(i.icon)}<span>${i.label}</span></a>`).join('')}</div></div>`).join('')}</nav>
     <div class="k-foot">&copy; ${new Date().getFullYear()} ${esc(ag.name)}</div></aside>`;
+  if (user.role === 'SUPER_ADMIN') { /* Agency Control aur Billing dono ek saath highlight na hon */
+    const here = /subscriptions\.html$/.test(location.pathname);
+    root.querySelector(`a.k-link[href="${here ? 'agencies' : 'subscriptions'}.html"]`)?.classList.remove('on', 'active');
+  }
   const scrim = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'k-scrim' })); scrim.onclick = () => document.body.classList.remove('nav-open');
   document.body.classList.toggle('nav-mini', localStorage.getItem('kunash.nav.mini') === '1');
   document.getElementById('k-toggle').onclick = () => { if (innerWidth <= 640) return document.body.classList.remove('nav-open'); localStorage.setItem('kunash.nav.mini', document.body.classList.toggle('nav-mini') ? '1' : '0'); };
@@ -151,18 +165,14 @@
   addEventListener('DOMContentLoaded', () => {
     const main = document.querySelector('main'); if (!main) return;
     if (!K.can(key) && P.key !== 'profile') return api.guard();
-    if (window.DEMO && P.key === 'portal-home' && user.role === 'CLIENT_ADMIN') {
-      const c = KUI.el('<button type="button" class="btn primary" style="position:fixed;right:20px;bottom:20px;z-index:50">Connect my social accounts</button>');
-      c.onclick = () => KSetup.open({ clientId: user.clientId, name: user.name }); document.body.append(c);
-    }
-    if (P.key === 'portal-home' || (P.key === 'dashboard' && K.tid !== 'hq')) document.head.appendChild(document.createElement('style')).textContent = '.kcard{background:linear-gradient(135deg,var(--brand-500),var(--brand-600))!important;border:0!important}.kcard,.kcard *{color:#fff!important}';
+    if (P.key === 'dashboard' && K.tid !== 'hq') document.head.appendChild(document.createElement('style')).textContent = '.kcard{background:linear-gradient(135deg,var(--brand-500),var(--brand-600))!important;border:0!important}.kcard,.kcard *{color:#fff!important}';
     if (['campaigns', 'analytics'].includes(P.key) && !K.clientId) api.getPage('/api/campaigns', { page: 1, size: 1000 }).then(({ content }) => {
       const by = {};
       content.forEach((c) => { const t = (by[c.clientId] ||= { name: c.clientName, n: 0, active: 0, spend: 0, leads: 0 }); t.n++; t.active += c.status === 'ACTIVE' ? 1 : 0; t.spend += +c.spend || 0; t.leads += +c.leads || 0; });
       const money = (v) => '₹' + Math.round(v).toLocaleString('en-IN');
       main.insertAdjacentHTML('afterbegin', `<section class="card"><h2 class="card-title">Campaign results by client</h2><div class="tw"><table class="tbl"><thead><tr>${['Client', 'Campaigns', 'Active', 'Spend', 'Leads', 'Cost per lead'].map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${Object.values(by).map((t) => `<tr><td><b>${esc(t.name)}</b></td><td>${t.n}</td><td>${t.active}</td><td>${money(t.spend)}</td><td>${t.leads}</td><td>${t.leads ? money(t.spend / t.leads) : '-'}</td></tr>`).join('')}</tbody></table></div></section>`);
     }, () => {});
-    if (P.key === 'leads' && !embed && !/^CLIENT_/.test(user.role)) KSetup.leads(main).catch(api.showError);
+    if (P.key === 'leads' && !embed) KSetup.leads(main).catch(api.showError);
     if (P.key === 'calendar') main.insertAdjacentHTML('afterbegin', `<div class="k-tabs">${COLORS.map(([, l, c]) => `<span style="background:${c};color:#fff;padding:3px 10px;border-radius:99px;font-size:12px">${l}</span>`).join('')}</div>`);
     if (key === 'composer') main.insertAdjacentHTML('afterbegin', `<nav class="k-tabs">${[['composer', 'Composer'], ['creatives', 'Creatives'], ['media', 'Media Library']].map(([k, l]) => `<a class="${k === P.key ? 'on' : ''}" href="${k}.html${location.search}">${l}</a>`).join('')}</nav>`);
     if (K.viewOnly) main.insertAdjacentHTML('afterbegin', `<div class="k-banner info" style="margin:0">Viewing ${esc(ag.name)} (read only)</div>`);

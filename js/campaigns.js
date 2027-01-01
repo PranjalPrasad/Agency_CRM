@@ -79,6 +79,15 @@
   const bar = () => { $('sel').classList.toggle('hidden', !picked.size); $('selN').textContent = `${picked.size} selected`; };
   const opts = (l) => l.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
   $('fc').insertAdjacentHTML('beforeend', opts(clients.map((c) => [c.value, c.label])));
+  /* agency / Super Admin ke apne campaigns, Leads ke 'Agency leads' tab jaisa */
+  KunashApi.get('/api/leads/own-client').then(({ clientId }) => {
+    const own = String(clientId || ''); if (!own || ![...$('fc').options].some((o) => o.value === own)) return;
+    const bar = KUI.el('<div role="group" aria-label="Whose campaigns" style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="btn primary" data-w="">All campaigns</button><button type="button" class="btn" data-w="own">Our campaigns</button></div>');
+    document.querySelector('main').prepend(bar);
+    const mark = () => bar.querySelectorAll('button').forEach((x) => x.classList.toggle('primary', (x.dataset.w === 'own') === ($('fc').value === own)));
+    bar.onclick = (e) => { const x = e.target.closest('[data-w]'); if (!x) return; $('fc').value = x.dataset.w === 'own' ? own : ''; $('fc').dispatchEvent(new Event('change')); };
+    $('fc').addEventListener('change', mark);
+  }).catch(() => {});
   const money = (v) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v || 0);
   const amt = (v, cur) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur || 'INR', maximumFractionDigits: 0 }).format(v || 0);
   const pct = (a, b) => (b ? ((a / b) * 100).toFixed(2) + '%' : '-');

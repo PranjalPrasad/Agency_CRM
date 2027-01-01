@@ -12,7 +12,7 @@
     return;
   }
   let tab = sa ? 'list' : 'log';
-  const ROLES = ['AGENCY_ADMIN', 'EXECUTIVE', 'DESIGNER', 'CLIENT_ADMIN', 'CLIENT_VIEWER'];
+  const ROLES = ['AGENCY_ADMIN', 'EXECUTIVE', 'DESIGNER', 'ACCOUNTANT'];
   const agencies = () => K.db().agencies.filter((a) => a.id !== 'hq');
   const table = (head, rows) => `<table class="tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}">Nothing yet.</td></tr>`}</tbody></table>`;
   const tr = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;

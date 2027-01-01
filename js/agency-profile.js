@@ -1,7 +1,7 @@
 /* GET/PUT /api/agency/me (multipart "data" + "logo"), GET /api/agency/usage
    Profile fields added: tagline, about, services, instagram, linkedin, facebook */
 (function () {
-  const $ = (id) => document.getElementById(id), esc = KUI.esc, canEdit = KunashApi.can('AGENCY_ADMIN'), root = $('root');
+  const $ = (id) => document.getElementById(id), esc = KUI.esc, canEdit = KunashApi.can('AGENCY_ADMIN'), canBrand = KunashApi.user().role === 'SUPER_ADMIN' /* logo, naam, theme sirf Kunash */, root = $('root');
   const COUNTRY = (v) => KUI.COUNTRIES.find((c) => c[0] === v || c[1] === v);
   const zones = () => (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : []).concat('Asia/Kolkata', 'UTC', a.timeZone).filter((z, i, l) => z && l.indexOf(z) === i).sort();
   const link = (v) => (/^https?:\/\//i.test(v || '') ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/i, ''))}</a>` : esc(v));
@@ -42,12 +42,12 @@
     const score = Math.round((checks.filter((c) => c[2]).length / checks.length) * 100), missing = checks.filter((c) => !c[2]);
     const meters = [['activeClients', 'Active clients', 'users'], ['staffUsers', 'Team members', 'user'], ['socialAccounts', 'Social accounts', 'share'], ['postsThisMonth', 'Posts this month', 'calendar'], ['storageGb', 'Storage (GB)', 'folder']].filter(([k]) => usage[k]);
     const meta = [COUNTRY(a.country)?.[1] || a.country, a.currency, a.timeZone].filter(Boolean);
-    root.innerHTML = `<section class="card ap-hero"><div class="ap-cover"></div><div class="ap-id">${logo}<div class="ap-name"><h2>${esc(a.name)}</h2><p>${esc(a.tagline || 'Add a tagline that tells clients what you do best')}</p><div class="ap-chips">${meta.map((m) => `<span class="chip">${esc(m)}</span>`).join('')}${a.website ? `<span class="chip">${link(a.website)}</span>` : ''}</div></div>${canEdit ? '<button class="btn primary" data-edit="logo">Change logo</button>' : ''}${canEdit && (a.logoUrl || a.logoPath) ? '<button class="btn" data-edit="removeLogo">Remove logo</button>' : ''}</div></section>
+    root.innerHTML = `<section class="card ap-hero"><div class="ap-cover"></div><div class="ap-id">${logo}<div class="ap-name"><h2>${esc(a.name)}</h2><p>${esc(a.tagline || 'Add a tagline that tells clients what you do best')}</p><div class="ap-chips">${meta.map((m) => `<span class="chip">${esc(m)}</span>`).join('')}${a.website ? `<span class="chip">${link(a.website)}</span>` : ''}</div></div>${canBrand ? '<button class="btn primary" data-edit="logo">Change logo</button>' : ''}${canBrand && (a.logoUrl || a.logoPath) ? '<button class="btn" data-edit="removeLogo">Remove logo</button>' : ''}</div></section>
       ${meters.length ? `<section class="ap-usage" aria-label="Plan usage">${meters.map(([k, l, i]) => { const u = usage[k], p = u.limit ? Math.min(100, Math.round((u.used / u.limit) * 100)) : 0; return `<div class="card ap-stat"><span class="ap-ic">${KIcon(i, 18)}</span><small>${l}</small><b>${esc(u.used)}<em> / ${esc(u.limit ?? '∞')}</em></b><span class="ap-meter"><i style="width:${p}%"></i></span></div>`; }).join('')}</section>` : ''}
       <div class="ap-grid"><div class="ap-cards">${Object.entries(SECTIONS).map(([key, [title, icon, fields]]) => `<section class="card"><div class="dh"><h2 class="card-title ap-title"><span class="ap-ic">${KIcon(icon, 16)}</span>${title}</h2>${canEdit ? `<button class="btn sm" data-edit="${key}">Edit</button>` : ''}</div><dl>${fields.map(([k, l]) => `<div><dt>${l}</dt><dd>${show(k)}</dd></div>`).join('')}${key === 'details' && a.subdomain ? `<div><dt>Workspace address</dt><dd>${esc(a.subdomain)}</dd></div>` : ''}</dl></section>`).join('')}</div>
       <aside class="card ap-side"><h2 class="card-title">Profile strength</h2><div class="donut" style="background:conic-gradient(var(--brand-500) ${score}%,var(--line) 0)"><span><b>${score}%</b><small>complete</small></span></div>
-        ${missing.length ? missing.map((c) => (canEdit ? `<button class="ap-todo" data-edit="${c[3]}">+ Add ${c[1].toLowerCase()}</button>` : `<span class="ap-todo">${c[1]} missing</span>`)).join('') : '<p class="ap-done">Your profile is complete.</p>'}
-        ${canEdit ? '<a class="btn" href="#branding">Open branding</a>' : ''}</aside></div>`;
+        ${missing.length ? missing.map((c) => (canEdit && (canBrand || c[3] !== 'logo') ? `<button class="ap-todo" data-edit="${c[3]}">+ Add ${c[1].toLowerCase()}</button>` : `<span class="ap-todo">${c[1]} missing</span>`)).join('') : '<p class="ap-done">Your profile is complete.</p>'}
+        ${canEdit ? '<a class="btn" href="#branding">Email &amp; invoice settings</a>' : ''}</aside></div>`;
     if (!a.logoUrl && a.logoPath) KunashApi.blobUrl(a.logoPath).then((u) => { const l = $('lg'); if (l) l.outerHTML = `<img class="ap-logo" id="lg" src="${esc(u)}" alt="Agency logo">`; }).catch(() => {});
   }
 
@@ -99,6 +99,8 @@
         await save(values, file);
       }
     });
+    const nameBox = modal.body.querySelector('[name=name]');
+    if (nameBox && !canBrand) { nameBox.readOnly = true; nameBox.title = 'Contact Kunash to change the agency name'; }
     /* country badalte hi currency aur time zone bhar do */
     const country = modal.body.querySelector('[name=country]');
     if (country) country.onchange = () => {

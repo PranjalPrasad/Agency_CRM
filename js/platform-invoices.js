@@ -1,6 +1,7 @@
 /* API: GET /api/agency/platform-invoices (page,size,sort,q,status,year)
    POST /api/agency/platform-invoices/{id}/pay | GET /api/agency/platform-invoices/{id}/pdf */
 (function () {
+  if (KunashApi.user().role === 'SUPER_ADMIN') { location.replace('subscriptions.html'); return; }
   if (!KunashApi.guard('AGENCY_ADMIN')) return;
   if (!document.getElementById('kpis')) {
     document.getElementById('page').innerHTML = '<div class="card k-state"><h3>platform-invoices.html purani hai</h3><p>Nayi platform-invoices.html file replace karein aur Ctrl+F5 dabayein.</p></div>';
